@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>霽初與晏聿的林間小木屋</title>
 
+  <!-- PWA & App Icon Metadata (Pre-wired for GitHub Pages) -->
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="小書房" />
+  <meta name="theme-color" content="#16120e" />
+
   <!-- Google Fonts: Noto Serif TC & Noto Sans TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -147,7 +155,7 @@
       top: 62%;
       width: 28%;
       height: 40%;
-      background: radial-gradient(circle, rgba(255, 214, 140, 0.56) 0%, rgba(217, 158, 76, 0.24) 40%, rgba(217, 158, 76, 0) 72%);
+      background: radial-gradient(circle, rgba(255, 214, 140, 0.54) 0%, rgba(217, 158, 76, 0.22) 34%, rgba(217, 158, 76, 0) 65%);
       opacity: 0.92;
     }
 
@@ -156,7 +164,7 @@
       top: 55%;
       width: 34%;
       height: 52%;
-      background: radial-gradient(circle, rgba(255, 206, 128, 0.56) 0%, rgba(229, 152, 66, 0.24) 38%, rgba(229, 152, 66, 0) 72%);
+      background: radial-gradient(circle, rgba(255, 206, 128, 0.54) 0%, rgba(229, 152, 66, 0.22) 34%, rgba(229, 152, 66, 0) 65%);
       opacity: 0.92;
     }
 
@@ -171,7 +179,7 @@
       top: 68%;
       width: 30%;
       height: 38%;
-      background: radial-gradient(circle, rgba(255, 146, 62, 0.62) 0%, rgba(235, 102, 34, 0.25) 44%, rgba(235, 102, 34, 0) 74%);
+      background: radial-gradient(circle, rgba(255, 146, 62, 0.58) 0%, rgba(235, 102, 34, 0.22) 36%, rgba(235, 102, 34, 0) 65%);
       animation: fireFlicker 3.1s ease-in-out infinite;
     }
     #fireplaceHalo.off {
@@ -797,11 +805,11 @@
   <!-- =======================================================================
        3. ELEVATED BOTTOM QUICK-NAVIGATION CAPSULE BAR
        ======================================================================= -->
-  <nav id="bottomNav" class="glass-pill rounded-full p-1 flex items-center gap-1 text-xs" aria-label="視角快速切換">
-    <button data-zone="bookshelf" data-pan="0" class="pan-pill px-3 py-1.5 rounded-full transition font-serif">書櫃</button>
-    <button data-zone="desk" data-pan="0.30" class="pan-pill px-3 py-1.5 rounded-full transition font-serif">書桌</button>
-    <button data-zone="window" data-pan="0.50" class="pan-pill px-3 py-1.5 rounded-full transition font-serif">落地窗</button>
-    <button data-zone="reading" data-pan="1" class="pan-pill px-3 py-1.5 rounded-full transition font-serif">閱讀區</button>
+  <nav id="bottomNav" class="glass-pill rounded-full p-1 flex items-center gap-1 text-xs whitespace-nowrap" aria-label="視角快速切換">
+    <button data-zone="bookshelf" data-pan="0" class="pan-pill px-3 py-1.5 rounded-full transition font-serif whitespace-nowrap">書櫃</button>
+    <button data-zone="desk" data-pan="0.30" class="pan-pill px-3 py-1.5 rounded-full transition font-serif whitespace-nowrap">書桌</button>
+    <button data-zone="window" data-pan="0.50" class="pan-pill px-3 py-1.5 rounded-full transition font-serif whitespace-nowrap">落地窗</button>
+    <button data-zone="reading" data-pan="1" class="pan-pill px-3 py-1.5 rounded-full transition font-serif whitespace-nowrap">閱讀區</button>
   </nav>
 
   <!-- =======================================================================
@@ -1083,66 +1091,90 @@
        7. MODAL: OFFLINE WEB AUDIO AMBIENT SOUND MIXER (♫)
        ======================================================================= -->
   <div id="audioModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/58 backdrop-blur-[3px]">
-    <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-4">
+    <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-4 max-h-[88dvh] overflow-y-auto custom-scroll">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="font-serif text-base font-semibold">窗外環境音混音器</h3>
-          <p class="text-[11px] text-cedar">離線即時合成，可自由疊加調整音量</p>
+          <p class="text-[11px] text-cedar">柔化暖調合成 · 可自由疊加與即時試聽</p>
         </div>
-        <button id="btnCloseAudio" class="p-1 rounded-lg hover:bg-white/10 text-cedar">
+        <button id="btnCloseAudio" class="p-1 rounded-lg hover:bg-white/10 text-cedar" aria-label="關閉環境音">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
 
       <div class="space-y-4 text-xs">
+        <!-- Track 1: 壁爐劈啪柴火 -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <button data-sound="fire" class="sound-toggle-btn flex items-center gap-2 hover:text-brass transition">
               <span class="sound-dot w-2.5 h-2.5 rounded-full bg-white/25"></span>
-              <span>壁爐柴火聲</span>
+              <span>壁爐劈啪柴火</span>
+              <span id="srcTagFire" class="hidden text-[10px] px-1.5 py-0.5 rounded-full bg-brass/20 text-brass border border-brass/35">真實音檔</span>
             </button>
             <span id="volTextFire" class="text-cedar tabular-nums">50%</span>
           </div>
-          <input id="volFire" type="range" min="0" max="100" value="50" class="w-full" />
+          <input id="volFire" type="range" min="0" max="100" value="50" class="audio-slider w-full" />
         </div>
 
+        <!-- Track 2: 窗外雨聲 (3 selectable styles) -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <button data-sound="rain" class="sound-toggle-btn flex items-center gap-2 hover:text-brass transition">
               <span class="sound-dot w-2.5 h-2.5 rounded-full bg-white/25"></span>
-              <span>細雨打窗</span>
+              <span>窗外雨聲</span>
+              <span id="srcTagRain" class="hidden text-[10px] px-1.5 py-0.5 rounded-full bg-brass/20 text-brass border border-brass/35">真實音檔</span>
             </button>
             <span id="volTextRain" class="text-cedar tabular-nums">45%</span>
           </div>
-          <input id="volRain" type="range" min="0" max="100" value="45" class="w-full" />
+          <input id="volRain" type="range" min="0" max="100" value="45" class="audio-slider w-full" />
+          <div class="flex items-center gap-1.5 mt-2">
+            <button data-rain-style="muffled" class="rain-style-btn px-2.5 py-1 rounded-full text-[11px] border transition">隔窗悶雨</button>
+            <button data-rain-style="drizzle" class="rain-style-btn px-2.5 py-1 rounded-full text-[11px] border transition">林間細雨</button>
+            <button data-rain-style="eaves" class="rain-style-btn px-2.5 py-1 rounded-full text-[11px] border transition">屋簷滴答</button>
+          </div>
         </div>
 
+        <!-- Track 3: 清晨林間鳥鳴 -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <button data-sound="wind" class="sound-toggle-btn flex items-center gap-2 hover:text-brass transition">
+            <button data-sound="birds" class="sound-toggle-btn flex items-center gap-2 hover:text-brass transition">
               <span class="sound-dot w-2.5 h-2.5 rounded-full bg-white/25"></span>
-              <span>松林微風</span>
+              <span>清晨林間鳥鳴</span>
+              <span id="srcTagBirds" class="hidden text-[10px] px-1.5 py-0.5 rounded-full bg-brass/20 text-brass border border-brass/35">真實音檔</span>
             </button>
-            <span id="volTextWind" class="text-cedar tabular-nums">35%</span>
+            <span id="volTextBirds" class="text-cedar tabular-nums">40%</span>
           </div>
-          <input id="volWind" type="range" min="0" max="100" value="35" class="w-full" />
+          <input id="volBirds" type="range" min="0" max="100" value="40" class="audio-slider w-full" />
         </div>
 
+        <!-- Track 4: 晏聿的翻書聲 -->
         <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <button data-sound="warm" class="sound-toggle-btn flex items-center gap-2 hover:text-brass transition">
+          <div class="flex items-center justify-between mb-1.5 gap-2">
+            <button data-sound="pages" class="sound-toggle-btn flex items-center gap-2 hover:text-brass transition">
               <span class="sound-dot w-2.5 h-2.5 rounded-full bg-white/25"></span>
-              <span>深夜暖調白噪</span>
+              <span>晏聿的翻書聲</span>
+              <span id="srcTagPages" class="hidden text-[10px] px-1.5 py-0.5 rounded-full bg-brass/20 text-brass border border-brass/35">真實音檔</span>
             </button>
-            <span id="volTextWarm" class="text-cedar tabular-nums">30%</span>
+            <div class="flex items-center gap-2">
+              <button id="btnAuditionPage" type="button" class="px-2 py-0.5 rounded-full bg-brass/18 border border-brass/35 text-[10px] text-brass hover:bg-brass/30 transition">試聽翻一頁</button>
+              <span id="volTextPages" class="text-cedar tabular-nums">55%</span>
+            </div>
           </div>
-          <input id="volWarm" type="range" min="0" max="100" value="30" class="w-full" />
+          <input id="volPages" type="range" min="0" max="100" value="55" class="audio-slider w-full" />
+          <p id="pageTurnSubtitle" class="text-[11px] font-serif text-brass/85 mt-1.5 min-h-[16px] transition-opacity duration-500 opacity-0">
+            晏聿剛輕輕翻過一頁…
+          </p>
         </div>
       </div>
 
-      <div class="pt-2 border-t border-white/10 flex items-center justify-between">
-        <button id="btnQuickCozyMix" class="text-xs px-3 py-1.5 rounded-xl bg-brass/18 text-brass hover:bg-brass/28 transition">一鍵開啟柴火＋細雨</button>
-        <button id="btnMasterMute" class="text-xs px-3.5 py-1.5 rounded-xl border border-white/15 hover:bg-white/10 transition">全部靜音</button>
+      <div class="pt-2.5 border-t border-white/10 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <button id="btnQuickCozyMix" class="text-xs px-3 py-1.5 rounded-xl bg-brass/18 text-brass hover:bg-brass/28 transition">一鍵開啟柴火＋翻書</button>
+          <button id="btnMasterMute" class="text-xs px-3.5 py-1.5 rounded-xl border border-white/15 hover:bg-white/10 transition">全部靜音</button>
+        </div>
+        <p class="text-[10px] text-cedar/75 leading-relaxed">
+          小提醒：若在倉庫放入 <code class="text-brass/90">fire.mp3</code>、<code class="text-brass/90">rain.mp3</code>、<code class="text-brass/90">birds.mp3</code>、<code class="text-brass/90">pages.mp3</code> 會自動切換為真實音檔。
+        </p>
       </div>
     </div>
   </div>
@@ -1226,12 +1258,15 @@
 
         <!-- Section B: Room Background Image (IndexedDB) -->
         <section class="rounded-xl bg-black/25 border border-white/12 p-4 space-y-2.5">
-          <h4 class="font-serif text-sm font-semibold">房間底圖</h4>
+          <h4 class="font-serif text-sm font-semibold">房間底圖與桌面圖示</h4>
           <p class="text-[11px] text-cedar">選取的小木屋圖片會以原解析度安全保存在瀏覽器資料庫（IndexedDB），重新整理也不會遺失。</p>
           <div class="flex flex-wrap gap-2 pt-1">
             <button id="btnSettingsLoadPhoto" class="px-3.5 py-2 rounded-xl bg-brass/20 border border-brass/40 text-brass text-xs hover:bg-brass/30 transition">更換／載入房間底圖</button>
             <button id="btnSettingsResetPhoto" class="px-3 py-2 rounded-xl border border-white/15 hover:bg-white/10 text-xs transition">恢復預設底圖</button>
           </div>
+          <p class="text-[10px] text-cedar/80 pt-1">
+            ✦ 已預先綁定 <code class="text-brass/90">icon.png</code>：之後把喜歡的圖示傳進 GitHub 倉庫並重新加入主畫面，就會自動換上新門牌。
+          </p>
         </section>
 
         <!-- Section C: Display Preferences -->
@@ -1620,7 +1655,6 @@
       } catch (e) {
         state.seenIds = new Set();
       }
-      // On very first visit ever, mark only the earliest 2 starter notes as seen so the latest unlocked notes show NEW!
       if (state.seenIds.size === 0) {
         ['n-1201-a', 'n-1201-b', 'n-1201-c', 'nb-1201-a', 'nb-1201-b'].forEach(id => state.seenIds.add(id));
         saveSeenIds();
@@ -1682,7 +1716,6 @@
         tea: normalize(obj.tea, 'tea'),
         companion: normalize(obj.companion, 'cmp')
       };
-      // Ensure fallback for empty optional sections so desk never breaks
       if (!clean.notes.length) clean.notes = DEFAULT_MONTHLY_PACK.notes;
       if (!clean.notebook.length) clean.notebook = DEFAULT_MONTHLY_PACK.notebook;
       if (!clean.tea.length) clean.tea = DEFAULT_MONTHLY_PACK.tea;
@@ -1691,7 +1724,6 @@
     }
 
     async function initMonthlyPack() {
-      // 1. Check saved pasted pack first
       let hasCustom = false;
       try {
         const saved = localStorage.getItem(STORAGE_KEYS.customPack);
@@ -1705,7 +1737,6 @@
         }
       } catch (e) {}
 
-      // 2. Silently check GitHub Pages ./yanyu_pack.json (auto-activates if valid & present)
       try {
         const res = await fetch('./yanyu_pack.json', { cache: 'no-store' });
         if (res.ok) {
@@ -1716,19 +1747,15 @@
             state.packSource = '雲端同步';
           }
         }
-      } catch (e) {
-        // Silent when running locally or file does not exist
-      }
+      } catch (e) {}
 
       refreshPackUI();
     }
 
     function refreshPackUI() {
       const ps = getPackState();
-      const totalUnlocked = ps.notes.unlocked.length + ps.notebook.unlocked.length;
       const totalSealed = ps.notes.sealed.length + ps.notebook.sealed.length;
 
-      // Find earliest next unlock date across notes & notebook
       const allSealed = [...ps.notes.sealed, ...ps.notebook.sealed].sort((a, b) => a.unlockDate.localeCompare(b.unlockDate));
       const nextDateStr = allSealed.length ? formatUnlockDateZh(allSealed[0].unlockDate) : null;
 
@@ -1740,7 +1767,6 @@
 
       document.getElementById('deskPackSubtitle').textContent = `${state.activePack.packName}`;
 
-      // Keep indices in bounds and start on the latest unlocked note if unread
       const unreadNoteIdx = ps.notes.unlocked.findIndex(x => !state.seenIds.has(x.id));
       state.deskNoteIdx = unreadNoteIdx >= 0 ? unreadNoteIdx : Math.max(0, ps.notes.unlocked.length - 1);
       state.notebookIdx = 0;
@@ -1750,7 +1776,7 @@
     }
 
     /* =========================================================================
-       3. INDEXEDDB PERSISTENT ROOM PHOTO STORAGE (WITH GRACEFUL FALLBACK)
+       3. INDEXEDDB PERSISTENT ROOM PHOTO STORAGE & IMAGE LOADER (3A + 3B)
        ========================================================================= */
     const roomPhotoDB = {
       open() {
@@ -1778,7 +1804,6 @@
           });
           return true;
         } catch (e) {
-          // Graceful localStorage fallback (compressed)
           try { localStorage.setItem(STORAGE_KEYS.fallbackImg, dataUrl); } catch (_) {}
           return false;
         }
@@ -1817,25 +1842,31 @@
       const candidates = [];
       const savedData = await roomPhotoDB.load();
       if (savedData) candidates.push(savedData);
-      candidates.push('./cabin_room.jpg');
+      candidates.push('./cabin_room.jpg', './cabin.jpg', './bg.jpg');
 
       let idx = 0;
-      const tryNext = () => {
+
+      function tryNext() {
         if (idx >= candidates.length) {
           img.classList.add('hidden');
+          img.removeAttribute('src');
           fallback.classList.remove('hidden');
           banner.classList.remove('hidden');
           return;
         }
-        img.src = candidates[idx++];
-      };
 
-      img.onload = () => {
-        img.classList.remove('hidden');
-        fallback.classList.add('hidden');
-        banner.classList.add('hidden');
-      };
-      img.onerror = tryNext;
+        img.onload = () => {
+          img.classList.remove('hidden');
+          fallback.classList.add('hidden');
+          banner.classList.add('hidden');
+        };
+        img.onerror = () => {
+          idx += 1;
+          tryNext();
+        };
+        img.src = candidates[idx];
+      }
+
       tryNext();
     }
 
@@ -1843,874 +1874,146 @@
       const reader = new FileReader();
       reader.onload = async () => {
         const dataUrl = reader.result;
-        await roomPhotoDB.save(dataUrl);
         const img = document.getElementById('cabinBgImg');
+        const fallback = document.getElementById('fallbackScene');
+        const banner = document.getElementById('loadPhotoBanner');
+
+        img.onload = () => {
+          img.classList.remove('hidden');
+          fallback.classList.add('hidden');
+          banner.classList.add('hidden');
+        };
+        img.onerror = null;
         img.src = dataUrl;
-        showToast('已載入小木屋底圖並永久保存');
+
+        await roomPhotoDB.save(dataUrl);
+        showToast('已載入並保存小木屋房間底圖');
+      };
+      reader.onerror = () => {
+        showToast('讀取圖片時發生問題，請再試一次');
       };
       reader.readAsDataURL(file);
     }
 
     /* =========================================================================
-       4. PANORAMIC VIEWPORT WITH SMOOTH MOUSE INERTIA & BOTTOM NAV
+       4. VIEWPORT HORIZONTAL PANNING & DRAG ENGINE
        ========================================================================= */
-    const viewport = document.getElementById('cabinViewport');
-    const stage = document.getElementById('cabinStage');
+    let draggedDist = 0;
 
-    function centerViewport() {
-      const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
-      viewport.scrollLeft = Math.round(maxScroll * 0.5);
-      updateNavPills();
+    function initViewportPanning() {
+      const vp = document.getElementById('cabinViewport');
+      let isMouseDown = false;
+      let startX = 0;
+      let startScrollLeft = 0;
+      let touchStartX = 0;
+      let scrollRaf = null;
+
+      vp.addEventListener('mousedown', e => {
+        if (e.button !== 0) return;
+        isMouseDown = true;
+        draggedDist = 0;
+        startX = e.pageX;
+        startScrollLeft = vp.scrollLeft;
+        vp.classList.add('dragging');
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (!isMouseDown) return;
+        const dx = e.pageX - startX;
+        draggedDist = Math.max(draggedDist, Math.abs(dx));
+        vp.scrollLeft = startScrollLeft - dx;
+      });
+
+      const endMouseDrag = () => {
+        if (!isMouseDown) return;
+        isMouseDown = false;
+        vp.classList.remove('dragging');
+        setTimeout(() => { draggedDist = 0; }, 60);
+      };
+      window.addEventListener('mouseup', endMouseDrag);
+      vp.addEventListener('mouseleave', endMouseDrag);
+
+      vp.addEventListener('touchstart', e => {
+        draggedDist = 0;
+        if (e.touches && e.touches[0]) {
+          touchStartX = e.touches[0].clientX;
+        }
+      }, { passive: true });
+
+      vp.addEventListener('touchmove', e => {
+        if (e.touches && e.touches[0]) {
+          draggedDist = Math.max(draggedDist, Math.abs(e.touches[0].clientX - touchStartX));
+        }
+      }, { passive: true });
+
+      vp.addEventListener('touchend', () => {
+        setTimeout(() => { draggedDist = 0; }, 80);
+      }, { passive: true });
+
+      vp.addEventListener('scroll', () => {
+        if (scrollRaf) return;
+        scrollRaf = requestAnimationFrame(() => {
+          updateNavPills();
+          scrollRaf = null;
+        });
+      }, { passive: true });
     }
 
     function panToRatio(ratio) {
-      const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
-      viewport.scrollTo({ left: Math.round(maxScroll * ratio), behavior: 'smooth' });
+      const vp = document.getElementById('cabinViewport');
+      const maxScroll = Math.max(0, vp.scrollWidth - vp.clientWidth);
+      vp.scrollTo({
+        left: maxScroll * Math.min(1, Math.max(0, ratio)),
+        behavior: 'smooth'
+      });
+    }
+
+    function centerViewport() {
+      const vp = document.getElementById('cabinViewport');
+      const maxScroll = Math.max(0, vp.scrollWidth - vp.clientWidth);
+      vp.scrollLeft = maxScroll * 0.5;
+      updateNavPills();
     }
 
     function updateNavPills() {
-      const maxScroll = Math.max(1, viewport.scrollWidth - viewport.clientWidth);
-      const r = viewport.scrollLeft / maxScroll;
-      let active = 'window';
-      if (r < 0.18) active = 'bookshelf';
-      else if (r < 0.40) active = 'desk';
-      else if (r < 0.72) active = 'window';
-      else active = 'reading';
+      const vp = document.getElementById('cabinViewport');
+      const maxScroll = Math.max(0, vp.scrollWidth - vp.clientWidth);
+      const ratio = maxScroll > 0 ? vp.scrollLeft / maxScroll : 0.5;
 
-      state.activeZone = active;
+      let zone = 'window';
+      if (ratio < 0.16) zone = 'bookshelf';
+      else if (ratio < 0.42) zone = 'desk';
+      else if (ratio < 0.72) zone = 'window';
+      else zone = 'reading';
+
+      state.activeZone = zone;
+
       document.querySelectorAll('.pan-pill').forEach(btn => {
-        const isAct = btn.dataset.zone === active;
-        btn.className = `pan-pill px-3 py-1.5 rounded-full transition font-serif ${
-          isAct ? 'bg-brass text-espresso font-semibold shadow-sm' : 'text-parchment/80 hover:text-parchment'
+        const active = btn.dataset.zone === zone;
+        btn.className = `pan-pill px-3 py-1.5 rounded-full transition font-serif whitespace-nowrap ${
+          active
+            ? 'bg-brass text-espresso font-semibold shadow-sm'
+            : 'text-cedar hover:text-parchment'
         }`;
       });
     }
 
-    let dragging = false, dragStartX = 0, dragStartScroll = 0, draggedDist = 0;
-    let lastMouseX = 0, velocity = 0, inertiaFrame = null;
-
-    function stopInertia() {
-      if (inertiaFrame) { cancelAnimationFrame(inertiaFrame); inertiaFrame = null; }
-    }
-
-    function runInertia() {
-      if (Math.abs(velocity) < 0.35) { inertiaFrame = null; return; }
-      viewport.scrollLeft -= velocity;
-      velocity *= 0.92;
-      inertiaFrame = requestAnimationFrame(runInertia);
-    }
-
-    viewport.addEventListener('mousedown', e => {
-      if (e.target.closest('button')) return;
-      stopInertia();
-      dragging = true;
-      draggedDist = 0;
-      dragStartX = lastMouseX = e.pageX;
-      dragStartScroll = viewport.scrollLeft;
-      velocity = 0;
-      viewport.classList.add('dragging');
-    });
-
-    window.addEventListener('mousemove', e => {
-      if (!dragging) return;
-      const dx = e.pageX - dragStartX;
-      draggedDist = Math.abs(dx);
-      velocity = (e.pageX - lastMouseX) * 1.15;
-      lastMouseX = e.pageX;
-      viewport.scrollLeft = dragStartScroll - dx * 1.12;
-    });
-
-    window.addEventListener('mouseup', () => {
-      if (!dragging) return;
-      dragging = false;
-      viewport.classList.remove('dragging');
-      if (Math.abs(velocity) > 1.2) runInertia();
-    });
-
-    viewport.addEventListener('wheel', e => {
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-        e.preventDefault();
-        stopInertia();
-        viewport.scrollLeft += e.deltaY * 1.1;
-      }
-    }, { passive: false });
-
-    viewport.addEventListener('scroll', updateNavPills, { passive: true });
-
     /* =========================================================================
-       5. EXQUISITE VINTAGE SEMI-REALISTIC BOOKSHELF ENGINE
+       5. TIME-OF-DAY, CLOCK, LIGHTING & WEATHER CANVAS ENGINE
        ========================================================================= */
-    function loadBooks() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.books);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) { state.books = parsed; return; }
-        }
-      } catch (e) {}
-      state.books = JSON.parse(JSON.stringify(STARTER_BOOKS));
-      saveBooks();
-    }
-
-    function saveBooks() {
-      try { localStorage.setItem(STORAGE_KEYS.books, JSON.stringify(state.books)); } catch (e) {}
-    }
-
-    function computeBookHeight(book) {
-      if (book.height && book.height >= 142 && book.height <= 176) return book.height;
-      // Deterministic organic height between 142 and 176 based on title & thickness
-      const seed = (book.title || 'x').split('').reduce((s, ch) => s + ch.charCodeAt(0), 0);
-      const base = book.thickness === 'thick' ? 164 : book.thickness === 'thin' ? 144 : 154;
-      return Math.min(176, Math.max(142, base + (seed % 13) - 4));
-    }
-
-    function isLightBookColor(hex) {
-      const found = VINTAGE_COLORS.find(c => c.hex.toLowerCase() === (hex || '').toLowerCase());
-      return found ? found.light : false;
-    }
-
-    function buildVintageSpineHTML(book, isPreview = false) {
-      const binding = book.binding || 'gilded';
-      const th = THICKNESS_MAP[book.thickness] || THICKNESS_MAP.standard;
-      const height = computeBookHeight(book);
-      const color = book.color || '#6e262c';
-      const lightBg = isLightBookColor(color);
-      const texClass = binding === 'linen' ? 'tex-linen' : 'tex-leather';
-      const animClass = !isPreview && state.justAddedBookId === book.id ? 'book-just-added' : '';
-
-      let decorHTML = '';
-      let titleHTML = '';
-
-      if (binding === 'gilded') {
-        decorHTML = `
-          <span class="spine-rib" style="top:14px;"></span>
-          <span class="spine-gold-rule" style="top:23px;"></span>
-          <span class="spine-gold-rule" style="bottom:23px;"></span>
-          <span class="spine-rib" style="bottom:14px;"></span>
-          <span class="absolute top-[5px] text-[8px] text-[#f0cf8c]/85 z-[4] pointer-events-none">◆</span>
-        `;
-        titleHTML = `<span class="v-book-title ${lightBg ? 'title-ink' : 'title-gold'}">${esc(book.title || '無題')}</span>`;
-      } else if (binding === 'linen') {
-        decorHTML = `
-          <span class="absolute top-0 left-0 right-0 h-[5px] bg-gradient-to-r from-black/25 via-[#d9a760]/45 to-black/25 z-[3] pointer-events-none"></span>
-          <span class="absolute bottom-0 left-0 right-0 h-[5px] bg-gradient-to-r from-black/25 via-[#d9a760]/45 to-black/25 z-[3] pointer-events-none"></span>
-        `;
-        titleHTML = `
-          <div class="linen-plate">
-            <span class="v-book-title title-ink" style="max-height:${height - 52}px;">${esc(book.title || '無題')}</span>
-          </div>
-        `;
-      } else if (binding === 'antique') {
-        decorHTML = `
-          <span class="quarter-cap-top"></span>
-          <span class="quarter-cap-bottom"></span>
-          <span class="absolute top-[5px] text-[10px] text-[#e5be79]/85 z-[4] pointer-events-none">❦</span>
-        `;
-        titleHTML = `<span class="v-book-title ${lightBg ? 'title-ink' : 'title-gold'}" style="max-height:${height - 56}px;">${esc(book.title || '無題')}</span>`;
-      } else {
-        // botanical (深林燙銀)
-        decorHTML = `
-          <span class="botanical-frame"></span>
-          <svg class="absolute top-[9px] w-3.5 h-3.5 text-[#e6e2d6]/80 z-[4] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-            <path d="M12 20V8M12 14c-3-1-5-3-5-6 3 0 5 2 5 6zm0-2c3-1 5-3 5-6-3 0-5 2-5 6z"/>
-          </svg>
-        `;
-        titleHTML = `<span class="v-book-title ${lightBg ? 'title-ink' : 'title-silver'}" style="max-height:${height - 56}px;">${esc(book.title || '無題')}</span>`;
-      }
-
-      // Reading state indicators on spine
-      const ribbonHTML = book.status === 'reading' ? '<span class="silk-ribbon-bottom" title="閱讀中"></span>' : '';
-      const sealHTML = book.status === 'finished' ? '<span class="finished-seal" title="已讀完">✦</span>' : '';
-
-      return `
-        <button
-          ${isPreview ? 'type="button"' : `data-book-id="${book.id}"`}
-          class="v-book ${texClass} ${animClass}"
-          style="width:${th.width}px; height:${height}px; background-color:${color};"
-          title="${esc(book.title)}（${STATUS_LABELS[book.status] || '閱讀中'} · ${book.currentPage}/${book.totalPages}頁）"
-        >
-          ${decorHTML}
-          ${titleHTML}
-          ${sealHTML}
-          ${ribbonHTML}
-        </button>
-      `;
-    }
-
-    function buildMiniCandleSVG() {
-      return `
-        <div class="ml-auto pl-2 self-end pb-[1px] shrink-0 pointer-events-none select-none" title="溫暖燭火">
-          <svg width="26" height="44" viewBox="0 0 26 44" fill="none">
-            <defs>
-              <radialGradient id="shelfCandleGlow" cx="50%" cy="30%" r="50%">
-                <stop offset="0%" stop-color="#ffe19e" stop-opacity="0.7" />
-                <stop offset="100%" stop-color="#ffe19e" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-            <circle cx="13" cy="13" r="13" fill="url(#shelfCandleGlow)" />
-            <path class="mini-candle-flame" d="M13 6 C15 10, 16 13, 13 16 C10 13, 11 10, 13 6Z" fill="#ffd98a" />
-            <path class="mini-candle-flame" d="M13 9 C14 11.5, 14.3 13.5, 13 15 C11.7 13.5, 12 11.5, 13 9Z" fill="#fff7e2" />
-            <rect x="8" y="17" width="10" height="23" rx="2" fill="#e8dcc4" />
-            <path d="M8 19 Q11 22 13 20 Q15 23 18 19 L18 17 L8 17 Z" fill="#f7f0e0" />
-            <ellipse cx="13" cy="41" rx="9" ry="2.5" fill="#705234" />
-          </svg>
-        </div>
-      `;
-    }
-
-    function openBookcaseModal() {
-      renderBookcase();
-      const m = document.getElementById('bookcaseModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeBookcaseModal() {
-      const m = document.getElementById('bookcaseModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function renderBookcase() {
-      const total = state.books.length;
-      const doneCount = state.books.filter(b => b.status === 'finished').length;
-      document.getElementById('bookcaseStats').textContent = `藏書 ${total} 本 · 已讀完 ${doneCount} 本`;
-
-      document.querySelectorAll('.book-filter-btn').forEach(btn => {
-        const act = btn.dataset.filter === state.bookFilter;
-        btn.className = `book-filter-btn px-2.5 py-1 rounded-full border transition ${
-          act ? 'bg-brass/25 border-brass text-brass font-medium' : 'border-white/15 text-cedar hover:text-parchment'
-        }`;
-      });
-
-      const filtered = state.bookFilter === 'all'
-        ? state.books
-        : state.books.filter(b => b.status === state.bookFilter);
-
-      const perShelf = 5;
-      const shelves = [];
-      for (let i = 0; i < filtered.length; i += perShelf) {
-        shelves.push(filtered.slice(i, i + perShelf));
-      }
-
-      // Auto-expand: if there are 0 shelves OR the last populated shelf is full (5/5),
-      // spawn a new active wooden shelf tier with the dashed '+ 放入新書' slot!
-      if (shelves.length === 0 || shelves[shelves.length - 1].length === perShelf) {
-        shelves.push([]);
-      }
-      // Always keep one serene empty wooden cubby beneath the active shelves
-      shelves.push(null);
-
-      const cabinet = document.getElementById('woodenCabinet');
-      cabinet.innerHTML = '';
-
-      shelves.forEach((shelfBooks, idx) => {
-        const cubby = document.createElement('div');
-        const isSereneEmptyCubby = shelfBooks === null;
-        const isActiveAddShelf = !isSereneEmptyCubby && idx === shelves.length - 2;
-
-        if (isSereneEmptyCubby) {
-          cubby.className = 'vintage-cubby min-h-[146px] px-4 py-6 flex flex-col items-center justify-center cursor-pointer group';
-          cubby.innerHTML = `
-            <p class="font-serif text-xs tracking-widest text-cedar/50 group-hover:text-brass/80 transition">
-              空著的木頭書格，留給下一本書
-            </p>
-            <span class="mt-2 text-[11px] text-brass/40 group-hover:text-brass/80 transition">+ 放入新書</span>
-          `;
-          cubby.onclick = () => openAddBookSubModal();
-        } else {
-          cubby.className = 'vintage-cubby min-h-[196px] px-3 pt-5 pb-[10px] flex items-end justify-start gap-2.5 overflow-x-auto custom-scroll';
-          let html = shelfBooks.map(b => buildVintageSpineHTML(b)).join('');
-
-          if (isActiveAddShelf) {
-            html += `
-              <button type="button" class="vintage-empty-slot" title="放入新書">
-                <span class="text-lg leading-none">+</span>
-                <span class="text-[10px] font-serif tracking-widest" style="writing-mode:vertical-rl;">放入新書</span>
-              </button>
-            `;
-          }
-
-          // Tucked gently flickering mini wax candle in the right corner of the top shelf
-          if (idx === 0) {
-            html += buildMiniCandleSVG();
-          }
-
-          cubby.innerHTML = html;
-
-          cubby.querySelectorAll('.v-book').forEach(btn => {
-            btn.onclick = () => openBookDetailSubModal(btn.dataset.bookId);
-          });
-          const addSlot = cubby.querySelector('.vintage-empty-slot');
-          if (addSlot) addSlot.onclick = () => openAddBookSubModal();
-        }
-
-        const plank = document.createElement('div');
-        plank.className = 'vintage-plank';
-
-        cabinet.appendChild(cubby);
-        cabinet.appendChild(plank);
-      });
-
-      if (state.justAddedBookId) {
-        setTimeout(() => {
-          const el = cabinet.querySelector(`[data-book-id="${state.justAddedBookId}"]`);
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          state.justAddedBookId = null;
-        }, 90);
-      }
-    }
-
-    /* =========================================================================
-       6. ADD BOOK (LIVE 3D SPINE PREVIEW) & VINTAGE BOOK DETAIL SHEET
-       ========================================================================= */
-    function openBookSubModal(html) {
-      document.getElementById('bookSubContent').innerHTML = html;
-      const modal = document.getElementById('bookSubModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeBookSubModal() {
-      const modal = document.getElementById('bookSubModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      state.deleteBookConfirmId = null;
-    }
-
-    function openAddBookSubModal() {
-      const draft = {
-        title: '',
-        author: '',
-        color: VINTAGE_COLORS[0].hex,
-        binding: 'gilded',
-        thickness: 'standard',
-        status: 'reading',
-        currentPage: 0,
-        totalPages: 280
-      };
-
-      openBookSubModal(`
-        <div class="px-5 py-4 border-b border-brass/20 flex items-center justify-between">
-          <h3 class="font-serif text-base font-semibold">放入新書</h3>
-          <button id="btnCloseSub" class="p-1 rounded-lg hover:bg-white/10 text-cedar">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-          </button>
-        </div>
-
-        <form id="addBookForm" class="flex-1 overflow-y-auto custom-scroll p-5 space-y-4 text-sm">
-          <!-- Live 3D Vintage Book Spine Preview -->
-          <div class="rounded-xl vintage-cubby border border-brass/25 px-4 pt-4 pb-0 flex flex-col items-center justify-end overflow-hidden">
-            <span class="text-[11px] text-cedar/85 mb-3 font-serif">復古書脊即時預覽</span>
-            <div id="liveSpineStage" class="flex items-end justify-center min-h-[182px] pb-[10px]"></div>
-            <div class="w-full vintage-plank -mx-4"></div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-cedar mb-1">書名 *</label>
-              <input id="abTitle" type="text" required placeholder="例如：挪威的森林" class="w-full px-3 py-2 rounded-xl bg-black/35 border border-white/15 focus:outline-none focus:border-brass" />
-            </div>
-            <div>
-              <label class="block text-xs text-cedar mb-1">作者</label>
-              <input id="abAuthor" type="text" placeholder="例如：村上春樹" class="w-full px-3 py-2 rounded-xl bg-black/35 border border-white/15 focus:outline-none focus:border-brass" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label class="block text-xs text-cedar mb-1">總頁數</label>
-              <input id="abTotal" type="number" min="1" value="280" class="w-full px-2.5 py-2 rounded-xl bg-black/35 border border-white/15 text-xs focus:outline-none focus:border-brass" />
-            </div>
-            <div>
-              <label class="block text-xs text-cedar mb-1">閱讀狀態</label>
-              <select id="abStatus" class="w-full px-2 py-2 rounded-xl bg-[#1d150f] border border-white/15 text-xs focus:outline-none focus:border-brass">
-                <option value="reading">閱讀中</option>
-                <option value="wishlist">想讀</option>
-                <option value="finished">已讀完</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs text-cedar mb-1">書脊厚度</label>
-              <select id="abThick" class="w-full px-2 py-2 rounded-xl bg-[#1d150f] border border-white/15 text-xs focus:outline-none focus:border-brass">
-                <option value="thin">薄本</option>
-                <option value="standard" selected>標準</option>
-                <option value="thick">厚精裝</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Binding Style Picker -->
-          <div>
-            <label class="block text-xs text-cedar mb-1.5">裝幀風格</label>
-            <div id="abBindingGrid" class="grid grid-cols-2 gap-2 text-xs"></div>
-          </div>
-
-          <!-- 8 Moody Vintage Cabin Colors -->
-          <div>
-            <label class="block text-xs text-cedar mb-2">封面色調</label>
-            <div id="abColorSwatches" class="flex flex-wrap gap-2.5"></div>
-          </div>
-
-          <div class="pt-2 flex justify-end gap-2">
-            <button type="button" id="btnCancelSub" class="px-4 py-2 rounded-xl border border-white/15 text-xs hover:bg-white/10 transition">取消</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition">上架收藏</button>
-          </div>
-        </form>
-      `);
-
-      const updatePreview = () => {
-        document.getElementById('liveSpineStage').innerHTML = buildVintageSpineHTML(draft, true);
-      };
-
-      const drawBindings = () => {
-        const g = document.getElementById('abBindingGrid');
-        g.innerHTML = '';
-        Object.entries(BINDING_STYLES).forEach(([key, info]) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          const act = draft.binding === key;
-          btn.className = `text-left p-2.5 rounded-xl border transition ${
-            act ? 'bg-brass/20 border-brass text-parchment' : 'border-white/12 bg-black/25 text-cedar hover:text-parchment'
-          }`;
-          btn.innerHTML = `<div class="font-serif font-medium">${info.label}</div><div class="text-[10px] opacity-75 mt-0.5">${info.desc}</div>`;
-          btn.onclick = () => { draft.binding = key; drawBindings(); updatePreview(); };
-          g.appendChild(btn);
-        });
-      };
-
-      const drawSwatches = () => {
-        const wrap = document.getElementById('abColorSwatches');
-        wrap.innerHTML = '';
-        VINTAGE_COLORS.forEach(c => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = `w-7 h-7 rounded-full border border-white/20 transition ${
-            draft.color === c.hex ? 'ring-2 ring-brass ring-offset-2 ring-offset-espresso scale-110' : 'opacity-85 hover:opacity-100'
-          }`;
-          b.style.backgroundColor = c.hex;
-          b.title = c.name;
-          b.onclick = () => { draft.color = c.hex; drawSwatches(); updatePreview(); };
-          wrap.appendChild(b);
-        });
-      };
-
-      drawBindings();
-      drawSwatches();
-      updatePreview();
-
-      document.getElementById('btnCloseSub').onclick = closeBookSubModal;
-      document.getElementById('btnCancelSub').onclick = closeBookSubModal;
-      document.getElementById('abTitle').oninput = e => { draft.title = e.target.value; updatePreview(); };
-      document.getElementById('abStatus').onchange = e => { draft.status = e.target.value; updatePreview(); };
-      document.getElementById('abThick').onchange = e => { draft.thickness = e.target.value; updatePreview(); };
-
-      document.getElementById('addBookForm').onsubmit = e => {
-        e.preventDefault();
-        const title = document.getElementById('abTitle').value.trim();
-        if (!title) return;
-        const total = Math.max(1, parseInt(document.getElementById('abTotal').value, 10) || 280);
-        const status = document.getElementById('abStatus').value;
-        const newBook = {
-          id: `bk-${Date.now()}`,
-          title,
-          author: document.getElementById('abAuthor').value.trim() || '佚名',
-          color: draft.color,
-          binding: draft.binding,
-          thickness: draft.thickness,
-          height: computeBookHeight({ title, thickness: draft.thickness }),
-          status,
-          currentPage: status === 'finished' ? total : 0,
-          totalPages: total,
-          notes: []
-        };
-        state.books.push(newBook);
-        state.bookFilter = 'all';
-        state.justAddedBookId = newBook.id;
-        saveBooks();
-        closeBookSubModal();
-        renderBookcase();
-        showToast(`已將《${title}》放上原木書櫃`);
-      };
-    }
-
-    function openBookDetailSubModal(bookId) {
-      const book = state.books.find(b => b.id === bookId);
-      if (!book) return;
-      state.deleteBookConfirmId = null;
-
-      const pct = book.totalPages > 0 ? Math.min(100, Math.round((book.currentPage / book.totalPages) * 100)) : 0;
-
-      openBookSubModal(`
-        <div class="px-5 py-4 border-b border-brass/20 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="w-3.5 h-9 rounded-sm shrink-0 border border-brass/35" style="background:${book.color}"></span>
-            <div class="min-w-0">
-              <h3 class="font-serif text-base font-semibold truncate">${esc(book.title)}</h3>
-              <p id="detSubtitle" class="text-[11px] text-cedar truncate">${esc(book.author)} · ${STATUS_LABELS[book.status]}</p>
-            </div>
-          </div>
-          <button id="btnCloseSub" class="p-1 rounded-lg hover:bg-white/10 text-cedar">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-          </button>
-        </div>
-
-        <div class="flex-1 overflow-y-auto custom-scroll p-5 space-y-5 text-sm">
-          <!-- Reading Progress with Slider + Input -->
-          <div class="rounded-xl bg-black/28 border border-brass/22 p-4 space-y-3">
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-cedar">閱讀進度</span>
-              <span id="detPctText" class="font-serif text-brass font-medium">${book.currentPage} / ${book.totalPages} 頁 (${pct}%)</span>
-            </div>
-            <input id="detPageSlider" type="range" min="0" max="${book.totalPages}" value="${book.currentPage}" class="w-full" />
-
-            <div class="flex flex-wrap items-center gap-1.5 text-xs">
-              <button id="btnPlus10" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-brass/25 transition">+10 頁</button>
-              <button id="btnPlus25" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-brass/25 transition">+25 頁</button>
-              <button id="btnMarkDone" class="px-2.5 py-1.5 rounded-lg bg-sage/35 border border-sage/60 text-parchment hover:bg-sage/50 transition">標記讀完</button>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2 pt-1 text-xs">
-              <div>
-                <label class="block text-[10px] text-cedar mb-1">目前頁數</label>
-                <input id="detCur" type="number" min="0" value="${book.currentPage}" class="w-full px-2 py-1.5 rounded-lg bg-black/35 border border-white/15 text-center" />
-              </div>
-              <div>
-                <label class="block text-[10px] text-cedar mb-1">總頁數</label>
-                <input id="detTot" type="number" min="1" value="${book.totalPages}" class="w-full px-2 py-1.5 rounded-lg bg-black/35 border border-white/15 text-center" />
-              </div>
-              <div>
-                <label class="block text-[10px] text-cedar mb-1">閱讀狀態</label>
-                <select id="detStatus" class="w-full px-1.5 py-1.5 rounded-lg bg-[#1d150f] border border-white/15">
-                  <option value="reading" ${book.status === 'reading' ? 'selected' : ''}>閱讀中</option>
-                  <option value="finished" ${book.status === 'finished' ? 'selected' : ''}>已讀完</option>
-                  <option value="wishlist" ${book.status === 'wishlist' ? 'selected' : ''}>想讀</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <!-- Edit Vintage Spine Style -->
-          <div class="rounded-xl bg-black/22 border border-white/12 p-3.5 space-y-2.5 text-xs">
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[10px] text-cedar mb-1">裝幀風格</label>
-                <select id="detBinding" class="w-full px-2 py-1.5 rounded-lg bg-[#1d150f] border border-white/15">
-                  <option value="gilded" ${book.binding === 'gilded' ? 'selected' : ''}>燙金皮革</option>
-                  <option value="linen" ${book.binding === 'linen' ? 'selected' : ''}>復古布面貼標</option>
-                  <option value="antique" ${book.binding === 'antique' ? 'selected' : ''}>雙色藏書</option>
-                  <option value="botanical" ${book.binding === 'botanical' ? 'selected' : ''}>深林燙銀</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[10px] text-cedar mb-1">書脊厚度</label>
-                <select id="detThick" class="w-full px-2 py-1.5 rounded-lg bg-[#1d150f] border border-white/15">
-                  <option value="thin" ${book.thickness === 'thin' ? 'selected' : ''}>薄本</option>
-                  <option value="standard" ${book.thickness === 'standard' ? 'selected' : ''}>標準</option>
-                  <option value="thick" ${book.thickness === 'thick' ? 'selected' : ''}>厚精裝</option>
-                </select>
-              </div>
-            </div>
-            <div id="detSwatches" class="flex flex-wrap gap-2 pt-1"></div>
-          </div>
-
-          <!-- Excerpts & Notes (Parchment Cards) -->
-          <div class="space-y-2.5">
-            <h4 class="font-serif text-sm font-semibold">書摘與隨筆</h4>
-            <div class="flex gap-2">
-              <input id="notePageIn" type="text" placeholder="頁碼 (選填)" class="w-24 px-2.5 py-1.5 rounded-xl bg-black/35 border border-white/15 text-xs focus:outline-none focus:border-brass" />
-              <button id="btnAddExcerpt" class="ml-auto px-3.5 py-1.5 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition">夾進書頁</button>
-            </div>
-            <textarea id="noteTextIn" rows="2" placeholder="記下一句喜歡的句子，或是此刻翻書的念頭..." class="w-full rounded-xl bg-black/35 border border-white/15 p-2.5 text-xs focus:outline-none focus:border-brass resize-none"></textarea>
-            <div id="detNotesList" class="space-y-2.5 pt-1"></div>
-          </div>
-
-          <!-- Two-step Inline Delete -->
-          <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
-            <span class="text-cedar">要從書櫃撤下這本書嗎？</span>
-            <button id="btnDeleteBook" class="px-3 py-1.5 rounded-lg text-rose-300/85 hover:bg-rose-400/15 transition">移出書櫃</button>
-          </div>
-        </div>
-      `);
-
-      document.getElementById('btnCloseSub').onclick = closeBookSubModal;
-
-      const syncBook = () => {
-        const tot = Math.max(1, parseInt(document.getElementById('detTot').value, 10) || 1);
-        const cur = Math.max(0, Math.min(tot, parseInt(document.getElementById('detCur').value, 10) || 0));
-        book.totalPages = tot;
-        book.currentPage = cur;
-        book.status = document.getElementById('detStatus').value;
-        book.binding = document.getElementById('detBinding').value;
-        book.thickness = document.getElementById('detThick').value;
-        document.getElementById('detCur').value = cur;
-        const slider = document.getElementById('detPageSlider');
-        slider.max = tot;
-        slider.value = cur;
-        const p = Math.min(100, Math.round((cur / tot) * 100));
-        document.getElementById('detPctText').textContent = `${cur} / ${tot} 頁 (${p}%)`;
-        document.getElementById('detSubtitle').textContent = `${book.author} · ${STATUS_LABELS[book.status]}`;
-        saveBooks();
-        renderBookcase();
-      };
-
-      document.getElementById('detPageSlider').oninput = e => {
-        document.getElementById('detCur').value = e.target.value;
-        if (Number(e.target.value) > 0 && document.getElementById('detStatus').value === 'wishlist') {
-          document.getElementById('detStatus').value = 'reading';
-        }
-        syncBook();
-      };
-      document.getElementById('detCur').onchange = syncBook;
-      document.getElementById('detTot').onchange = syncBook;
-      document.getElementById('detStatus').onchange = syncBook;
-      document.getElementById('detBinding').onchange = syncBook;
-      document.getElementById('detThick').onchange = syncBook;
-
-      document.getElementById('btnPlus10').onclick = () => {
-        document.getElementById('detCur').value = Number(document.getElementById('detCur').value) + 10;
-        if (document.getElementById('detStatus').value === 'wishlist') document.getElementById('detStatus').value = 'reading';
-        syncBook();
-      };
-      document.getElementById('btnPlus25').onclick = () => {
-        document.getElementById('detCur').value = Number(document.getElementById('detCur').value) + 25;
-        if (document.getElementById('detStatus').value === 'wishlist') document.getElementById('detStatus').value = 'reading';
-        syncBook();
-      };
-      document.getElementById('btnMarkDone').onclick = () => {
-        document.getElementById('detCur').value = document.getElementById('detTot').value;
-        document.getElementById('detStatus').value = 'finished';
-        syncBook();
-        showToast(`《${book.title}》已刻上完讀金星`);
-      };
-
-      const drawSwatches = () => {
-        const wrap = document.getElementById('detSwatches');
-        wrap.innerHTML = '';
-        VINTAGE_COLORS.forEach(c => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = `w-6 h-6 rounded-full border border-white/20 transition ${
-            book.color === c.hex ? 'ring-2 ring-brass ring-offset-2 ring-offset-espresso scale-110' : 'opacity-80 hover:opacity-100'
-          }`;
-          b.style.backgroundColor = c.hex;
-          b.title = c.name;
-          b.onclick = () => { book.color = c.hex; saveBooks(); renderBookcase(); drawSwatches(); };
-          wrap.appendChild(b);
-        });
-      };
-      drawSwatches();
-
-      const renderNotes = () => {
-        const list = document.getElementById('detNotesList');
-        list.innerHTML = '';
-        if (!book.notes || !book.notes.length) {
-          list.innerHTML = '<p class="text-xs text-cedar/70 text-center py-4">還沒有夾進書摘，讀到喜歡的句子隨時記下來吧。</p>';
-          return;
-        }
-        book.notes.forEach(n => {
-          const card = document.createElement('div');
-          card.className = 'parchment-card rounded-xl p-3.5 text-xs';
-          card.innerHTML = `
-            <p class="font-serif text-ink leading-relaxed whitespace-pre-wrap">${esc(n.text)}</p>
-            <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-[#d8c7ab] text-[10px] text-[#786147]">
-              <span>${n.page ? esc(n.page) + ' · ' : ''}${esc(n.date)}</span>
-              <button class="del-note text-[#8f382e] hover:underline">抽走</button>
-            </div>
-          `;
-          card.querySelector('.del-note').onclick = () => {
-            book.notes = book.notes.filter(x => x.id !== n.id);
-            saveBooks();
-            renderNotes();
-          };
-          list.appendChild(card);
-        });
-      };
-      renderNotes();
-
-      document.getElementById('btnAddExcerpt').onclick = () => {
-        const txt = document.getElementById('noteTextIn').value.trim();
-        if (!txt) return;
-        const page = document.getElementById('notePageIn').value.trim();
-        const now = new Date();
-        const stamp = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-        book.notes.unshift({ id: `q-${Date.now()}`, page, text: txt, date: stamp });
-        document.getElementById('noteTextIn').value = '';
-        document.getElementById('notePageIn').value = '';
-        saveBooks();
-        renderNotes();
-        showToast('已夾進書頁');
-      };
-
-      document.getElementById('btnDeleteBook').onclick = () => {
-        if (state.deleteBookConfirmId !== book.id) {
-          state.deleteBookConfirmId = book.id;
-          document.getElementById('btnDeleteBook').textContent = '再點一次確認移出';
-          return;
-        }
-        state.books = state.books.filter(b => b.id !== book.id);
-        saveBooks();
-        closeBookSubModal();
-        renderBookcase();
-        showToast('已從書櫃移出');
-      };
-    }
-
-    /* =========================================================================
-       7. YAN YU'S DESK MODAL RENDERING (NOTES + PEEK DESK)
-       ========================================================================= */
-    function loadUserReplies() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.replies) || '[]');
-        state.userReplies = Array.isArray(raw) ? raw : [];
-      } catch (e) { state.userReplies = []; }
-    }
-    function saveUserReplies() {
-      try { localStorage.setItem(STORAGE_KEYS.replies, JSON.stringify(state.userReplies)); } catch (e) {}
-    }
-
-    function renderDeskNoteView() {
-      const { unlocked, sealed } = getPackState().notes;
-      if (!unlocked.length) return;
-      state.deskNoteIdx = (state.deskNoteIdx + unlocked.length) % unlocked.length;
-      const item = unlocked[state.deskNoteIdx];
-      const isNew = !state.seenIds.has(item.id);
-
-      document.getElementById('deskNoteCounter').textContent = `${state.deskNoteIdx + 1} / ${unlocked.length}`;
-      document.getElementById('deskNoteDateStamp').textContent = `${formatUnlockDateZh(item.unlockDate)} 留字`;
-      document.getElementById('deskNoteNewTag').classList.toggle('hidden', !isNew);
-
-      const el = document.getElementById('deskNoteText');
-      el.classList.add('updating');
-      setTimeout(() => {
-        el.textContent = item.text;
-        el.classList.remove('updating');
-      }, 160);
-
-      // Mark seen after viewing
-      if (isNew) {
-        setTimeout(() => markItemSeen(item.id), 450);
-      }
-
-      // Sealed countdown notice (NEVER reveals locked text)
-      const notice = document.getElementById('sealedNotesNotice');
-      if (sealed.length > 0) {
-        const nextDate = formatUnlockDateZh(sealed[0].unlockDate);
-        document.getElementById('sealedNotesNoticeText').textContent =
-          `抽屜裡還有 ${sealed.length} 張未到期的補包紙條 · 下一張將於 ${nextDate} 悄悄解鎖`;
-        notice.classList.remove('hidden');
-      } else {
-        notice.classList.add('hidden');
-      }
-    }
-
-    function renderNotebookView() {
-      const { unlocked, sealed } = getPackState().notebook;
-      if (!unlocked.length) return;
-      state.notebookIdx = (state.notebookIdx + unlocked.length) % unlocked.length;
-      const item = unlocked[state.notebookIdx];
-      const isNew = !state.seenIds.has(item.id);
-
-      document.getElementById('nbNewTag').classList.toggle('hidden', !isNew);
-      document.getElementById('notebookMeta').textContent =
-        `第 ${state.notebookIdx + 1} / ${unlocked.length} 頁 · ${formatUnlockDateZh(item.unlockDate)}`;
-
-      const el = document.getElementById('notebookEntryText');
-      el.classList.add('updating');
-      setTimeout(() => {
-        el.textContent = item.text;
-        el.classList.remove('updating');
-      }, 160);
-
-      if (isNew) {
-        setTimeout(() => markItemSeen(item.id), 450);
-      }
-
-      const hint = document.getElementById('notebookSealedHint');
-      if (sealed.length > 0) {
-        hint.textContent = `後面還夾著 ${sealed.length} 頁未到期的隨筆 · 下頁將於 ${formatUnlockDateZh(sealed[0].unlockDate)} 展開`;
-        hint.classList.remove('hidden');
-      } else {
-        hint.classList.add('hidden');
-      }
-    }
-
-    function renderTeaView() {
-      const { unlocked } = getPackState().tea;
-      if (!unlocked.length) return;
-      state.teaIdx = (state.teaIdx + unlocked.length) % unlocked.length;
-      const el = document.getElementById('teaStatusText');
-      el.classList.add('updating');
-      setTimeout(() => {
-        el.textContent = unlocked[state.teaIdx].text;
-        el.classList.remove('updating');
-      }, 160);
-    }
-
-    function renderUserReplies() {
-      const wrap = document.getElementById('userDeskNotesWrap');
-      wrap.innerHTML = '';
-      if (!state.userReplies.length) return;
-      const hdr = document.createElement('p');
-      hdr.className = 'text-[11px] text-cedar font-serif';
-      hdr.textContent = '妳壓在桌角的紙條';
-      wrap.appendChild(hdr);
-
-      state.userReplies.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'rounded-xl bg-black/28 border border-white/10 p-3 text-xs flex items-start justify-between gap-2';
-        card.innerHTML = `
-          <div>
-            <p class="font-serif text-parchment leading-relaxed whitespace-pre-wrap">${esc(item.text)}</p>
-            <span class="text-[10px] text-cedar block mt-1">${esc(item.date)}</span>
-          </div>
-          <button class="del-rep text-cedar hover:text-rose-300 text-[11px] shrink-0">收起</button>
-        `;
-        card.querySelector('.del-rep').onclick = () => {
-          state.userReplies = state.userReplies.filter(x => x.id !== item.id);
-          saveUserReplies();
-          renderUserReplies();
-        };
-        wrap.appendChild(card);
-      });
-    }
-
-    function switchDeskTab(tab) {
-      state.deskTab = tab;
-      document.getElementById('deskTabNotes').classList.toggle('hidden', tab !== 'notes');
-      document.getElementById('deskTabItems').classList.toggle('hidden', tab !== 'items');
-      document.querySelectorAll('.desk-tab').forEach(btn => {
-        const act = btn.dataset.deskTab === tab;
-        btn.className = `desk-tab pb-2.5 px-1 text-sm font-serif border-b-2 transition flex items-center gap-1.5 ${
-          act ? 'border-brass text-brass font-medium' : 'border-transparent text-cedar hover:text-parchment'
-        }`;
-      });
-      if (tab === 'items') {
-        // Jump to first unread notebook page if any
-        const nbUnlocked = getPackState().notebook.unlocked;
-        const unreadNb = nbUnlocked.findIndex(x => !state.seenIds.has(x.id));
-        if (unreadNb >= 0) state.notebookIdx = unreadNb;
-        renderNotebookView();
-        renderTeaView();
-      }
-    }
-
-    function openDeskModal() {
-      const { unreadNotes, unreadNotebook } = getUnreadCounts();
-      if (unreadNotes > 0) state.deskTab = 'notes';
-      else if (unreadNotebook > 0) state.deskTab = 'items';
-      switchDeskTab(state.deskTab);
-      renderDeskNoteView();
-      renderUserReplies();
-      document.getElementById('deskModal').classList.remove('hidden');
-      document.getElementById('deskModal').classList.add('flex');
-    }
-
-    /* =========================================================================
-       8. TIME-OF-DAY GRADING & LIVE WEATHER CANVAS
-       ========================================================================= */
-    const TIME_LABELS = { morning: '清晨', afternoon: '午後', dusk: '黃昏', night: '深夜' };
-    const WEATHER_LABELS = { breeze: '晴朗微風', mist: '林間微霧', rain: '細雨打窗', snow: '靜夜小雪' };
+    const TIME_LABELS = {
+      morning: '清晨',
+      afternoon: '午後',
+      dusk: '黃昏',
+      night: '深夜'
+    };
+
+    const WEATHER_LABELS = {
+      breeze: '晴朗微風',
+      mist: '林間微霧',
+      rain: '細雨打窗',
+      snow: '靜夜小雪'
+    };
 
     function detectTimeOfDay() {
       const h = new Date().getHours();
@@ -2722,240 +2025,1569 @@
 
     function updateClock() {
       const now = new Date();
-      document.getElementById('topClock').textContent =
-        `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('topClock').textContent = `${hh}:${mm}`;
+
       if (state.autoTime) {
-        const d = detectTimeOfDay();
-        if (d !== state.timeOfDay) { state.timeOfDay = d; applyAtmosphere(); }
+        const detected = detectTimeOfDay();
+        if (detected !== state.timeOfDay) {
+          state.timeOfDay = detected;
+          applyAtmosphere();
+        }
       }
     }
 
     function applyAtmosphere() {
-      const { timeOfDay, weather, deskLampOn, floorLampOn, fireOn } = state;
-      const bgImg = document.getElementById('cabinBgImg');
       const grade = document.getElementById('atmosphereGrade');
       const tint = document.getElementById('atmosphereTint');
+      const img = document.getElementById('cabinBgImg');
+      const deskHalo = document.getElementById('deskLampHalo');
+      const floorHalo = document.getElementById('floorLampHalo');
+      const fireHalo = document.getElementById('fireplaceHalo');
 
-      document.getElementById('topAtmosText').textContent = `${TIME_LABELS[timeOfDay]} · ${WEATHER_LABELS[weather]}`;
-
-      if (timeOfDay === 'morning') {
-        bgImg.style.filter = 'brightness(1.04) contrast(0.98) saturate(0.96)';
-        grade.style.background = 'linear-gradient(180deg, rgba(185, 212, 222, 0.22), rgba(235, 224, 208, 0.08))';
-        tint.style.background = 'rgba(200, 220, 225, 0.06)';
-      } else if (timeOfDay === 'afternoon') {
-        bgImg.style.filter = 'brightness(1.0) contrast(1.0) saturate(1.0)';
-        grade.style.background = 'transparent';
-        tint.style.background = weather === 'breeze' ? 'rgba(255, 224, 175, 0.08)' : 'transparent';
-      } else if (timeOfDay === 'dusk') {
-        bgImg.style.filter = 'brightness(0.84) contrast(1.06) saturate(1.08)';
-        grade.style.background = 'linear-gradient(180deg, rgba(98, 58, 40, 0.42), rgba(42, 26, 18, 0.35))';
-        tint.style.background = 'rgba(232, 138, 68, 0.1)';
+      // Time-of-Day Color Grading (uniform full-stage overlays, zero boxy edges)
+      if (state.timeOfDay === 'morning') {
+        grade.style.background = 'rgba(205, 224, 228, 0.16)';
+        tint.style.background = 'rgba(255, 246, 228, 0.06)';
+        img.style.filter = 'brightness(1.04) saturate(0.95) contrast(1.01)';
+      } else if (state.timeOfDay === 'afternoon') {
+        grade.style.background = 'rgba(225, 212, 192, 0.06)';
+        tint.style.background = 'rgba(255, 238, 205, 0.04)';
+        img.style.filter = 'brightness(1.0) saturate(1.0) contrast(1.0)';
+      } else if (state.timeOfDay === 'dusk') {
+        grade.style.background = 'rgba(112, 74, 58, 0.28)';
+        tint.style.background = 'rgba(255, 168, 92, 0.08)';
+        img.style.filter = 'brightness(0.88) saturate(1.08) sepia(0.1)';
       } else {
-        bgImg.style.filter = 'brightness(0.56) contrast(1.12) saturate(0.9)';
-        grade.style.background = 'linear-gradient(180deg, rgba(16, 22, 38, 0.74), rgba(12, 16, 26, 0.64))';
-        tint.style.background = 'rgba(18, 25, 42, 0.26)';
+        grade.style.background = 'rgba(16, 22, 34, 0.56)';
+        tint.style.background = 'rgba(18, 24, 38, 0.18)';
+        img.style.filter = 'brightness(0.66) contrast(1.08) saturate(0.88)';
       }
 
-      document.getElementById('deskLampHalo').style.opacity = deskLampOn ? '0.92' : '0';
-      document.getElementById('floorLampHalo').style.opacity = floorLampOn ? '0.92' : '0';
-      document.getElementById('fireplaceHalo').classList.toggle('off', !fireOn);
+      // Interactive Lamp & Fireplace Warm Halos
+      const lampBase = state.timeOfDay === 'night' ? 0.98 : state.timeOfDay === 'dusk' ? 0.88 : 0.68;
+      deskHalo.style.opacity = state.deskLampOn ? String(lampBase) : '0';
+      floorHalo.style.opacity = state.floorLampOn ? String(lampBase) : '0';
+      fireHalo.classList.toggle('off', !state.fireOn);
 
-      document.getElementById('btnAutoTime').className = `text-[11px] px-2.5 py-1 rounded-full border transition ${
-        state.autoTime ? 'bg-sage/35 border-sage text-parchment' : 'border-white/15 text-cedar hover:text-parchment'
+      // Update Desk Lamp Toggle Button
+      const deskLampBtn = document.getElementById('btnDeskLampSwitch');
+      if (deskLampBtn) {
+        deskLampBtn.textContent = state.deskLampOn ? '檯燈：開' : '檯燈：關';
+        deskLampBtn.className = `text-[11px] px-3 py-1 rounded-lg border transition ${
+          state.deskLampOn
+            ? 'border-brass/55 bg-brass/20 text-brass'
+            : 'border-white/20 text-cedar hover:text-parchment'
+        }`;
+      }
+
+      // Update Top Status Pill & Atmosphere Modal Active Buttons
+      document.getElementById('topAtmosText').textContent = `${TIME_LABELS[state.timeOfDay]} · ${WEATHER_LABELS[state.weather]}`;
+
+      const autoBtn = document.getElementById('btnAutoTime');
+      autoBtn.className = `text-[11px] px-2.5 py-1 rounded-full border transition ${
+        state.autoTime
+          ? 'bg-brass/25 border-brass text-brass font-medium'
+          : 'border-white/15 text-cedar hover:text-parchment'
       }`;
 
-      document.querySelectorAll('.time-choice').forEach(b => {
-        const act = b.dataset.time === timeOfDay;
-        b.className = `time-choice py-2 rounded-xl border transition ${
-          act ? 'bg-brass/25 border-brass text-brass font-medium' : 'border-white/15 hover:bg-white/10'
+      document.querySelectorAll('.time-choice').forEach(btn => {
+        const active = !state.autoTime && btn.dataset.time === state.timeOfDay;
+        const autoMatch = state.autoTime && btn.dataset.time === state.timeOfDay;
+        btn.className = `time-choice py-2 rounded-xl border transition ${
+          active
+            ? 'bg-brass text-espresso border-brass font-semibold'
+            : autoMatch
+              ? 'bg-brass/18 border-brass/50 text-brass'
+              : 'border-white/15 text-cedar hover:text-parchment hover:bg-white/5'
         }`;
       });
-      document.querySelectorAll('.weather-choice').forEach(b => {
-        const act = b.dataset.weather === weather;
-        b.className = `weather-choice py-2 rounded-xl border transition ${
-          act ? 'bg-brass/25 border-brass text-brass font-medium' : 'border-white/15 hover:bg-white/10'
+
+      document.querySelectorAll('.weather-choice').forEach(btn => {
+        const active = btn.dataset.weather === state.weather;
+        btn.className = `weather-choice py-2 rounded-xl border transition ${
+          active
+            ? 'bg-brass text-espresso border-brass font-semibold'
+            : 'border-white/15 text-cedar hover:text-parchment hover:bg-white/5'
         }`;
       });
-      document.getElementById('btnDeskLampSwitch').textContent = deskLampOn ? '檯燈：開' : '檯燈：關';
     }
 
-    const wCanvas = document.getElementById('weatherCanvas');
-    const wCtx = wCanvas.getContext('2d');
-    let mistWisps = [], rainDrops = [], snowFlakes = [], sunMotes = [];
+    /* Smooth Canvas Weather Particles (breeze / mist / rain / snow) */
+    const weatherEngine = {
+      canvas: null,
+      ctx: null,
+      w: 0,
+      h: 0,
+      motes: [],
+      fogBands: [],
+      raindrops: [],
+      snowflakes: [],
+      initialized: false
+    };
+
+    function initWeatherParticles() {
+      const w = weatherEngine.w || 1200;
+      const h = weatherEngine.h || 900;
+
+      weatherEngine.motes = Array.from({ length: 42 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.2 + Math.random() * 2.2,
+        vx: 0.14 + Math.random() * 0.28,
+        vy: -0.18 + Math.random() * 0.36,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      // Ultra-soft circular mist puffs (never clipped or boxy)
+      weatherEngine.fogBands = Array.from({ length: 9 }, () => ({
+        x: Math.random() * w,
+        y: h * (0.12 + Math.random() * 0.62),
+        r: Math.min(w, h) * (0.18 + Math.random() * 0.16),
+        vx: (Math.random() < 0.5 ? 1 : -1) * (0.12 + Math.random() * 0.16),
+        vy: -0.04 + Math.random() * 0.08,
+        alphaScale: 0.65 + Math.random() * 0.35
+      }));
+
+      weatherEngine.raindrops = Array.from({ length: 115 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        len: 12 + Math.random() * 18,
+        vy: 6.5 + Math.random() * 5.5,
+        vx: -1.1 - Math.random() * 0.8,
+        alpha: 0.16 + Math.random() * 0.22
+      }));
+
+      weatherEngine.snowflakes = Array.from({ length: 75 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.3 + Math.random() * 2.4,
+        vy: 0.45 + Math.random() * 0.9,
+        phase: Math.random() * Math.PI * 2,
+        sway: 0.25 + Math.random() * 0.45,
+        alpha: 0.30 + Math.random() * 0.42
+      }));
+
+      weatherEngine.initialized = true;
+    }
 
     function resizeWeatherCanvas() {
-      wCanvas.width = stage.clientWidth;
-      wCanvas.height = stage.clientHeight;
-      const w = wCanvas.width, h = wCanvas.height;
-      mistWisps = Array.from({ length: 14 }, () => ({
-        x: w * (0.28 + Math.random() * 0.44), y: h * (0.06 + Math.random() * 0.65),
-        r: Math.random() * 95 + 55, vx: Math.random() * 0.2 + 0.06, alpha: Math.random() * 0.11 + 0.04
-      }));
-      rainDrops = Array.from({ length: 115 }, () => ({
-        x: w * (0.28 + Math.random() * 0.44), y: h * (0.04 + Math.random() * 0.7),
-        len: Math.random() * 18 + 12, speed: Math.random() * 5 + 6
-      }));
-      snowFlakes = Array.from({ length: 75 }, () => ({
-        x: w * (0.28 + Math.random() * 0.44), y: h * (0.04 + Math.random() * 0.7),
-        r: Math.random() * 2.2 + 1, vy: Math.random() * 0.75 + 0.35, drift: Math.random() * Math.PI * 2
-      }));
-      sunMotes = Array.from({ length: 38 }, () => ({
-        x: Math.random() * w, y: Math.random() * h,
-        r: Math.random() * 1.9 + 0.7, vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.16 - 0.05, alpha: Math.random() * 0.44 + 0.14
-      }));
+      const stage = document.getElementById('cabinStage');
+      const canvas = document.getElementById('weatherCanvas');
+      if (!stage || !canvas) return;
+      weatherEngine.canvas = canvas;
+      weatherEngine.ctx = canvas.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = stage.getBoundingClientRect();
+      weatherEngine.w = Math.max(1, rect.width);
+      weatherEngine.h = Math.max(1, rect.height);
+      canvas.width = Math.floor(weatherEngine.w * dpr);
+      canvas.height = Math.floor(weatherEngine.h * dpr);
+      weatherEngine.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initWeatherParticles();
     }
 
     function animateWeather() {
-      const w = wCanvas.width, h = wCanvas.height;
-      wCtx.clearRect(0, 0, w, h);
+      const ctx = weatherEngine.ctx;
+      const w = weatherEngine.w;
+      const h = weatherEngine.h;
 
-      if (state.weather !== 'breeze') {
-        wCtx.save();
-        wCtx.beginPath();
-        wCtx.moveTo(w * 0.50, h * 0.04);
-        wCtx.lineTo(w * 0.70, h * 0.34);
-        wCtx.lineTo(w * 0.70, h * 0.74);
-        wCtx.lineTo(w * 0.30, h * 0.74);
-        wCtx.lineTo(w * 0.30, h * 0.34);
-        wCtx.closePath();
-        wCtx.clip();
+      if (ctx && w > 0 && h > 0 && weatherEngine.initialized) {
+        ctx.clearRect(0, 0, w, h);
 
-        if (state.weather === 'mist') {
-          mistWisps.forEach(m => {
-            m.x += m.vx;
-            if (m.x - m.r > w * 0.72) m.x = w * 0.28 - m.r;
-            const g = wCtx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r);
-            g.addColorStop(0, `rgba(225, 236, 232, ${m.alpha})`);
-            g.addColorStop(1, 'rgba(225, 236, 232, 0)');
-            wCtx.fillStyle = g;
-            wCtx.beginPath();
-            wCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-            wCtx.fill();
+        if (state.weather === 'breeze') {
+          weatherEngine.motes.forEach(m => {
+            m.phase += 0.015;
+            m.x += m.vx + Math.sin(m.phase) * 0.14;
+            m.y += m.vy + Math.cos(m.phase * 0.8) * 0.12;
+            if (m.x > w + 10) m.x = -10;
+            if (m.y < -10) m.y = h + 10;
+            if (m.y > h + 10) m.y = -10;
+            const a = 0.14 + 0.18 * (0.5 + 0.5 * Math.sin(m.phase));
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 232, 184, ${a.toFixed(3)})`;
+            ctx.fill();
+          });
+        } else if (state.weather === 'mist') {
+          const isDark = state.timeOfDay === 'night' || state.timeOfDay === 'dusk';
+          const basePeak = isDark ? 0.032 : 0.055;
+          const mistRGB = isDark ? '185, 204, 214' : '232, 238, 234';
+
+          weatherEngine.fogBands.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x - p.r > w) p.x = -p.r;
+            if (p.x + p.r < 0) p.x = w + p.r;
+            if (p.y < h * 0.08) p.vy = Math.abs(p.vy);
+            if (p.y > h * 0.78) p.vy = -Math.abs(p.vy);
+
+            const peak = basePeak * p.alphaScale;
+            const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+            grad.addColorStop(0, `rgba(${mistRGB}, ${peak.toFixed(4)})`);
+            grad.addColorStop(0.4, `rgba(${mistRGB}, ${(peak * 0.35).toFixed(4)})`);
+            grad.addColorStop(0.75, `rgba(${mistRGB}, ${(peak * 0.08).toFixed(4)})`);
+            grad.addColorStop(1, `rgba(${mistRGB}, 0)`);
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
           });
         } else if (state.weather === 'rain') {
-          wCtx.strokeStyle = state.timeOfDay === 'night' ? 'rgba(205, 222, 238, 0.3)' : 'rgba(235, 245, 250, 0.48)';
-          wCtx.lineWidth = 1.1;
-          rainDrops.forEach(r => {
-            wCtx.beginPath();
-            wCtx.moveTo(r.x, r.y);
-            wCtx.lineTo(r.x - 2.6, r.y + r.len);
-            wCtx.stroke();
-            r.y += r.speed;
-            r.x -= 1.0;
-            if (r.y > h * 0.75) { r.y = h * 0.04; r.x = w * (0.28 + Math.random() * 0.44); }
+          ctx.lineCap = 'round';
+          ctx.lineWidth = 1.1;
+          weatherEngine.raindrops.forEach(r => {
+            r.x += r.vx;
+            r.y += r.vy;
+            if (r.y > h + 20 || r.x < -20) {
+              r.x = Math.random() * (w + 60);
+              r.y = -Math.random() * 40;
+            }
+            ctx.strokeStyle = `rgba(218, 232, 240, ${r.alpha})`;
+            ctx.beginPath();
+            ctx.moveTo(r.x, r.y);
+            ctx.lineTo(r.x + r.vx * 2.1, r.y + r.len);
+            ctx.stroke();
           });
         } else if (state.weather === 'snow') {
-          wCtx.fillStyle = 'rgba(246, 249, 252, 0.78)';
-          snowFlakes.forEach(s => {
-            s.drift += 0.015; s.y += s.vy; s.x += Math.sin(s.drift) * 0.45;
-            if (s.y > h * 0.75) { s.y = h * 0.04; s.x = w * (0.28 + Math.random() * 0.44); }
-            wCtx.beginPath();
-            wCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-            wCtx.fill();
+          weatherEngine.snowflakes.forEach(s => {
+            s.phase += 0.018;
+            s.x += Math.sin(s.phase) * s.sway;
+            s.y += s.vy;
+            if (s.y > h + 10) {
+              s.y = -8;
+              s.x = Math.random() * w;
+            }
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(244, 248, 255, ${s.alpha})`;
+            ctx.fill();
           });
         }
-        wCtx.restore();
-      } else {
-        sunMotes.forEach(p => {
-          p.x += p.vx; p.y += p.vy;
-          if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
-          if (p.y < 0) p.y = h; if (p.y > h) p.y = 0;
-          wCtx.beginPath();
-          wCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          wCtx.fillStyle = `rgba(255, 228, 172, ${p.alpha})`;
-          wCtx.fill();
-        });
       }
+
       requestAnimationFrame(animateWeather);
     }
 
     /* =========================================================================
-       9. OFFLINE WEB AUDIO API AMBIENT MIXER
+       6. EXQUISITE VINTAGE SEMI-REALISTIC BOOKSHELF ENGINE
+       ========================================================================= */
+    const BOOKS_PER_SHELF = 5;
+
+    function loadBooks() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.books) || 'null');
+        if (Array.isArray(raw) && raw.length > 0) {
+          state.books = raw;
+          return;
+        }
+      } catch (e) {}
+      state.books = JSON.parse(JSON.stringify(STARTER_BOOKS));
+      saveBooks();
+    }
+
+    function saveBooks() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.books, JSON.stringify(state.books));
+      } catch (e) {}
+    }
+
+    function isLightBookColor(hex) {
+      const found = VINTAGE_COLORS.find(c => c.hex.toLowerCase() === String(hex || '').toLowerCase());
+      return found ? found.light : false;
+    }
+
+    function renderBookSpineHTML(book, isPreview = false) {
+      const thickness = THICKNESS_MAP[book.thickness] || THICKNESS_MAP.standard;
+      const width = thickness.width;
+      const height = book.height || 158;
+      const binding = BINDING_STYLES[book.binding] ? book.binding : 'gilded';
+      const lightBg = isLightBookColor(book.color);
+      const texClass = (binding === 'gilded' || binding === 'antique') ? 'tex-leather' : 'tex-linen';
+      const animClass = (!isPreview && state.justAddedBookId === book.id) ? 'book-just-added' : '';
+      const displayTitle = esc(book.title || '未命名藏書');
+
+      let decorHTML = '';
+      if (binding === 'gilded') {
+        const tClass = lightBg ? 'title-ink' : 'title-gold';
+        decorHTML = `
+          <span class="spine-rib" style="top: 15px;"></span>
+          <span class="spine-gold-rule" style="top: 23px;"></span>
+          <span class="v-book-title ${tClass}">${displayTitle}</span>
+          <span class="spine-gold-rule" style="bottom: 24px;"></span>
+          <span class="spine-rib" style="bottom: 15px;"></span>
+        `;
+      } else if (binding === 'linen') {
+        decorHTML = `
+          <div class="linen-plate">
+            <span class="v-book-title title-ink">${displayTitle}</span>
+          </div>
+        `;
+      } else if (binding === 'antique') {
+        const tClass = lightBg ? 'title-ink' : 'title-gold';
+        decorHTML = `
+          <span class="quarter-cap-top"></span>
+          <span class="v-book-title ${tClass}">${displayTitle}</span>
+          <span class="quarter-cap-bottom"></span>
+        `;
+      } else {
+        const tClass = lightBg ? 'title-ink' : 'title-silver';
+        decorHTML = `
+          <span class="botanical-frame"></span>
+          <span class="absolute top-2.5 text-[8px] z-[4] ${lightBg ? 'text-[#5b4733]' : 'text-[#e5e0d0]/75'}">❖</span>
+          <span class="v-book-title ${tClass}">${displayTitle}</span>
+        `;
+      }
+
+      const readingRibbon = book.status === 'reading' ? '<span class="silk-ribbon-bottom" title="閱讀中"></span>' : '';
+      const finishedSeal = book.status === 'finished' ? '<span class="finished-seal" title="已讀完">✦</span>' : '';
+      const dataAttr = isPreview ? '' : `data-book-id="${esc(book.id)}"`;
+
+      return `
+        <button type="button" ${dataAttr} class="v-book ${texClass} ${animClass}" style="width:${width}px; height:${height}px; background-color:${esc(book.color || '#6e262c')};" title="${displayTitle}">
+          ${decorHTML}
+          ${readingRibbon}
+          ${finishedSeal}
+        </button>
+      `;
+    }
+
+    function openBookcaseModal() {
+      const modal = document.getElementById('bookcaseModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderBookcase();
+    }
+
+    function renderBookcase() {
+      const total = state.books.length;
+      const finished = state.books.filter(b => b.status === 'finished').length;
+      const reading = state.books.filter(b => b.status === 'reading').length;
+      document.getElementById('bookcaseStats').textContent = `藏書 ${total} 本 · 閱讀中 ${reading} 本 · 已讀完 ${finished} 本`;
+
+      document.querySelectorAll('.book-filter-btn').forEach(btn => {
+        const act = btn.dataset.filter === state.bookFilter;
+        btn.className = `book-filter-btn px-2.5 py-1 rounded-full border transition ${
+          act ? 'bg-brass text-espresso border-brass font-semibold' : 'border-white/15 text-cedar hover:text-parchment'
+        }`;
+      });
+
+      const filtered = state.bookFilter === 'all'
+        ? state.books
+        : state.books.filter(b => b.status === state.bookFilter);
+
+      // Partition into rows of 5 books; automatically open a fresh lower shelf when full
+      const rows = [];
+      for (let i = 0; i < filtered.length; i += BOOKS_PER_SHELF) {
+        rows.push(filtered.slice(i, i + BOOKS_PER_SHELF));
+      }
+      if (rows.length === 0) {
+        rows.push([]);
+      }
+      if (state.bookFilter === 'all' && rows[rows.length - 1].length >= BOOKS_PER_SHELF) {
+        rows.push([]);
+      }
+      if (rows.length < 2) {
+        rows.push([]);
+      }
+
+      const candleSVG = `
+        <div class="absolute right-3 bottom-0 pointer-events-none z-10 flex flex-col items-center opacity-90" aria-hidden="true">
+          <svg width="24" height="44" viewBox="0 0 24 44" fill="none">
+            <ellipse cx="12" cy="11" rx="9" ry="9" fill="rgba(255, 206, 118, 0.24)" />
+            <path class="mini-candle-flame" d="M12 4 C14.5 8, 15 11.5, 12 13.5 C9 11.5, 9.5 8, 12 4 Z" fill="#ffd98a" />
+            <rect x="11.5" y="13" width="1" height="3" fill="#473322" />
+            <rect x="6" y="16" width="12" height="24" rx="2" fill="#e9dcc2" />
+            <rect x="6" y="16" width="12" height="4" rx="1.5" fill="#f7efde" />
+            <rect x="4" y="39" width="16" height="4" rx="1.5" fill="#8b6637" />
+          </svg>
+        </div>
+      `;
+
+      let html = '';
+      rows.forEach((rowBooks, rIdx) => {
+        const isEmptyRow = rowBooks.length === 0;
+        const isFirstOpenRow = rowBooks.length < BOOKS_PER_SHELF && (rIdx === 0 || rows[rIdx - 1].length >= BOOKS_PER_SHELF);
+        const showSlot = (state.bookFilter === 'all' && isFirstOpenRow) || (filtered.length === 0 && rIdx === 0);
+
+        html += `
+          <div class="vintage-cubby min-h-[192px] px-3.5 pt-5 pb-0 flex items-end justify-start gap-2.5 overflow-x-auto custom-scroll relative">
+            ${rIdx === 0 ? candleSVG : ''}
+            ${rowBooks.map(bk => renderBookSpineHTML(bk, false)).join('')}
+            ${showSlot ? `
+              <button type="button" class="vintage-empty-slot" data-action="quick-add-book" title="放入新書">
+                <span class="text-lg leading-none">+</span>
+                <span class="text-[11px] font-serif" style="writing-mode:vertical-rl;letter-spacing:0.12em;">新書</span>
+              </button>
+            ` : ''}
+            ${isEmptyRow ? `
+              <div class="flex-1 self-center text-center px-2 pointer-events-none">
+                <p class="font-serif text-xs text-cedar/60 tracking-wider">
+                  ${filtered.length === 0 && state.bookFilter !== 'all' ? '這一分類目前還是空的' : '空著的木頭書格，留給下一本書'}
+                </p>
+              </div>
+            ` : ''}
+          </div>
+          <div class="vintage-plank"></div>
+        `;
+      });
+
+      const cabinet = document.getElementById('woodenCabinet');
+      cabinet.innerHTML = html;
+
+      cabinet.querySelectorAll('.v-book[data-book-id]').forEach(el => {
+        el.addEventListener('click', () => openBookDetailSubModal(el.dataset.bookId));
+      });
+      cabinet.querySelectorAll('[data-action="quick-add-book"]').forEach(el => {
+        el.addEventListener('click', () => openAddBookSubModal());
+      });
+
+      state.justAddedBookId = null;
+    }
+
+    function closeBookSubModal() {
+      const m = document.getElementById('bookSubModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      state.deleteBookConfirmId = null;
+    }
+
+    function openAddBookSubModal(editBookId = null) {
+      const existing = editBookId ? state.books.find(b => b.id === editBookId) : null;
+      const draft = existing ? { ...existing } : {
+        title: '',
+        author: '',
+        color: VINTAGE_COLORS[Math.floor(Math.random() * VINTAGE_COLORS.length)].hex,
+        binding: 'gilded',
+        thickness: 'standard',
+        height: 150 + Math.floor(Math.random() * 20),
+        status: 'reading',
+        currentPage: 0,
+        totalPages: 240
+      };
+
+      const content = document.getElementById('bookSubContent');
+      content.innerHTML = `
+        <div class="px-5 py-4 border-b border-brass/20 flex items-center justify-between">
+          <h3 class="font-serif text-base font-semibold">${existing ? '編輯藏書外觀' : '放入一本新書'}</h3>
+          <button id="btnCloseSubBook" class="p-1 rounded-lg hover:bg-white/10 text-cedar" aria-label="關閉">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto custom-scroll p-5 space-y-4 text-xs">
+          <!-- Live 3D Book Spine Preview -->
+          <div class="vintage-cabinet-shell rounded-xl overflow-hidden">
+            <div id="liveSpinePreviewBox" class="vintage-cubby h-[196px] flex items-end justify-center pt-4 pb-0">
+              ${renderBookSpineHTML(draft, true)}
+            </div>
+            <div class="vintage-plank"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-cedar mb-1">書名 *</label>
+              <input id="inpBookTitle" type="text" value="${esc(draft.title)}" placeholder="例如：挪威的森林" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-parchment focus:outline-none focus:border-brass" />
+            </div>
+            <div>
+              <label class="block text-cedar mb-1">作者</label>
+              <input id="inpBookAuthor" type="text" value="${esc(draft.author)}" placeholder="選填" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-parchment focus:outline-none focus:border-brass" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-cedar mb-1.5">書脊復古色系</label>
+            <div class="flex flex-wrap gap-2">
+              ${VINTAGE_COLORS.map(c => `
+                <button type="button" data-pick-color="${c.hex}" title="${c.name}" class="pick-color-btn w-7 h-7 rounded-full border-2 transition ${
+                  draft.color === c.hex ? 'border-brass scale-110 shadow-[0_0_8px_rgba(217,167,96,0.75)]' : 'border-white/20 hover:scale-105'
+                }" style="background-color:${c.hex};"></button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-cedar mb-1.5">精裝風格</label>
+            <div class="grid grid-cols-2 gap-2">
+              ${Object.entries(BINDING_STYLES).map(([k, v]) => `
+                <button type="button" data-pick-binding="${k}" class="pick-binding-btn text-left px-3 py-2 rounded-xl border transition ${
+                  draft.binding === k ? 'bg-brass/20 border-brass text-parchment' : 'border-white/15 text-cedar hover:text-parchment'
+                }">
+                  <div class="font-serif font-medium">${v.label}</div>
+                  <div class="text-[10px] opacity-75 mt-0.5">${v.desc}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-cedar mb-1.5">書本厚度</label>
+              <div class="flex gap-1.5">
+                ${Object.entries(THICKNESS_MAP).map(([k, v]) => `
+                  <button type="button" data-pick-thick="${k}" class="pick-thick-btn flex-1 py-1.5 rounded-lg border transition ${
+                    draft.thickness === k ? 'bg-brass/25 border-brass text-brass font-medium' : 'border-white/15 text-cedar'
+                  }">${v.label}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div>
+              <label class="block text-cedar mb-1.5">閱讀狀態</label>
+              <div class="flex gap-1.5">
+                ${Object.entries(STATUS_LABELS).map(([k, v]) => `
+                  <button type="button" data-pick-status="${k}" class="pick-status-btn flex-1 py-1.5 rounded-lg border transition ${
+                    draft.status === k ? 'bg-brass/25 border-brass text-brass font-medium' : 'border-white/15 text-cedar'
+                  }">${v}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-cedar mb-1">目前已讀頁數</label>
+              <input id="inpBookCurPage" type="number" min="0" value="${draft.currentPage || 0}" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-parchment focus:outline-none focus:border-brass" />
+            </div>
+            <div>
+              <label class="block text-cedar mb-1">總頁數</label>
+              <input id="inpBookTotPage" type="number" min="1" value="${draft.totalPages || 240}" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-parchment focus:outline-none focus:border-brass" />
+            </div>
+          </div>
+
+          <p id="addBookError" class="hidden text-rose-300 text-xs"></p>
+        </div>
+
+        <div class="px-5 py-3.5 border-t border-white/10 flex items-center justify-end gap-2 bg-espresso/60">
+          <button id="btnCancelSubBook" type="button" class="px-4 py-2 rounded-xl border border-white/15 text-xs hover:bg-white/10 transition">取消</button>
+          <button id="btnSubmitSubBook" type="button" class="px-5 py-2 rounded-xl bg-brass text-espresso font-semibold text-xs hover:opacity-90 transition">${existing ? '儲存修改' : '放上書架'}</button>
+        </div>
+      `;
+
+      const refreshPreview = () => {
+        document.getElementById('liveSpinePreviewBox').innerHTML = renderBookSpineHTML(draft, true);
+      };
+
+      document.getElementById('btnCloseSubBook').onclick = closeBookSubModal;
+      document.getElementById('btnCancelSubBook').onclick = closeBookSubModal;
+
+      document.getElementById('inpBookTitle').addEventListener('input', e => {
+        draft.title = e.target.value;
+        refreshPreview();
+      });
+
+      content.querySelectorAll('.pick-color-btn').forEach(btn => {
+        btn.onclick = () => {
+          draft.color = btn.dataset.pickColor;
+          content.querySelectorAll('.pick-color-btn').forEach(b => {
+            const act = b.dataset.pickColor === draft.color;
+            b.className = `pick-color-btn w-7 h-7 rounded-full border-2 transition ${
+              act ? 'border-brass scale-110 shadow-[0_0_8px_rgba(217,167,96,0.75)]' : 'border-white/20 hover:scale-105'
+            }`;
+          });
+          refreshPreview();
+        };
+      });
+
+      content.querySelectorAll('.pick-binding-btn').forEach(btn => {
+        btn.onclick = () => {
+          draft.binding = btn.dataset.pickBinding;
+          content.querySelectorAll('.pick-binding-btn').forEach(b => {
+            const act = b.dataset.pickBinding === draft.binding;
+            b.className = `pick-binding-btn text-left px-3 py-2 rounded-xl border transition ${
+              act ? 'bg-brass/20 border-brass text-parchment' : 'border-white/15 text-cedar hover:text-parchment'
+            }`;
+          });
+          refreshPreview();
+        };
+      });
+
+      content.querySelectorAll('.pick-thick-btn').forEach(btn => {
+        btn.onclick = () => {
+          draft.thickness = btn.dataset.pickThick;
+          content.querySelectorAll('.pick-thick-btn').forEach(b => {
+            const act = b.dataset.pickThick === draft.thickness;
+            b.className = `pick-thick-btn flex-1 py-1.5 rounded-lg border transition ${
+              act ? 'bg-brass/25 border-brass text-brass font-medium' : 'border-white/15 text-cedar'
+            }`;
+          });
+          refreshPreview();
+        };
+      });
+
+      content.querySelectorAll('.pick-status-btn').forEach(btn => {
+        btn.onclick = () => {
+          draft.status = btn.dataset.pickStatus;
+          content.querySelectorAll('.pick-status-btn').forEach(b => {
+            const act = b.dataset.pickStatus === draft.status;
+            b.className = `pick-status-btn flex-1 py-1.5 rounded-lg border transition ${
+              act ? 'bg-brass/25 border-brass text-brass font-medium' : 'border-white/15 text-cedar'
+            }`;
+          });
+          refreshPreview();
+        };
+      });
+
+      document.getElementById('btnSubmitSubBook').onclick = () => {
+        const title = document.getElementById('inpBookTitle').value.trim();
+        const errEl = document.getElementById('addBookError');
+        if (!title) {
+          errEl.textContent = '請先幫這本書寫上書名喔。';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const author = document.getElementById('inpBookAuthor').value.trim();
+        const totalPages = Math.max(1, parseInt(document.getElementById('inpBookTotPage').value, 10) || 200);
+        let currentPage = Math.max(0, parseInt(document.getElementById('inpBookCurPage').value, 10) || 0);
+        if (draft.status === 'finished') currentPage = totalPages;
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        if (existing) {
+          Object.assign(existing, {
+            title, author, color: draft.color, binding: draft.binding,
+            thickness: draft.thickness, status: draft.status, currentPage, totalPages
+          });
+          saveBooks();
+          closeBookSubModal();
+          renderBookcase();
+          showToast(`已更新《${title}》`);
+        } else {
+          const newBook = {
+            id: `bk-${Date.now()}`,
+            title,
+            author,
+            color: draft.color,
+            binding: draft.binding,
+            thickness: draft.thickness,
+            height: draft.height,
+            status: draft.status,
+            currentPage,
+            totalPages,
+            notes: []
+          };
+          state.books.push(newBook);
+          state.bookFilter = 'all';
+          state.justAddedBookId = newBook.id;
+          saveBooks();
+          closeBookSubModal();
+          renderBookcase();
+          showToast(`已將《${title}》擺上書架`);
+          const scroller = document.getElementById('bookcaseScrollArea');
+          if (scroller) scroller.scrollTo({ top: scroller.scrollHeight, behavior: 'smooth' });
+        }
+      };
+
+      const modal = document.getElementById('bookSubModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openBookDetailSubModal(bookId) {
+      const book = state.books.find(b => b.id === bookId);
+      if (!book) return;
+      state.deleteBookConfirmId = null;
+
+      const pct = book.totalPages > 0 ? Math.min(100, Math.round((book.currentPage / book.totalPages) * 100)) : 0;
+      const content = document.getElementById('bookSubContent');
+
+      const renderNotesList = () => {
+        if (!book.notes || book.notes.length === 0) {
+          return '<p class="text-[11px] text-cedar/70 text-center py-3">還沒有記下書摘，讀到喜歡的句子隨時留一張在這裡。</p>';
+        }
+        return book.notes.map(n => `
+          <div class="parchment-card rounded-xl p-3.5 relative">
+            <div class="flex items-center justify-between text-[10px] text-[#786147] mb-1.5">
+              <span>${esc(n.page || '隨筆')} · ${esc(n.date || '')}</span>
+              <button type="button" data-del-quote="${esc(n.id)}" class="text-[#8f382e] hover:underline">移除</button>
+            </div>
+            <p class="font-serif text-xs leading-relaxed text-[#2a2018]">${esc(n.text)}</p>
+          </div>
+        `).join('');
+      };
+
+      content.innerHTML = `
+        <div class="px-5 py-4 border-b border-brass/20 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h3 class="font-serif text-base font-semibold truncate">《${esc(book.title)}》</h3>
+            <p class="text-[11px] text-cedar truncate">${esc(book.author || '未填寫作者')} · ${BINDING_STYLES[book.binding]?.label || '精裝'}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btnEditBookLook" type="button" class="px-2.5 py-1 rounded-lg border border-brass/40 text-brass text-[11px] hover:bg-brass/15 transition">編輯外觀</button>
+            <button id="btnCloseDetailBook" type="button" class="p-1 rounded-lg hover:bg-white/10 text-cedar" aria-label="關閉">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto custom-scroll p-5 space-y-4 text-xs">
+          <!-- Status Switcher -->
+          <div class="flex items-center gap-2">
+            ${Object.entries(STATUS_LABELS).map(([k, v]) => `
+              <button type="button" data-det-status="${k}" class="det-status-btn flex-1 py-1.5 rounded-xl border transition ${
+                book.status === k ? 'bg-brass text-espresso border-brass font-semibold' : 'border-white/15 text-cedar hover:text-parchment'
+              }">${v}</button>
+            `).join('')}
+          </div>
+
+          <!-- Progress Card -->
+          <div class="rounded-xl bg-black/28 border border-brass/20 p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-cedar">閱讀進度</span>
+              <span id="detPctText" class="font-serif text-sm text-brass tabular-nums">${pct}% (${book.currentPage} / ${book.totalPages} 頁)</span>
+            </div>
+            <input id="detProgressRange" type="range" min="0" max="${book.totalPages || 100}" value="${book.currentPage || 0}" class="w-full" />
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-cedar">讀到第</span>
+                <input id="detCurPageInput" type="number" min="0" max="${book.totalPages || 9999}" value="${book.currentPage || 0}" class="w-16 rounded-lg bg-black/40 border border-white/15 px-2 py-1 text-center text-parchment focus:outline-none focus:border-brass" />
+                <span class="text-cedar">頁</span>
+              </div>
+              <button id="btnMarkFinishedNow" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-brass/18 text-brass hover:bg-brass/30 transition">標記讀完</button>
+            </div>
+          </div>
+
+          <!-- Quotes & Notes -->
+          <div class="space-y-3">
+            <h4 class="font-serif text-sm font-medium text-brass">書摘與隨筆</h4>
+            <div class="rounded-xl bg-black/25 border border-white/12 p-3 space-y-2">
+              <input id="inpQuotePage" type="text" placeholder="頁碼或章節（選填，例如 P.88）" class="w-full rounded-lg bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-parchment focus:outline-none focus:border-brass" />
+              <textarea id="inpQuoteText" rows="2" placeholder="記下喜歡的句子或當下的心情..." class="w-full rounded-lg bg-black/40 border border-white/15 p-2.5 text-xs text-parchment focus:outline-none focus:border-brass resize-none"></textarea>
+              <div class="flex justify-end">
+                <button id="btnAddQuote" type="button" class="px-3.5 py-1.5 rounded-lg bg-brass text-espresso font-semibold text-xs hover:opacity-90 transition">夾進書頁</button>
+              </div>
+            </div>
+            <div id="detQuotesWrap" class="space-y-2.5">
+              ${renderNotesList()}
+            </div>
+          </div>
+
+          <!-- Two-Step Safe Delete (No native confirm) -->
+          <div class="pt-3 border-t border-white/10">
+            <div id="deleteBookDefaultRow" class="flex justify-between items-center">
+              <span class="text-[11px] text-cedar/70">整理書櫃</span>
+              <button id="btnAskDeleteBook" type="button" class="text-[11px] text-rose-300/85 hover:text-rose-200 transition">將這本書移出書櫃</button>
+            </div>
+            <div id="deleteBookConfirmRow" class="hidden rounded-xl bg-rose-500/15 border border-rose-400/35 p-3 flex items-center justify-between gap-2">
+              <span class="text-xs text-rose-100">確定要移出《${esc(book.title)}》嗎？</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="btnCancelDeleteBook" type="button" class="px-2.5 py-1 rounded-lg border border-white/20 text-[11px]">取消</button>
+                <button id="btnConfirmDeleteBook" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500 text-white text-[11px] font-semibold">確認移出</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btnCloseDetailBook').onclick = closeBookSubModal;
+      document.getElementById('btnEditBookLook').onclick = () => openAddBookSubModal(book.id);
+
+      const syncProgress = newPage => {
+        const clamped = Math.max(0, Math.min(book.totalPages || 1, newPage));
+        book.currentPage = clamped;
+        if (clamped >= book.totalPages && book.totalPages > 0) book.status = 'finished';
+        else if (clamped > 0 && book.status === 'wishlist') book.status = 'reading';
+        saveBooks();
+        renderBookcase();
+        const newPct = book.totalPages > 0 ? Math.min(100, Math.round((book.currentPage / book.totalPages) * 100)) : 0;
+        document.getElementById('detPctText').textContent = `${newPct}% (${book.currentPage} / ${book.totalPages} 頁)`;
+        document.getElementById('detProgressRange').value = book.currentPage;
+        document.getElementById('detCurPageInput').value = book.currentPage;
+        content.querySelectorAll('.det-status-btn').forEach(b => {
+          const act = b.dataset.detStatus === book.status;
+          b.className = `det-status-btn flex-1 py-1.5 rounded-xl border transition ${
+            act ? 'bg-brass text-espresso border-brass font-semibold' : 'border-white/15 text-cedar hover:text-parchment'
+          }`;
+        });
+      };
+
+      document.getElementById('detProgressRange').addEventListener('input', e => syncProgress(parseInt(e.target.value, 10) || 0));
+      document.getElementById('detCurPageInput').addEventListener('change', e => syncProgress(parseInt(e.target.value, 10) || 0));
+      document.getElementById('btnMarkFinishedNow').onclick = () => {
+        syncProgress(book.totalPages || 1);
+        showToast(`恭喜讀完《${book.title}》！`);
+      };
+
+      content.querySelectorAll('.det-status-btn').forEach(btn => {
+        btn.onclick = () => {
+          book.status = btn.dataset.detStatus;
+          if (book.status === 'finished') book.currentPage = book.totalPages || book.currentPage;
+          saveBooks();
+          renderBookcase();
+          openBookDetailSubModal(book.id);
+        };
+      });
+
+      const wireQuoteDelete = () => {
+        content.querySelectorAll('[data-del-quote]').forEach(btn => {
+          btn.onclick = () => {
+            book.notes = (book.notes || []).filter(q => q.id !== btn.dataset.delQuote);
+            saveBooks();
+            document.getElementById('detQuotesWrap').innerHTML = renderNotesList();
+            wireQuoteDelete();
+          };
+        });
+      };
+      wireQuoteDelete();
+
+      document.getElementById('btnAddQuote').onclick = () => {
+        const text = document.getElementById('inpQuoteText').value.trim();
+        if (!text) return;
+        const page = document.getElementById('inpQuotePage').value.trim();
+        const now = new Date();
+        const stamp = `${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        book.notes = book.notes || [];
+        book.notes.unshift({ id: `q-${Date.now()}`, page, text, date: stamp });
+        saveBooks();
+        document.getElementById('inpQuotePage').value = '';
+        document.getElementById('inpQuoteText').value = '';
+        document.getElementById('detQuotesWrap').innerHTML = renderNotesList();
+        wireQuoteDelete();
+        showToast('已夾進一則書摘');
+      };
+
+      document.getElementById('btnAskDeleteBook').onclick = () => {
+        document.getElementById('deleteBookDefaultRow').classList.add('hidden');
+        document.getElementById('deleteBookConfirmRow').classList.remove('hidden');
+      };
+      document.getElementById('btnCancelDeleteBook').onclick = () => {
+        document.getElementById('deleteBookConfirmRow').classList.add('hidden');
+        document.getElementById('deleteBookDefaultRow').classList.remove('hidden');
+      };
+      document.getElementById('btnConfirmDeleteBook').onclick = () => {
+        const title = book.title;
+        state.books = state.books.filter(b => b.id !== book.id);
+        saveBooks();
+        closeBookSubModal();
+        renderBookcase();
+        showToast(`已將《${title}》移出書櫃`);
+      };
+
+      const modal = document.getElementById('bookSubModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    /* =========================================================================
+       7 & 8. YAN YU'S DESK ENGINE (桌角紙條 + 偷看桌面)
+       ========================================================================= */
+    function loadUserReplies() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.replies) || '[]');
+        state.userReplies = Array.isArray(raw) ? raw : [];
+      } catch (e) {
+        state.userReplies = [];
+      }
+    }
+
+    function saveUserReplies() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.replies, JSON.stringify(state.userReplies));
+      } catch (e) {}
+    }
+
+    function openDeskModal() {
+      const modal = document.getElementById('deskModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('yanyuInlineReply').classList.add('hidden');
+      switchDeskTab(state.deskTab || 'notes');
+    }
+
+    function switchDeskTab(tab) {
+      state.deskTab = tab;
+      document.querySelectorAll('.desk-tab').forEach(btn => {
+        const active = btn.dataset.deskTab === tab;
+        btn.className = `desk-tab pb-2.5 px-1 text-sm font-serif border-b-2 transition flex items-center gap-1.5 ${
+          active ? 'border-brass text-brass font-medium' : 'border-transparent text-cedar hover:text-parchment'
+        }`;
+      });
+      document.getElementById('deskTabNotes').classList.toggle('hidden', tab !== 'notes');
+      document.getElementById('deskTabItems').classList.toggle('hidden', tab !== 'items');
+
+      if (tab === 'notes') {
+        renderDeskNoteView();
+        renderUserReplies();
+      } else {
+        renderNotebookView();
+        renderTeaView();
+      }
+    }
+
+    function renderDeskNoteView() {
+      const ps = getPackState();
+      const unlocked = ps.notes.unlocked;
+      const sealed = ps.notes.sealed;
+
+      if (!unlocked.length) {
+        document.getElementById('deskNoteDateStamp').textContent = '桌角留白';
+        document.getElementById('deskNoteCounter').textContent = '0 / 0';
+        document.getElementById('deskNoteText').textContent = '鎮紙底下暫時還沒壓新紙條，等日期到了就會悄悄冒出來。';
+        document.getElementById('deskNoteNewTag').classList.add('hidden');
+      } else {
+        const len = unlocked.length;
+        state.deskNoteIdx = ((state.deskNoteIdx % len) + len) % len;
+        const note = unlocked[state.deskNoteIdx];
+        const isNew = !state.seenIds.has(note.id);
+
+        document.getElementById('deskNoteDateStamp').textContent = `${formatUnlockDateZh(note.unlockDate)} 留字`;
+        document.getElementById('deskNoteCounter').textContent = `${state.deskNoteIdx + 1} / ${len}`;
+        document.getElementById('deskNoteNewTag').classList.toggle('hidden', !isNew);
+
+        const el = document.getElementById('deskNoteText');
+        el.classList.add('updating');
+        setTimeout(() => {
+          el.textContent = note.text;
+          el.classList.remove('updating');
+        }, 120);
+
+        markItemSeen(note.id);
+      }
+
+      const notice = document.getElementById('sealedNotesNotice');
+      const noticeTxt = document.getElementById('sealedNotesNoticeText');
+      if (sealed.length > 0) {
+        noticeTxt.textContent = `抽屜裡還藏著 ${sealed.length} 張未到期紙條 · 下一張將於 ${formatUnlockDateZh(sealed[0].unlockDate)} 悄悄解鎖`;
+        notice.classList.remove('hidden');
+      } else {
+        notice.classList.add('hidden');
+      }
+    }
+
+    function renderUserReplies() {
+      const wrap = document.getElementById('userDeskNotesWrap');
+      if (!state.userReplies.length) {
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.innerHTML = `
+        <div class="text-[11px] text-cedar font-serif pt-1">妳留在桌角的紙條（${state.userReplies.length}）</div>
+        ${state.userReplies.map(r => `
+          <div class="rounded-xl bg-white/5 border border-white/10 p-3 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-xs sm:text-[13px] font-serif text-parchment leading-relaxed break-words">${esc(r.text)}</p>
+              <span class="text-[10px] text-cedar/70 mt-1 block">${esc(r.date || '')}</span>
+            </div>
+            <button type="button" data-del-reply="${esc(r.id)}" class="text-[11px] text-cedar/65 hover:text-rose-300 shrink-0 transition">收起</button>
+          </div>
+        `).join('')}
+      `;
+
+      wrap.querySelectorAll('[data-del-reply]').forEach(btn => {
+        btn.onclick = () => {
+          state.userReplies = state.userReplies.filter(x => x.id !== btn.dataset.delReply);
+          saveUserReplies();
+          renderUserReplies();
+        };
+      });
+    }
+
+    function renderNotebookView() {
+      const ps = getPackState();
+      const unlocked = ps.notebook.unlocked;
+      const sealed = ps.notebook.sealed;
+
+      if (!unlocked.length) {
+        document.getElementById('notebookMeta').textContent = '暫無已解鎖頁數';
+        document.getElementById('notebookEntryText').textContent = '皮革筆記本還合著，待新的日期到了再來翻看吧。';
+        document.getElementById('nbNewTag').classList.add('hidden');
+      } else {
+        const len = unlocked.length;
+        state.notebookIdx = ((state.notebookIdx % len) + len) % len;
+        const entry = unlocked[state.notebookIdx];
+        const isNew = !state.seenIds.has(entry.id);
+
+        document.getElementById('nbNewTag').classList.toggle('hidden', !isNew);
+        document.getElementById('notebookMeta').textContent = `第 ${state.notebookIdx + 1} / ${len} 頁 · ${formatUnlockDateZh(entry.unlockDate)}`;
+
+        const el = document.getElementById('notebookEntryText');
+        el.classList.add('updating');
+        setTimeout(() => {
+          el.textContent = entry.text;
+          el.classList.remove('updating');
+        }, 120);
+
+        markItemSeen(entry.id);
+      }
+
+      const hint = document.getElementById('notebookSealedHint');
+      if (sealed.length > 0) {
+        hint.textContent = `✦ 後面還有 ${sealed.length} 頁折著頁角，將於 ${formatUnlockDateZh(sealed[0].unlockDate)} 陸續展開`;
+        hint.classList.remove('hidden');
+      } else {
+        hint.classList.add('hidden');
+      }
+    }
+
+    function renderTeaView() {
+      const unlocked = getPackState().tea.unlocked;
+      if (!unlocked.length) return;
+      const len = unlocked.length;
+      state.teaIdx = ((state.teaIdx % len) + len) % len;
+      const el = document.getElementById('teaStatusText');
+      el.classList.add('updating');
+      setTimeout(() => {
+        el.textContent = unlocked[state.teaIdx].text;
+        el.classList.remove('updating');
+      }, 120);
+    }
+
+    /* =========================================================================
+       9. OVERHAULED GENTLE & ORGANIC WEB AUDIO API AMBIENT MIXER (+ REAL MP3)
        ========================================================================= */
     const soundMixer = {
       ctx: null,
+      masterGain: null,
+      masterShelf: null,
+      compressor: null,
       muted: false,
+      rainStyle: 'muffled', // 'muffled' | 'drizzle' | 'eaves'
+      subtitleTimer: null,
+      fileMap: {
+        fire:  './fire.mp3',
+        rain:  './rain.mp3',
+        birds: './birds.mp3',
+        pages: './pages.mp3'
+      },
+      tagIdMap: {
+        fire:  'srcTagFire',
+        rain:  'srcTagRain',
+        birds: 'srcTagBirds',
+        pages: 'srcTagPages'
+      },
       tracks: {
-        fire: { active: false, gain: null, vol: 0.50 },
-        rain: { active: false, gain: null, vol: 0.45 },
-        wind: { active: false, gain: null, vol: 0.35 },
-        warm: { active: false, gain: null, vol: 0.30 }
+        fire:  { active: false, gain: null, vol: 0.50, timer: null, audioEl: null, probeState: 'idle' },
+        rain:  { active: false, gain: null, vol: 0.45, timer: null, filter: null, bedGain: null, audioEl: null, probeState: 'idle' },
+        birds: { active: false, gain: null, vol: 0.40, timer: null, delayIn: null, audioEl: null, probeState: 'idle' },
+        pages: { active: false, gain: null, vol: 0.55, timer: null, audioEl: null, probeState: 'idle' }
       },
+
+      async probeRealAudio(key) {
+        const t = this.tracks[key];
+        if (!t || t.probeState !== 'idle') return t?.probeState === 'real';
+        t.probeState = 'probing';
+        const url = this.fileMap[key];
+        try {
+          const res = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+          const ct = (res.headers.get('content-type') || '').toLowerCase();
+          if (res.ok && !ct.includes('text/html')) {
+            const audio = new Audio(url);
+            audio.loop = true;
+            audio.preload = 'auto';
+            t.audioEl = audio;
+            t.probeState = 'real';
+            this.applyGains();
+            this.updateUI();
+            return true;
+          }
+        } catch (e) {}
+        t.probeState = 'synth';
+        return false;
+      },
+
       ensureCtx() {
-        if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; this.ctx = new AC(); }
-        if (this.ctx.state === 'suspended') this.ctx.resume();
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AC();
+
+          // Warm Master Low-Pass Shelf + Soft Dynamics Compressor (never harsh or piercing)
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.9;
+
+          this.masterShelf = this.ctx.createBiquadFilter();
+          this.masterShelf.type = 'lowpass';
+          this.masterShelf.frequency.value = 5200;
+          this.masterShelf.Q.value = 0.5;
+
+          this.compressor = this.ctx.createDynamicsCompressor();
+          this.compressor.threshold.value = -18;
+          this.compressor.knee.value = 18;
+          this.compressor.ratio.value = 4;
+          this.compressor.attack.value = 0.015;
+          this.compressor.release.value = 0.25;
+
+          this.masterGain.connect(this.masterShelf);
+          this.masterShelf.connect(this.compressor);
+          this.compressor.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
       },
-      makeBuffer(kind) {
-        const len = this.ctx.sampleRate * 3;
+
+      makeNoiseBuffer(kind = 'pink', seconds = 3) {
+        const len = Math.floor(this.ctx.sampleRate * seconds);
         const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
         const out = buf.getChannelData(0);
         let last = 0, b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
         for (let i = 0; i < len; i++) {
           const w = Math.random() * 2 - 1;
           if (kind === 'brown') {
-            out[i] = (last + 0.02 * w) / 1.02; last = out[i]; out[i] *= 3.0;
-          } else if (kind === 'fire') {
-            const rumble = (last + 0.03 * w) / 1.03; last = rumble;
-            const pop = Math.random() > 0.9985 ? (Math.random() * 2 - 1) * 0.74 : 0;
-            out[i] = rumble * 2.2 + pop;
+            out[i] = (last + 0.018 * w) / 1.018;
+            last = out[i];
+            out[i] *= 2.8;
+          } else if (kind === 'white') {
+            out[i] = w * 0.5;
           } else {
-            b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759;
-            b2 = 0.96900 * b2 + w * 0.1538520; b3 = 0.86650 * b3 + w * 0.3104856;
-            b4 = 0.55000 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.0168980;
-            out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.05; b6 = w * 0.115926;
+            b0 = 0.99886 * b0 + w * 0.0555179;
+            b1 = 0.99332 * b1 + w * 0.0750759;
+            b2 = 0.96900 * b2 + w * 0.1538520;
+            b3 = 0.86650 * b3 + w * 0.3104856;
+            b4 = 0.55000 * b4 + w * 0.5329522;
+            b5 = -0.7616 * b5 - w * 0.0168980;
+            out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.045;
+            b6 = w * 0.115926;
           }
         }
         return buf;
       },
+
       initTrack(key) {
         this.ensureCtx();
         const t = this.tracks[key];
         if (t.gain) return;
-        const src = this.ctx.createBufferSource();
-        src.buffer = this.makeBuffer(key === 'fire' ? 'fire' : key === 'warm' ? 'brown' : 'pink');
-        src.loop = true;
-        const filter = this.ctx.createBiquadFilter();
+
         const gain = this.ctx.createGain();
         gain.gain.value = 0;
-        if (key === 'fire') { filter.type = 'lowpass'; filter.frequency.value = 1100; }
-        else if (key === 'rain') { filter.type = 'bandpass'; filter.frequency.value = 960; filter.Q.value = 0.65; }
-        else if (key === 'wind') {
-          filter.type = 'lowpass'; filter.frequency.value = 380;
-          const lfo = this.ctx.createOscillator(), lfoG = this.ctx.createGain();
-          lfo.frequency.value = 0.12; lfoG.gain.value = 160;
-          lfo.connect(lfoG); lfoG.connect(filter.frequency); lfo.start();
-        } else { filter.type = 'lowpass'; filter.frequency.value = 210; }
-        src.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
-        src.start();
+        gain.connect(this.masterGain);
         t.gain = gain;
+
+        if (key === 'fire') {
+          // Very soft distant warm ember rumble (no harsh static)
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.makeNoiseBuffer('brown', 4);
+          src.loop = true;
+          const lp = this.ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 185;
+          const emberGain = this.ctx.createGain();
+          emberGain.gain.value = 0.22;
+          src.connect(lp);
+          lp.connect(emberGain);
+          emberGain.connect(gain);
+          src.start();
+          this.scheduleFireCrackle();
+        } else if (key === 'rain') {
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.makeNoiseBuffer('pink', 4);
+          src.loop = true;
+          const filter = this.ctx.createBiquadFilter();
+          const bedGain = this.ctx.createGain();
+          // Gentle slow swell LFO
+          const lfo = this.ctx.createOscillator();
+          const lfoG = this.ctx.createGain();
+          lfo.frequency.value = 0.08;
+          lfoG.gain.value = 0.06;
+          lfo.connect(lfoG);
+          lfoG.connect(bedGain.gain);
+          lfo.start();
+
+          src.connect(filter);
+          filter.connect(bedGain);
+          bedGain.connect(gain);
+          src.start();
+
+          t.filter = filter;
+          t.bedGain = bedGain;
+          this.applyRainStyleParams();
+          this.scheduleRainEvent();
+        } else if (key === 'birds') {
+          // Whisper-soft cool morning forest air
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.makeNoiseBuffer('pink', 4);
+          src.loop = true;
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 460;
+          bp.Q.value = 0.7;
+          const airGain = this.ctx.createGain();
+          airGain.gain.value = 0.08;
+          src.connect(bp);
+          bp.connect(airGain);
+          airGain.connect(gain);
+          src.start();
+
+          // Airy distant forest echo bus for songbirds
+          const delay = this.ctx.createDelay(1.0);
+          delay.delayTime.value = 0.28;
+          const fb = this.ctx.createGain();
+          fb.gain.value = 0.32;
+          const echoLP = this.ctx.createBiquadFilter();
+          echoLP.type = 'lowpass';
+          echoLP.frequency.value = 2600;
+          const wet = this.ctx.createGain();
+          wet.gain.value = 0.38;
+
+          delay.connect(echoLP);
+          echoLP.connect(fb);
+          fb.connect(delay);
+          echoLP.connect(wet);
+          wet.connect(gain);
+          t.delayIn = delay;
+
+          this.scheduleBirdCall();
+        } else if (key === 'pages') {
+          // Very quiet intimate indoor room warmth
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.makeNoiseBuffer('brown', 4);
+          src.loop = true;
+          const lp = this.ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 140;
+          const roomGain = this.ctx.createGain();
+          roomGain.gain.value = 0.06;
+          src.connect(lp);
+          lp.connect(roomGain);
+          roomGain.connect(gain);
+          src.start();
+
+          this.schedulePageTurn();
+        }
       },
+
+      /* --- Track 1: Crisp woody "劈啪" crackle impulses --- */
+      playFirePop(delayOffset = 0) {
+        const t = this.tracks.fire;
+        if (!this.ctx || !t.gain) return;
+        const now = this.ctx.currentTime + delayOffset;
+        const dur = 0.005 + Math.random() * 0.014;
+        const buf = this.makeNoiseBuffer('white', dur + 0.01);
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1800 + Math.random() * 3400;
+        bp.Q.value = 1.6 + Math.random() * 2.2;
+
+        const env = this.ctx.createGain();
+        const peak = 0.22 + Math.random() * 0.42;
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(peak, now + 0.0015);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        src.connect(bp);
+        bp.connect(env);
+        env.connect(t.gain);
+        src.start(now);
+        src.stop(now + dur + 0.01);
+      },
+
+      scheduleFireCrackle() {
+        const t = this.tracks.fire;
+        if (t.timer) clearTimeout(t.timer);
+        const nextMs = 260 + Math.random() * 1450;
+        t.timer = setTimeout(() => {
+          if (t.active && !this.muted && this.ctx && this.ctx.state === 'running') {
+            this.playFirePop(0);
+            if (Math.random() < 0.34) {
+              this.playFirePop(0.035 + Math.random() * 0.075);
+            }
+          }
+          this.scheduleFireCrackle();
+        }, nextMs);
+      },
+
+      /* --- Track 2: 3-Mode Rain (隔窗悶雨 / 林間細雨 / 屋簷滴答) --- */
+      setRainStyle(style) {
+        this.ensureCtx();
+        this.rainStyle = style;
+        this.applyRainStyleParams();
+        this.updateUI();
+        if (!this.tracks.rain.active) {
+          this.toggle('rain', true);
+        }
+      },
+
+      applyRainStyleParams() {
+        const t = this.tracks.rain;
+        if (!this.ctx || !t.filter || !t.bedGain) return;
+        const now = this.ctx.currentTime;
+        if (this.rainStyle === 'muffled') {
+          t.filter.type = 'lowpass';
+          t.filter.frequency.setTargetAtTime(420, now, 0.2);
+          t.filter.Q.setTargetAtTime(0.5, now, 0.2);
+          t.bedGain.gain.setTargetAtTime(0.42, now, 0.2);
+        } else if (this.rainStyle === 'drizzle') {
+          t.filter.type = 'bandpass';
+          t.filter.frequency.setTargetAtTime(1100, now, 0.2);
+          t.filter.Q.setTargetAtTime(0.75, now, 0.2);
+          t.bedGain.gain.setTargetAtTime(0.32, now, 0.2);
+        } else {
+          t.filter.type = 'lowpass';
+          t.filter.frequency.setTargetAtTime(340, now, 0.2);
+          t.filter.Q.setTargetAtTime(0.5, now, 0.2);
+          t.bedGain.gain.setTargetAtTime(0.14, now, 0.2);
+        }
+      },
+
+      playWaterDroplet() {
+        const t = this.tracks.rain;
+        if (!this.ctx || !t.gain) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const env = this.ctx.createGain();
+        const startF = 720 + Math.random() * 680;
+        const endF = startF * (1.28 + Math.random() * 0.25);
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(startF, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.min(1650, endF), now + 0.055);
+
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(0.11 + Math.random() * 0.08, now + 0.006);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+
+        osc.connect(env);
+        env.connect(t.gain);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      },
+
+      scheduleRainEvent() {
+        const t = this.tracks.rain;
+        if (t.timer) clearTimeout(t.timer);
+        const nextMs = this.rainStyle === 'eaves' ? (420 + Math.random() * 1350) : (650 + Math.random() * 1400);
+        t.timer = setTimeout(() => {
+          if (t.active && !this.muted && this.ctx && this.ctx.state === 'running') {
+            if (this.rainStyle === 'eaves') {
+              this.playWaterDroplet();
+            } else if (this.rainStyle === 'drizzle' && Math.random() < 0.45) {
+              const now = this.ctx.currentTime;
+              const src = this.ctx.createBufferSource();
+              src.buffer = this.makeNoiseBuffer('white', 0.02);
+              const bp = this.ctx.createBiquadFilter();
+              bp.type = 'bandpass';
+              bp.frequency.value = 1400 + Math.random() * 900;
+              bp.Q.value = 2.0;
+              const env = this.ctx.createGain();
+              env.gain.setValueAtTime(0.0001, now);
+              env.gain.linearRampToValueAtTime(0.07, now + 0.003);
+              env.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+              src.connect(bp); bp.connect(env); env.connect(t.gain);
+              src.start(now); src.stop(now + 0.02);
+            }
+          }
+          this.scheduleRainEvent();
+        }, nextMs);
+      },
+
+      /* --- Track 3: Gentle Distant Woodland Songbirds --- */
+      playWoodlandBird() {
+        const t = this.tracks.birds;
+        if (!this.ctx || !t.gain || !t.delayIn) return;
+        const now = this.ctx.currentTime;
+        const pattern = Math.floor(Math.random() * 3);
+
+        const playNote = (offset, f1, f2, dur, peak = 0.09) => {
+          const osc = this.ctx.createOscillator();
+          const env = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f1, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(f2, now + offset + dur);
+
+          env.gain.setValueAtTime(0.0001, now + offset);
+          env.gain.linearRampToValueAtTime(peak, now + offset + dur * 0.25);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
+
+          osc.connect(env);
+          env.connect(t.gain);
+          env.connect(t.delayIn);
+          osc.start(now + offset);
+          osc.stop(now + offset + dur + 0.02);
+        };
+
+        if (pattern === 0) {
+          const base = 2100 + Math.random() * 450;
+          playNote(0, base, base * 0.84, 0.22, 0.075);
+          playNote(0.28, base * 0.92, base * 0.74, 0.26, 0.065);
+        } else if (pattern === 1) {
+          const base = 2400 + Math.random() * 500;
+          playNote(0, base * 0.9, base * 1.12, 0.09, 0.065);
+          playNote(0.13, base * 0.95, base * 1.16, 0.09, 0.07);
+          playNote(0.26, base * 1.05, base * 0.86, 0.16, 0.06);
+        } else {
+          const base = 1850 + Math.random() * 400;
+          playNote(0, base, base * 1.18, 0.16, 0.06);
+          playNote(0.22, base * 1.12, base * 0.92, 0.22, 0.055);
+        }
+      },
+
+      scheduleBirdCall() {
+        const t = this.tracks.birds;
+        if (t.timer) clearTimeout(t.timer);
+        const nextMs = 3200 + Math.random() * 5200;
+        t.timer = setTimeout(() => {
+          if (t.active && !this.muted && this.ctx && this.ctx.state === 'running') {
+            this.playWoodlandBird();
+          }
+          this.scheduleBirdCall();
+        }, nextMs);
+      },
+
+      /* --- Track 4: Yan Yu's Organic Page Turn + Occasional Pen Scratch --- */
+      flashPageSubtitle(text) {
+        const el = document.getElementById('pageTurnSubtitle');
+        if (!el) return;
+        el.textContent = text;
+        el.classList.remove('opacity-0');
+        clearTimeout(this.subtitleTimer);
+        this.subtitleTimer = setTimeout(() => el.classList.add('opacity-0'), 2800);
+      },
+
+      playPageTurnSound(isAudition = false) {
+        this.ensureCtx();
+        this.initTrack('pages');
+        const t = this.tracks.pages;
+        const now = this.ctx.currentTime;
+
+        const target = (isAudition && (!t.active || this.muted)) ? this.masterGain : t.gain;
+        const scale = (isAudition && (!t.active || this.muted)) ? (t.vol * 0.42) : 1.0;
+
+        const dur1 = 0.34 + Math.random() * 0.1;
+        const src1 = this.ctx.createBufferSource();
+        src1.buffer = this.makeNoiseBuffer('pink', dur1 + 0.05);
+        const bp1 = this.ctx.createBiquadFilter();
+        bp1.type = 'bandpass';
+        bp1.Q.value = 1.4;
+        bp1.frequency.setValueAtTime(900, now);
+        bp1.frequency.exponentialRampToValueAtTime(2200, now + dur1 * 0.45);
+        bp1.frequency.exponentialRampToValueAtTime(700, now + dur1);
+
+        const env1 = this.ctx.createGain();
+        env1.gain.setValueAtTime(0.0001, now);
+        env1.gain.linearRampToValueAtTime(0.55 * scale, now + dur1 * 0.35);
+        env1.gain.exponentialRampToValueAtTime(0.0001, now + dur1);
+
+        src1.connect(bp1); bp1.connect(env1); env1.connect(target);
+        src1.start(now); src1.stop(now + dur1 + 0.03);
+
+        const t2 = now + dur1 * 0.72;
+        const src2 = this.ctx.createBufferSource();
+        src2.buffer = this.makeNoiseBuffer('brown', 0.14);
+        const lp2 = this.ctx.createBiquadFilter();
+        lp2.type = 'lowpass';
+        lp2.frequency.value = 520;
+        const env2 = this.ctx.createGain();
+        env2.gain.setValueAtTime(0.0001, t2);
+        env2.gain.linearRampToValueAtTime(0.32 * scale, t2 + 0.018);
+        env2.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.11);
+
+        src2.connect(lp2); lp2.connect(env2); env2.connect(target);
+        src2.start(t2); src2.stop(t2 + 0.13);
+
+        const lines = ['晏聿剛輕輕翻過一頁…', '紙頁在檯燈下沙沙翻過…', '晏聿撫平了書角的一頁…'];
+        this.flashPageSubtitle(lines[Math.floor(Math.random() * lines.length)]);
+      },
+
+      playPenScratch() {
+        const t = this.tracks.pages;
+        if (!this.ctx || !t.gain) return;
+        const now = this.ctx.currentTime;
+        for (let i = 0; i < 2; i++) {
+          const offset = i * 0.22;
+          const dur = 0.12 + Math.random() * 0.06;
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.makeNoiseBuffer('white', dur + 0.02);
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 2200 + Math.random() * 500;
+          bp.Q.value = 3.2;
+          const env = this.ctx.createGain();
+          env.gain.setValueAtTime(0.0001, now + offset);
+          env.gain.linearRampToValueAtTime(0.08, now + offset + 0.03);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
+          src.connect(bp); bp.connect(env); env.connect(t.gain);
+          src.start(now + offset); src.stop(now + offset + dur + 0.02);
+        }
+        this.flashPageSubtitle('晏聿正用鋼筆在頁邊記下幾字…');
+      },
+
+      schedulePageTurn() {
+        const t = this.tracks.pages;
+        if (t.timer) clearTimeout(t.timer);
+        const nextMs = 7000 + Math.random() * 9000;
+        t.timer = setTimeout(() => {
+          if (t.active && !this.muted && this.ctx && this.ctx.state === 'running') {
+            if (Math.random() < 0.22) this.playPenScratch();
+            else this.playPageTurnSound(false);
+          }
+          this.schedulePageTurn();
+        }, nextMs);
+      },
+
       toggle(key, force = null) {
         this.initTrack(key);
         const t = this.tracks[key];
         t.active = force !== null ? force : !t.active;
         if (t.active) this.muted = false;
-        this.applyGains(); this.updateUI();
+
+        if (t.probeState === 'idle') {
+          this.probeRealAudio(key);
+        }
+
+        this.applyGains();
+        this.updateUI();
+        if (key === 'pages' && t.active && !this.muted && t.probeState !== 'real') {
+          setTimeout(() => this.playPageTurnSound(false), 260);
+        }
       },
-      setVol(key, val) { this.tracks[key].vol = val / 100; this.applyGains(); },
-      toggleMuteAll() { this.muted = !this.muted; this.applyGains(); this.updateUI(); },
+
+      setVol(key, val) {
+        this.ensureCtx();
+        this.tracks[key].vol = val / 100;
+        this.applyGains();
+      },
+
+      toggleMuteAll() {
+        this.ensureCtx();
+        this.muted = !this.muted;
+        this.applyGains();
+        this.updateUI();
+      },
+
       applyGains() {
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
+        const now = this.ctx ? this.ctx.currentTime : 0;
         Object.values(this.tracks).forEach(t => {
-          if (!t.gain) return;
-          t.gain.gain.setTargetAtTime((!this.muted && t.active) ? t.vol * 0.36 : 0, now, 0.2);
+          const shouldPlay = !this.muted && t.active;
+          if (t.probeState === 'real' && t.audioEl) {
+            if (t.gain && this.ctx) {
+              t.gain.gain.setTargetAtTime(0, now, 0.15);
+            }
+            t.audioEl.volume = shouldPlay ? Math.min(1, Math.max(0, t.vol)) : 0;
+            if (shouldPlay) {
+              t.audioEl.play().catch(() => {});
+            } else if (!t.audioEl.paused) {
+              t.audioEl.pause();
+            }
+          } else {
+            if (t.audioEl && !t.audioEl.paused) t.audioEl.pause();
+            if (t.gain && this.ctx) {
+              t.gain.gain.setTargetAtTime(shouldPlay ? t.vol * 0.42 : 0, now, 0.22);
+            }
+          }
         });
       },
+
       updateUI() {
         let anyOn = false;
         Object.entries(this.tracks).forEach(([k, t]) => {
           const btn = document.querySelector(`.sound-toggle-btn[data-sound="${k}"]`);
+          if (!btn) return;
           const dot = btn.querySelector('.sound-dot');
           const on = t.active && !this.muted;
           if (on) anyOn = true;
           dot.className = `sound-dot w-2.5 h-2.5 rounded-full transition ${on ? 'bg-brass shadow-[0_0_8px_#d9a760]' : 'bg-white/25'}`;
+          const tagEl = document.getElementById(this.tagIdMap[k]);
+          if (tagEl) tagEl.classList.toggle('hidden', t.probeState !== 'real');
         });
-        document.getElementById('topAudioGlyph').className = `text-sm transition-colors ${anyOn ? 'text-brass' : 'text-cedar'}`;
+        document.querySelectorAll('.rain-style-btn').forEach(btn => {
+          const act = btn.dataset.rainStyle === this.rainStyle;
+          btn.className = `rain-style-btn px-2.5 py-1 rounded-full text-[11px] border transition ${
+            act ? 'bg-brass/25 border-brass text-brass font-medium' : 'border-white/15 text-cedar hover:text-parchment'
+          }`;
+        });
+        document.getElementById('topAudioGlyph').className = `text-sm transition-colors ${anyOn ? 'text-brass drop-shadow-[0_0_6px_rgba(217,167,96,0.7)]' : 'text-cedar'}`;
         document.getElementById('btnMasterMute').textContent = this.muted ? '取消靜音' : '全部靜音';
       }
     };
@@ -3076,6 +3708,8 @@
        11. EVENT BINDINGS & APPLICATION BOOTSTRAP
        ========================================================================= */
     function bindEvents() {
+      initViewportPanning();
+
       // Room Image Picker
       const imgInput = document.getElementById('globalRoomImageInput');
       const openImgPicker = () => imgInput.click();
@@ -3161,7 +3795,7 @@
       wireClose('settingsModal', 'btnCloseSettings');
 
       // Bookshelf Controls
-      document.getElementById('btnOpenAddBook').onclick = openAddBookSubModal;
+      document.getElementById('btnOpenAddBook').onclick = () => openAddBookSubModal();
       document.querySelectorAll('.book-filter-btn').forEach(btn => {
         btn.onclick = () => { state.bookFilter = btn.dataset.filter; renderBookcase(); };
       });
@@ -3235,17 +3869,23 @@
 
       // Audio Mixer
       document.querySelectorAll('.sound-toggle-btn').forEach(b => b.onclick = () => soundMixer.toggle(b.dataset.sound));
+      document.querySelectorAll('.rain-style-btn').forEach(b => b.onclick = () => soundMixer.setRainStyle(b.dataset.rainStyle));
+      document.getElementById('btnAuditionPage').onclick = () => soundMixer.playPageTurnSound(true);
       document.getElementById('btnMasterMute').onclick = () => soundMixer.toggleMuteAll();
       document.getElementById('btnQuickCozyMix').onclick = () => {
         soundMixer.toggle('fire', true);
-        soundMixer.toggle('rain', true);
-        showToast('已開啟壁爐柴火與細雨聲');
+        soundMixer.toggle('pages', true);
+        showToast('已開啟壁爐劈啪柴火與晏聿的翻書聲');
       };
+      document.querySelectorAll('.audio-slider').forEach(sl => {
+        sl.addEventListener('pointerdown', () => soundMixer.ensureCtx(), { passive: true });
+        sl.addEventListener('touchstart', () => soundMixer.ensureCtx(), { passive: true });
+      });
       [
-        { id: 'volFire', txt: 'volTextFire', k: 'fire' },
-        { id: 'volRain', txt: 'volTextRain', k: 'rain' },
-        { id: 'volWind', txt: 'volTextWind', k: 'wind' },
-        { id: 'volWarm', txt: 'volTextWarm', k: 'warm' }
+        { id: 'volFire',  txt: 'volTextFire',  k: 'fire'  },
+        { id: 'volRain',  txt: 'volTextRain',  k: 'rain'  },
+        { id: 'volBirds', txt: 'volTextBirds', k: 'birds' },
+        { id: 'volPages', txt: 'volTextPages', k: 'pages' }
       ].forEach(item => {
         document.getElementById(item.id).addEventListener('input', e => {
           document.getElementById(item.txt).textContent = `${e.target.value}%`;
