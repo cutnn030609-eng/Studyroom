@@ -356,7 +356,6 @@
       cursor: pointer;
       flex-shrink: 0;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, filter 0.28s ease;
-      /* Realistic cylindrical spine curvature + resting shadow on shelf + neighbor shadow */
       box-shadow:
         inset 6px 0 8px -2px rgba(255, 246, 228, 0.22),
         inset 2px 0 3px rgba(255, 250, 240, 0.14),
@@ -367,7 +366,6 @@
         0 4px 6px rgba(0, 0, 0, 0.52);
     }
 
-    /* Cylindrical specular sheen + worn gold edge aging */
     .v-book::before {
       content: '';
       position: absolute;
@@ -386,7 +384,6 @@
       z-index: 2;
     }
 
-    /* Realistic recessed cream page-block edge at top of spine */
     .v-book::after {
       content: '';
       position: absolute;
@@ -412,7 +409,6 @@
       z-index: 8;
     }
 
-    /* Tactile Micro-Textures */
     .tex-leather {
       background-image:
         radial-gradient(rgba(0,0,0,0.16) 1px, transparent 0),
@@ -426,7 +422,6 @@
         repeating-linear-gradient(90deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 1px, transparent 1px, transparent 3px);
     }
 
-    /* Style 1: Gilded Leather Ribs (凸楞) & Double Gold Bands */
     .spine-rib {
       position: absolute;
       left: 0;
@@ -449,7 +444,6 @@
       z-index: 3;
     }
 
-    /* Style 2: Antique Linen Inlaid Parchment Title Plate */
     .linen-plate {
       position: relative;
       z-index: 3;
@@ -467,7 +461,6 @@
       justify-content: center;
     }
 
-    /* Style 3: Antique Quarter-Bound Dark Leather Caps */
     .quarter-cap-top,
     .quarter-cap-bottom {
       position: absolute;
@@ -489,7 +482,6 @@
       border-top: 1.5px solid rgba(217, 167, 96, 0.58);
     }
 
-    /* Style 4: Botanical Champagne-Silver Rules */
     .botanical-frame {
       position: absolute;
       inset: 7px 4px;
@@ -499,7 +491,6 @@
       z-index: 3;
     }
 
-    /* Vertical Serif Book Title */
     .v-book-title {
       writing-mode: vertical-rl;
       text-orientation: upright;
@@ -528,7 +519,6 @@
       font-weight: 600;
     }
 
-    /* Reading Silk Ribbon Peeking Below Spine */
     .silk-ribbon-bottom {
       position: absolute;
       bottom: -9px;
@@ -543,7 +533,6 @@
       pointer-events: none;
     }
 
-    /* Finished Embossed Antique Gold Seal */
     .finished-seal {
       position: absolute;
       bottom: 6px;
@@ -556,7 +545,6 @@
       pointer-events: none;
     }
 
-    /* Dashed Vintage Empty Book Slot (+ 放入新書) */
     .vintage-empty-slot {
       width: 46px;
       height: 144px;
@@ -1088,14 +1076,14 @@
   </aside>
 
   <!-- =======================================================================
-       7. MODAL: OFFLINE WEB AUDIO AMBIENT SOUND MIXER (♫)
+       7. MODAL: WEB AUDIO AMBIENT SOUND MIXER (♫) — iOS INDEPENDENT VOLUME
        ======================================================================= -->
   <div id="audioModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/58 backdrop-blur-[3px]">
     <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-4 max-h-[88dvh] overflow-y-auto custom-scroll">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="font-serif text-base font-semibold">窗外環境音混音器</h3>
-          <p class="text-[11px] text-cedar">柔化暖調合成 · 可自由疊加與即時試聽</p>
+          <p class="text-[11px] text-cedar">支援獨立音量自由混音 · 真實音檔自動偵測</p>
         </div>
         <button id="btnCloseAudio" class="p-1 rounded-lg hover:bg-white/10 text-cedar" aria-label="關閉環境音">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -1116,7 +1104,7 @@
           <input id="volFire" type="range" min="0" max="100" value="50" class="audio-slider w-full" />
         </div>
 
-        <!-- Track 2: 窗外雨聲 (3 selectable styles) -->
+        <!-- Track 2: 窗外雨聲 -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <button data-sound="rain" class="sound-toggle-btn flex items-center gap-2 hover:text-brass transition">
@@ -1127,11 +1115,6 @@
             <span id="volTextRain" class="text-cedar tabular-nums">45%</span>
           </div>
           <input id="volRain" type="range" min="0" max="100" value="45" class="audio-slider w-full" />
-          <div class="flex items-center gap-1.5 mt-2">
-            <button data-rain-style="muffled" class="rain-style-btn px-2.5 py-1 rounded-full text-[11px] border transition">隔窗悶雨</button>
-            <button data-rain-style="drizzle" class="rain-style-btn px-2.5 py-1 rounded-full text-[11px] border transition">林間細雨</button>
-            <button data-rain-style="eaves" class="rain-style-btn px-2.5 py-1 rounded-full text-[11px] border transition">屋簷滴答</button>
-          </div>
         </div>
 
         <!-- Track 3: 清晨林間鳥鳴 -->
@@ -1173,7 +1156,7 @@
           <button id="btnMasterMute" class="text-xs px-3.5 py-1.5 rounded-xl border border-white/15 hover:bg-white/10 transition">全部靜音</button>
         </div>
         <p class="text-[10px] text-cedar/75 leading-relaxed">
-          小提醒：若在倉庫放入 <code class="text-brass/90">fire.mp3</code>、<code class="text-brass/90">rain.mp3</code>、<code class="text-brass/90">birds.mp3</code>、<code class="text-brass/90">pages.mp3</code> 會自動切換為真實音檔。
+          小提醒：若在倉庫放入 <code class="text-brass/90">fire.mp3</code>、<code class="text-brass/90">rain.mp3</code>、<code class="text-brass/90">birds.mp3</code>、<code class="text-brass/90">pages.mp3</code> 會自動切換為真實音檔並支援獨立音量。
         </p>
       </div>
     </div>
@@ -1405,9 +1388,6 @@
       }
     ];
 
-    /* Built-in December 2026 Monthly Pack:
-       6 notes & 4 notebook pages unlocked <= 2026-12-02,
-       plus upcoming December 2026 dates sealed until their day arrives! */
     const DEFAULT_MONTHLY_PACK = {
       packId: '2026-12-winter-mist',
       packName: '十二月・林間冬霧初版補包',
@@ -1577,19 +1557,17 @@
 
     const state = {
       autoTime: true,
-      timeOfDay: 'afternoon', // morning | afternoon | dusk | night
-      weather: 'mist',        // breeze | mist | rain | snow
+      timeOfDay: 'afternoon',
+      weather: 'mist',
       deskLampOn: true,
       floorLampOn: true,
       fireOn: true,
       hideLabels: false,
       activeZone: 'window',
-      // Bookshelf
       books: [],
       bookFilter: 'all',
       justAddedBookId: null,
       deleteBookConfirmId: null,
-      // Monthly Pack & Desk
       activePack: DEFAULT_MONTHLY_PACK,
       packSource: '內建預設',
       seenIds: new Set(),
@@ -1598,7 +1576,6 @@
       notebookIdx: 0,
       teaIdx: 0,
       userReplies: [],
-      // Timer
       timerMode: '25',
       timerRunning: false,
       timerSeconds: 25 * 60,
@@ -1776,7 +1753,7 @@
     }
 
     /* =========================================================================
-       3. INDEXEDDB PERSISTENT ROOM PHOTO STORAGE & IMAGE LOADER (3A + 3B)
+       3. INDEXEDDB PERSISTENT ROOM PHOTO STORAGE & IMAGE LOADER
        ========================================================================= */
     const roomPhotoDB = {
       open() {
@@ -2046,7 +2023,6 @@
       const floorHalo = document.getElementById('floorLampHalo');
       const fireHalo = document.getElementById('fireplaceHalo');
 
-      // Time-of-Day Color Grading (uniform full-stage overlays, zero boxy edges)
       if (state.timeOfDay === 'morning') {
         grade.style.background = 'rgba(205, 224, 228, 0.16)';
         tint.style.background = 'rgba(255, 246, 228, 0.06)';
@@ -2065,13 +2041,11 @@
         img.style.filter = 'brightness(0.66) contrast(1.08) saturate(0.88)';
       }
 
-      // Interactive Lamp & Fireplace Warm Halos
       const lampBase = state.timeOfDay === 'night' ? 0.98 : state.timeOfDay === 'dusk' ? 0.88 : 0.68;
       deskHalo.style.opacity = state.deskLampOn ? String(lampBase) : '0';
       floorHalo.style.opacity = state.floorLampOn ? String(lampBase) : '0';
       fireHalo.classList.toggle('off', !state.fireOn);
 
-      // Update Desk Lamp Toggle Button
       const deskLampBtn = document.getElementById('btnDeskLampSwitch');
       if (deskLampBtn) {
         deskLampBtn.textContent = state.deskLampOn ? '檯燈：開' : '檯燈：關';
@@ -2082,7 +2056,6 @@
         }`;
       }
 
-      // Update Top Status Pill & Atmosphere Modal Active Buttons
       document.getElementById('topAtmosText').textContent = `${TIME_LABELS[state.timeOfDay]} · ${WEATHER_LABELS[state.weather]}`;
 
       const autoBtn = document.getElementById('btnAutoTime');
@@ -2140,7 +2113,6 @@
         phase: Math.random() * Math.PI * 2
       }));
 
-      // Ultra-soft circular mist puffs (never clipped or boxy)
       weatherEngine.fogBands = Array.from({ length: 9 }, () => ({
         x: Math.random() * w,
         y: h * (0.12 + Math.random() * 0.62),
@@ -2378,7 +2350,6 @@
         ? state.books
         : state.books.filter(b => b.status === state.bookFilter);
 
-      // Partition into rows of 5 books; automatically open a fresh lower shelf when full
       const rows = [];
       for (let i = 0; i < filtered.length; i += BOOKS_PER_SHELF) {
         rows.push(filtered.slice(i, i + BOOKS_PER_SHELF));
@@ -2721,7 +2692,6 @@
         </div>
 
         <div class="flex-1 overflow-y-auto custom-scroll p-5 space-y-4 text-xs">
-          <!-- Status Switcher -->
           <div class="flex items-center gap-2">
             ${Object.entries(STATUS_LABELS).map(([k, v]) => `
               <button type="button" data-det-status="${k}" class="det-status-btn flex-1 py-1.5 rounded-xl border transition ${
@@ -2730,7 +2700,6 @@
             `).join('')}
           </div>
 
-          <!-- Progress Card -->
           <div class="rounded-xl bg-black/28 border border-brass/20 p-4 space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-cedar">閱讀進度</span>
@@ -2747,7 +2716,6 @@
             </div>
           </div>
 
-          <!-- Quotes & Notes -->
           <div class="space-y-3">
             <h4 class="font-serif text-sm font-medium text-brass">書摘與隨筆</h4>
             <div class="rounded-xl bg-black/25 border border-white/12 p-3 space-y-2">
@@ -2762,7 +2730,6 @@
             </div>
           </div>
 
-          <!-- Two-Step Safe Delete (No native confirm) -->
           <div class="pt-3 border-t border-white/10">
             <div id="deleteBookDefaultRow" class="flex justify-between items-center">
               <span class="text-[11px] text-cedar/70">整理書櫃</span>
@@ -2937,1083 +2904,4 @@
         const el = document.getElementById('deskNoteText');
         el.classList.add('updating');
         setTimeout(() => {
-          el.textContent = note.text;
-          el.classList.remove('updating');
-        }, 120);
-
-        markItemSeen(note.id);
-      }
-
-      const notice = document.getElementById('sealedNotesNotice');
-      const noticeTxt = document.getElementById('sealedNotesNoticeText');
-      if (sealed.length > 0) {
-        noticeTxt.textContent = `抽屜裡還藏著 ${sealed.length} 張未到期紙條 · 下一張將於 ${formatUnlockDateZh(sealed[0].unlockDate)} 悄悄解鎖`;
-        notice.classList.remove('hidden');
-      } else {
-        notice.classList.add('hidden');
-      }
-    }
-
-    function renderUserReplies() {
-      const wrap = document.getElementById('userDeskNotesWrap');
-      if (!state.userReplies.length) {
-        wrap.innerHTML = '';
-        return;
-      }
-      wrap.innerHTML = `
-        <div class="text-[11px] text-cedar font-serif pt-1">妳留在桌角的紙條（${state.userReplies.length}）</div>
-        ${state.userReplies.map(r => `
-          <div class="rounded-xl bg-white/5 border border-white/10 p-3 flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <p class="text-xs sm:text-[13px] font-serif text-parchment leading-relaxed break-words">${esc(r.text)}</p>
-              <span class="text-[10px] text-cedar/70 mt-1 block">${esc(r.date || '')}</span>
-            </div>
-            <button type="button" data-del-reply="${esc(r.id)}" class="text-[11px] text-cedar/65 hover:text-rose-300 shrink-0 transition">收起</button>
-          </div>
-        `).join('')}
-      `;
-
-      wrap.querySelectorAll('[data-del-reply]').forEach(btn => {
-        btn.onclick = () => {
-          state.userReplies = state.userReplies.filter(x => x.id !== btn.dataset.delReply);
-          saveUserReplies();
-          renderUserReplies();
-        };
-      });
-    }
-
-    function renderNotebookView() {
-      const ps = getPackState();
-      const unlocked = ps.notebook.unlocked;
-      const sealed = ps.notebook.sealed;
-
-      if (!unlocked.length) {
-        document.getElementById('notebookMeta').textContent = '暫無已解鎖頁數';
-        document.getElementById('notebookEntryText').textContent = '皮革筆記本還合著，待新的日期到了再來翻看吧。';
-        document.getElementById('nbNewTag').classList.add('hidden');
-      } else {
-        const len = unlocked.length;
-        state.notebookIdx = ((state.notebookIdx % len) + len) % len;
-        const entry = unlocked[state.notebookIdx];
-        const isNew = !state.seenIds.has(entry.id);
-
-        document.getElementById('nbNewTag').classList.toggle('hidden', !isNew);
-        document.getElementById('notebookMeta').textContent = `第 ${state.notebookIdx + 1} / ${len} 頁 · ${formatUnlockDateZh(entry.unlockDate)}`;
-
-        const el = document.getElementById('notebookEntryText');
-        el.classList.add('updating');
-        setTimeout(() => {
-          el.textContent = entry.text;
-          el.classList.remove('updating');
-        }, 120);
-
-        markItemSeen(entry.id);
-      }
-
-      const hint = document.getElementById('notebookSealedHint');
-      if (sealed.length > 0) {
-        hint.textContent = `✦ 後面還有 ${sealed.length} 頁折著頁角，將於 ${formatUnlockDateZh(sealed[0].unlockDate)} 陸續展開`;
-        hint.classList.remove('hidden');
-      } else {
-        hint.classList.add('hidden');
-      }
-    }
-
-    function renderTeaView() {
-      const unlocked = getPackState().tea.unlocked;
-      if (!unlocked.length) return;
-      const len = unlocked.length;
-      state.teaIdx = ((state.teaIdx % len) + len) % len;
-      const el = document.getElementById('teaStatusText');
-      el.classList.add('updating');
-      setTimeout(() => {
-        el.textContent = unlocked[state.teaIdx].text;
-        el.classList.remove('updating');
-      }, 120);
-    }
-
-    /* =========================================================================
-       9. OVERHAULED GENTLE & ORGANIC WEB AUDIO API AMBIENT MIXER (+ REAL MP3)
-       ========================================================================= */
-    const soundMixer = {
-      ctx: null,
-      masterGain: null,
-      masterShelf: null,
-      compressor: null,
-      muted: false,
-      rainStyle: 'muffled', // 'muffled' | 'drizzle' | 'eaves'
-      subtitleTimer: null,
-      fileMap: {
-        fire:  './fire.mp3',
-        rain:  './rain.mp3',
-        birds: './birds.mp3',
-        pages: './pages.mp3'
-      },
-      tagIdMap: {
-        fire:  'srcTagFire',
-        rain:  'srcTagRain',
-        birds: 'srcTagBirds',
-        pages: 'srcTagPages'
-      },
-      tracks: {
-        fire:  { active: false, gain: null, vol: 0.50, timer: null, audioEl: null, probeState: 'idle' },
-        rain:  { active: false, gain: null, vol: 0.45, timer: null, filter: null, bedGain: null, audioEl: null, probeState: 'idle' },
-        birds: { active: false, gain: null, vol: 0.40, timer: null, delayIn: null, audioEl: null, probeState: 'idle' },
-        pages: { active: false, gain: null, vol: 0.55, timer: null, audioEl: null, probeState: 'idle' }
-      },
-
-      async probeRealAudio(key) {
-        const t = this.tracks[key];
-        if (!t || t.probeState !== 'idle') return t?.probeState === 'real';
-        t.probeState = 'probing';
-        const url = this.fileMap[key];
-        try {
-          const res = await fetch(url, { method: 'HEAD', cache: 'no-store' });
-          const ct = (res.headers.get('content-type') || '').toLowerCase();
-          if (res.ok && !ct.includes('text/html')) {
-            const audio = new Audio(url);
-            audio.loop = true;
-            audio.preload = 'auto';
-            t.audioEl = audio;
-            t.probeState = 'real';
-            this.applyGains();
-            this.updateUI();
-            return true;
-          }
-        } catch (e) {}
-        t.probeState = 'synth';
-        return false;
-      },
-
-      ensureCtx() {
-        if (!this.ctx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          this.ctx = new AC();
-
-          // Warm Master Low-Pass Shelf + Soft Dynamics Compressor (never harsh or piercing)
-          this.masterGain = this.ctx.createGain();
-          this.masterGain.gain.value = 0.9;
-
-          this.masterShelf = this.ctx.createBiquadFilter();
-          this.masterShelf.type = 'lowpass';
-          this.masterShelf.frequency.value = 5200;
-          this.masterShelf.Q.value = 0.5;
-
-          this.compressor = this.ctx.createDynamicsCompressor();
-          this.compressor.threshold.value = -18;
-          this.compressor.knee.value = 18;
-          this.compressor.ratio.value = 4;
-          this.compressor.attack.value = 0.015;
-          this.compressor.release.value = 0.25;
-
-          this.masterGain.connect(this.masterShelf);
-          this.masterShelf.connect(this.compressor);
-          this.compressor.connect(this.ctx.destination);
-        }
-        if (this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
-        }
-      },
-
-      makeNoiseBuffer(kind = 'pink', seconds = 3) {
-        const len = Math.floor(this.ctx.sampleRate * seconds);
-        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-        const out = buf.getChannelData(0);
-        let last = 0, b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-        for (let i = 0; i < len; i++) {
-          const w = Math.random() * 2 - 1;
-          if (kind === 'brown') {
-            out[i] = (last + 0.018 * w) / 1.018;
-            last = out[i];
-            out[i] *= 2.8;
-          } else if (kind === 'white') {
-            out[i] = w * 0.5;
-          } else {
-            b0 = 0.99886 * b0 + w * 0.0555179;
-            b1 = 0.99332 * b1 + w * 0.0750759;
-            b2 = 0.96900 * b2 + w * 0.1538520;
-            b3 = 0.86650 * b3 + w * 0.3104856;
-            b4 = 0.55000 * b4 + w * 0.5329522;
-            b5 = -0.7616 * b5 - w * 0.0168980;
-            out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.045;
-            b6 = w * 0.115926;
-          }
-        }
-        return buf;
-      },
-
-      initTrack(key) {
-        this.ensureCtx();
-        const t = this.tracks[key];
-        if (t.gain) return;
-
-        const gain = this.ctx.createGain();
-        gain.gain.value = 0;
-        gain.connect(this.masterGain);
-        t.gain = gain;
-
-        if (key === 'fire') {
-          // Very soft distant warm ember rumble (no harsh static)
-          const src = this.ctx.createBufferSource();
-          src.buffer = this.makeNoiseBuffer('brown', 4);
-          src.loop = true;
-          const lp = this.ctx.createBiquadFilter();
-          lp.type = 'lowpass';
-          lp.frequency.value = 185;
-          const emberGain = this.ctx.createGain();
-          emberGain.gain.value = 0.22;
-          src.connect(lp);
-          lp.connect(emberGain);
-          emberGain.connect(gain);
-          src.start();
-          this.scheduleFireCrackle();
-        } else if (key === 'rain') {
-          const src = this.ctx.createBufferSource();
-          src.buffer = this.makeNoiseBuffer('pink', 4);
-          src.loop = true;
-          const filter = this.ctx.createBiquadFilter();
-          const bedGain = this.ctx.createGain();
-          // Gentle slow swell LFO
-          const lfo = this.ctx.createOscillator();
-          const lfoG = this.ctx.createGain();
-          lfo.frequency.value = 0.08;
-          lfoG.gain.value = 0.06;
-          lfo.connect(lfoG);
-          lfoG.connect(bedGain.gain);
-          lfo.start();
-
-          src.connect(filter);
-          filter.connect(bedGain);
-          bedGain.connect(gain);
-          src.start();
-
-          t.filter = filter;
-          t.bedGain = bedGain;
-          this.applyRainStyleParams();
-          this.scheduleRainEvent();
-        } else if (key === 'birds') {
-          // Whisper-soft cool morning forest air
-          const src = this.ctx.createBufferSource();
-          src.buffer = this.makeNoiseBuffer('pink', 4);
-          src.loop = true;
-          const bp = this.ctx.createBiquadFilter();
-          bp.type = 'bandpass';
-          bp.frequency.value = 460;
-          bp.Q.value = 0.7;
-          const airGain = this.ctx.createGain();
-          airGain.gain.value = 0.08;
-          src.connect(bp);
-          bp.connect(airGain);
-          airGain.connect(gain);
-          src.start();
-
-          // Airy distant forest echo bus for songbirds
-          const delay = this.ctx.createDelay(1.0);
-          delay.delayTime.value = 0.28;
-          const fb = this.ctx.createGain();
-          fb.gain.value = 0.32;
-          const echoLP = this.ctx.createBiquadFilter();
-          echoLP.type = 'lowpass';
-          echoLP.frequency.value = 2600;
-          const wet = this.ctx.createGain();
-          wet.gain.value = 0.38;
-
-          delay.connect(echoLP);
-          echoLP.connect(fb);
-          fb.connect(delay);
-          echoLP.connect(wet);
-          wet.connect(gain);
-          t.delayIn = delay;
-
-          this.scheduleBirdCall();
-        } else if (key === 'pages') {
-          // Very quiet intimate indoor room warmth
-          const src = this.ctx.createBufferSource();
-          src.buffer = this.makeNoiseBuffer('brown', 4);
-          src.loop = true;
-          const lp = this.ctx.createBiquadFilter();
-          lp.type = 'lowpass';
-          lp.frequency.value = 140;
-          const roomGain = this.ctx.createGain();
-          roomGain.gain.value = 0.06;
-          src.connect(lp);
-          lp.connect(roomGain);
-          roomGain.connect(gain);
-          src.start();
-
-          this.schedulePageTurn();
-        }
-      },
-
-      /* --- Track 1: Crisp woody "劈啪" crackle impulses --- */
-      playFirePop(delayOffset = 0) {
-        const t = this.tracks.fire;
-        if (!this.ctx || !t.gain) return;
-        const now = this.ctx.currentTime + delayOffset;
-        const dur = 0.005 + Math.random() * 0.014;
-        const buf = this.makeNoiseBuffer('white', dur + 0.01);
-        const src = this.ctx.createBufferSource();
-        src.buffer = buf;
-
-        const bp = this.ctx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.value = 1800 + Math.random() * 3400;
-        bp.Q.value = 1.6 + Math.random() * 2.2;
-
-        const env = this.ctx.createGain();
-        const peak = 0.22 + Math.random() * 0.42;
-        env.gain.setValueAtTime(0.0001, now);
-        env.gain.linearRampToValueAtTime(peak, now + 0.0015);
-        env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-        src.connect(bp);
-        bp.connect(env);
-        env.connect(t.gain);
-        src.start(now);
-        src.stop(now + dur + 0.01);
-      },
-
-      scheduleFireCrackle() {
-        const t = this.tracks.fire;
-        if (t.timer) clearTimeout(t.timer);
-        const nextMs = 260 + Math.random() * 1450;
-        t.timer = setTimeout(() => {
-          if (t.active && !this.muted && this.ctx && this.ctx.state === 'running') {
-            this.playFirePop(0);
-            if (Math.random() < 0.34) {
-              this.playFirePop(0.035 + Math.random() * 0.075);
-            }
-          }
-          this.scheduleFireCrackle();
-        }, nextMs);
-      },
-
-      /* --- Track 2: 3-Mode Rain (隔窗悶雨 / 林間細雨 / 屋簷滴答) --- */
-      setRainStyle(style) {
-        this.ensureCtx();
-        this.rainStyle = style;
-        this.applyRainStyleParams();
-        this.updateUI();
-        if (!this.tracks.rain.active) {
-          this.toggle('rain', true);
-        }
-      },
-
-      applyRainStyleParams() {
-        const t = this.tracks.rain;
-        if (!this.ctx || !t.filter || !t.bedGain) return;
-        const now = this.ctx.currentTime;
-        if (this.rainStyle === 'muffled') {
-          t.filter.type = 'lowpass';
-          t.filter.frequency.setTargetAtTime(420, now, 0.2);
-          t.filter.Q.setTargetAtTime(0.5, now, 0.2);
-          t.bedGain.gain.setTargetAtTime(0.42, now, 0.2);
-        } else if (this.rainStyle === 'drizzle') {
-          t.filter.type = 'bandpass';
-          t.filter.frequency.setTargetAtTime(1100, now, 0.2);
-          t.filter.Q.setTargetAtTime(0.75, now, 0.2);
-          t.bedGain.gain.setTargetAtTime(0.32, now, 0.2);
-        } else {
-          t.filter.type = 'lowpass';
-          t.filter.frequency.setTargetAtTime(340, now, 0.2);
-          t.filter.Q.setTargetAtTime(0.5, now, 0.2);
-          t.bedGain.gain.setTargetAtTime(0.14, now, 0.2);
-        }
-      },
-
-      playWaterDroplet() {
-        const t = this.tracks.rain;
-        if (!this.ctx || !t.gain) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const env = this.ctx.createGain();
-        const startF = 720 + Math.random() * 680;
-        const endF = startF * (1.28 + Math.random() * 0.25);
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(startF, now);
-        osc.frequency.exponentialRampToValueAtTime(Math.min(1650, endF), now + 0.055);
-
-        env.gain.setValueAtTime(0.0001, now);
-        env.gain.linearRampToValueAtTime(0.11 + Math.random() * 0.08, now + 0.006);
-        env.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
-
-        osc.connect(env);
-        env.connect(t.gain);
-        osc.start(now);
-        osc.stop(now + 0.1);
-      },
-
-      scheduleRainEvent() {
-        const t = this.tracks.rain;
-        if (t.timer) clearTimeout(t.timer);
-        const nextMs = this.rainStyle === 'eaves' ? (420 + Math.random() * 1350) : (650 + Math.random() * 1400);
-        t.timer = setTimeout(() => {
-          if (t.active && !this.muted && this.ctx && this.ctx.state === 'running') {
-            if (this.rainStyle === 'eaves') {
-              this.playWaterDroplet();
-            } else if (this.rainStyle === 'drizzle' && Math.random() < 0.45) {
-              const now = this.ctx.currentTime;
-              const src = this.ctx.createBufferSource();
-              src.buffer = this.makeNoiseBuffer('white', 0.02);
-              const bp = this.ctx.createBiquadFilter();
-              bp.type = 'bandpass';
-              bp.frequency.value = 1400 + Math.random() * 900;
-              bp.Q.value = 2.0;
-              const env = this.ctx.createGain();
-              env.gain.setValueAtTime(0.0001, now);
-              env.gain.linearRampToValueAtTime(0.07, now + 0.003);
-              env.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
-              src.connect(bp); bp.connect(env); env.connect(t.gain);
-              src.start(now); src.stop(now + 0.02);
-            }
-          }
-          this.scheduleRainEvent();
-        }, nextMs);
-      },
-
-      /* --- Track 3: Gentle Distant Woodland Songbirds --- */
-      playWoodlandBird() {
-        const t = this.tracks.birds;
-        if (!this.ctx || !t.gain || !t.delayIn) return;
-        const now = this.ctx.currentTime;
-        const pattern = Math.floor(Math.random() * 3);
-
-        const playNote = (offset, f1, f2, dur, peak = 0.09) => {
-          const osc = this.ctx.createOscillator();
-          const env = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f1, now + offset);
-          osc.frequency.exponentialRampToValueAtTime(f2, now + offset + dur);
-
-          env.gain.setValueAtTime(0.0001, now + offset);
-          env.gain.linearRampToValueAtTime(peak, now + offset + dur * 0.25);
-          env.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
-
-          osc.connect(env);
-          env.connect(t.gain);
-          env.connect(t.delayIn);
-          osc.start(now + offset);
-          osc.stop(now + offset + dur + 0.02);
-        };
-
-        if (pattern === 0) {
-          const base = 2100 + Math.random() * 450;
-          playNote(0, base, base * 0.84, 0.22, 0.075);
-          playNote(0.28, base * 0.92, base * 0.74, 0.26, 0.065);
-        } else if (pattern === 1) {
-          const base = 2400 + Math.random() * 500;
-          playNote(0, base * 0.9, base * 1.12, 0.09, 0.065);
-          playNote(0.13, base * 0.95, base * 1.16, 0.09, 0.07);
-          playNote(0.26, base * 1.05, base * 0.86, 0.16, 0.06);
-        } else {
-          const base = 1850 + Math.random() * 400;
-          playNote(0, base, base * 1.18, 0.16, 0.06);
-          playNote(0.22, base * 1.12, base * 0.92, 0.22, 0.055);
-        }
-      },
-
-      scheduleBirdCall() {
-        const t = this.tracks.birds;
-        if (t.timer) clearTimeout(t.timer);
-        const nextMs = 3200 + Math.random() * 5200;
-        t.timer = setTimeout(() => {
-          if (t.active && !this.muted && this.ctx && this.ctx.state === 'running') {
-            this.playWoodlandBird();
-          }
-          this.scheduleBirdCall();
-        }, nextMs);
-      },
-
-      /* --- Track 4: Yan Yu's Organic Page Turn + Occasional Pen Scratch --- */
-      flashPageSubtitle(text) {
-        const el = document.getElementById('pageTurnSubtitle');
-        if (!el) return;
-        el.textContent = text;
-        el.classList.remove('opacity-0');
-        clearTimeout(this.subtitleTimer);
-        this.subtitleTimer = setTimeout(() => el.classList.add('opacity-0'), 2800);
-      },
-
-      playPageTurnSound(isAudition = false) {
-        this.ensureCtx();
-        this.initTrack('pages');
-        const t = this.tracks.pages;
-        const now = this.ctx.currentTime;
-
-        const target = (isAudition && (!t.active || this.muted)) ? this.masterGain : t.gain;
-        const scale = (isAudition && (!t.active || this.muted)) ? (t.vol * 0.42) : 1.0;
-
-        const dur1 = 0.34 + Math.random() * 0.1;
-        const src1 = this.ctx.createBufferSource();
-        src1.buffer = this.makeNoiseBuffer('pink', dur1 + 0.05);
-        const bp1 = this.ctx.createBiquadFilter();
-        bp1.type = 'bandpass';
-        bp1.Q.value = 1.4;
-        bp1.frequency.setValueAtTime(900, now);
-        bp1.frequency.exponentialRampToValueAtTime(2200, now + dur1 * 0.45);
-        bp1.frequency.exponentialRampToValueAtTime(700, now + dur1);
-
-        const env1 = this.ctx.createGain();
-        env1.gain.setValueAtTime(0.0001, now);
-        env1.gain.linearRampToValueAtTime(0.55 * scale, now + dur1 * 0.35);
-        env1.gain.exponentialRampToValueAtTime(0.0001, now + dur1);
-
-        src1.connect(bp1); bp1.connect(env1); env1.connect(target);
-        src1.start(now); src1.stop(now + dur1 + 0.03);
-
-        const t2 = now + dur1 * 0.72;
-        const src2 = this.ctx.createBufferSource();
-        src2.buffer = this.makeNoiseBuffer('brown', 0.14);
-        const lp2 = this.ctx.createBiquadFilter();
-        lp2.type = 'lowpass';
-        lp2.frequency.value = 520;
-        const env2 = this.ctx.createGain();
-        env2.gain.setValueAtTime(0.0001, t2);
-        env2.gain.linearRampToValueAtTime(0.32 * scale, t2 + 0.018);
-        env2.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.11);
-
-        src2.connect(lp2); lp2.connect(env2); env2.connect(target);
-        src2.start(t2); src2.stop(t2 + 0.13);
-
-        const lines = ['晏聿剛輕輕翻過一頁…', '紙頁在檯燈下沙沙翻過…', '晏聿撫平了書角的一頁…'];
-        this.flashPageSubtitle(lines[Math.floor(Math.random() * lines.length)]);
-      },
-
-      playPenScratch() {
-        const t = this.tracks.pages;
-        if (!this.ctx || !t.gain) return;
-        const now = this.ctx.currentTime;
-        for (let i = 0; i < 2; i++) {
-          const offset = i * 0.22;
-          const dur = 0.12 + Math.random() * 0.06;
-          const src = this.ctx.createBufferSource();
-          src.buffer = this.makeNoiseBuffer('white', dur + 0.02);
-          const bp = this.ctx.createBiquadFilter();
-          bp.type = 'bandpass';
-          bp.frequency.value = 2200 + Math.random() * 500;
-          bp.Q.value = 3.2;
-          const env = this.ctx.createGain();
-          env.gain.setValueAtTime(0.0001, now + offset);
-          env.gain.linearRampToValueAtTime(0.08, now + offset + 0.03);
-          env.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
-          src.connect(bp); bp.connect(env); env.connect(t.gain);
-          src.start(now + offset); src.stop(now + offset + dur + 0.02);
-        }
-        this.flashPageSubtitle('晏聿正用鋼筆在頁邊記下幾字…');
-      },
-
-      schedulePageTurn() {
-        const t = this.tracks.pages;
-        if (t.timer) clearTimeout(t.timer);
-        const nextMs = 7000 + Math.random() * 9000;
-        t.timer = setTimeout(() => {
-          if (t.active && !this.muted && this.ctx && this.ctx.state === 'running') {
-            if (Math.random() < 0.22) this.playPenScratch();
-            else this.playPageTurnSound(false);
-          }
-          this.schedulePageTurn();
-        }, nextMs);
-      },
-
-      toggle(key, force = null) {
-        this.initTrack(key);
-        const t = this.tracks[key];
-        t.active = force !== null ? force : !t.active;
-        if (t.active) this.muted = false;
-
-        if (t.probeState === 'idle') {
-          this.probeRealAudio(key);
-        }
-
-        this.applyGains();
-        this.updateUI();
-        if (key === 'pages' && t.active && !this.muted && t.probeState !== 'real') {
-          setTimeout(() => this.playPageTurnSound(false), 260);
-        }
-      },
-
-      setVol(key, val) {
-        this.ensureCtx();
-        this.tracks[key].vol = val / 100;
-        this.applyGains();
-      },
-
-      toggleMuteAll() {
-        this.ensureCtx();
-        this.muted = !this.muted;
-        this.applyGains();
-        this.updateUI();
-      },
-
-      applyGains() {
-        const now = this.ctx ? this.ctx.currentTime : 0;
-        Object.values(this.tracks).forEach(t => {
-          const shouldPlay = !this.muted && t.active;
-          if (t.probeState === 'real' && t.audioEl) {
-            if (t.gain && this.ctx) {
-              t.gain.gain.setTargetAtTime(0, now, 0.15);
-            }
-            t.audioEl.volume = shouldPlay ? Math.min(1, Math.max(0, t.vol)) : 0;
-            if (shouldPlay) {
-              t.audioEl.play().catch(() => {});
-            } else if (!t.audioEl.paused) {
-              t.audioEl.pause();
-            }
-          } else {
-            if (t.audioEl && !t.audioEl.paused) t.audioEl.pause();
-            if (t.gain && this.ctx) {
-              t.gain.gain.setTargetAtTime(shouldPlay ? t.vol * 0.42 : 0, now, 0.22);
-            }
-          }
-        });
-      },
-
-      updateUI() {
-        let anyOn = false;
-        Object.entries(this.tracks).forEach(([k, t]) => {
-          const btn = document.querySelector(`.sound-toggle-btn[data-sound="${k}"]`);
-          if (!btn) return;
-          const dot = btn.querySelector('.sound-dot');
-          const on = t.active && !this.muted;
-          if (on) anyOn = true;
-          dot.className = `sound-dot w-2.5 h-2.5 rounded-full transition ${on ? 'bg-brass shadow-[0_0_8px_#d9a760]' : 'bg-white/25'}`;
-          const tagEl = document.getElementById(this.tagIdMap[k]);
-          if (tagEl) tagEl.classList.toggle('hidden', t.probeState !== 'real');
-        });
-        document.querySelectorAll('.rain-style-btn').forEach(btn => {
-          const act = btn.dataset.rainStyle === this.rainStyle;
-          btn.className = `rain-style-btn px-2.5 py-1 rounded-full text-[11px] border transition ${
-            act ? 'bg-brass/25 border-brass text-brass font-medium' : 'border-white/15 text-cedar hover:text-parchment'
-          }`;
-        });
-        document.getElementById('topAudioGlyph').className = `text-sm transition-colors ${anyOn ? 'text-brass drop-shadow-[0_0_6px_rgba(217,167,96,0.7)]' : 'text-cedar'}`;
-        document.getElementById('btnMasterMute').textContent = this.muted ? '取消靜音' : '全部靜音';
-      }
-    };
-
-    /* =========================================================================
-       10. COMPANION DRAWER, TIMER, CLIPBOARD & BACKUP HELPERS
-       ========================================================================= */
-    function openReadingDrawer() {
-      const unlockedCmp = getPackState().companion.unlocked;
-      if (unlockedCmp.length) {
-        const pick = unlockedCmp[Math.floor(Math.random() * unlockedCmp.length)];
-        document.getElementById('companionWhisper').textContent = pick.text;
-      }
-      const bd = document.getElementById('readingBackdrop'), dr = document.getElementById('readingDrawer');
-      bd.classList.remove('hidden');
-      requestAnimationFrame(() => { bd.classList.remove('opacity-0'); dr.classList.remove('translate-x-full'); });
-    }
-    function closeReadingDrawer() {
-      const bd = document.getElementById('readingBackdrop'), dr = document.getElementById('readingDrawer');
-      bd.classList.add('opacity-0'); dr.classList.add('translate-x-full');
-      setTimeout(() => bd.classList.add('hidden'), 300);
-    }
-
-    function loadTodayMinutes() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.readingLog) || '{}');
-        state.todayMinutes = raw[getTodayStr()] || 0;
-      } catch (e) { state.todayMinutes = 0; }
-      document.getElementById('todayMinutesText').textContent = state.todayMinutes;
-    }
-
-    function addTodayMinute() {
-      state.todayMinutes += 1;
-      document.getElementById('todayMinutesText').textContent = state.todayMinutes;
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.readingLog) || '{}');
-        raw[getTodayStr()] = state.todayMinutes;
-        localStorage.setItem(STORAGE_KEYS.readingLog, JSON.stringify(raw));
-      } catch (e) {}
-    }
-
-    function formatMMSS(sec) {
-      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-    }
-
-    function updateTimerUI() {
-      document.getElementById('timerDisplay').textContent = formatMMSS(state.timerSeconds);
-      document.getElementById('btnTimerToggle').textContent = state.timerRunning ? '暫停' : '開始';
-      document.getElementById('timerStateBadge').textContent = state.timerRunning ? '陪讀中' : '待機中';
-      document.querySelectorAll('.tmode-btn').forEach(b => {
-        const act = b.dataset.tmode === state.timerMode;
-        b.className = `tmode-btn px-2.5 py-1 rounded-lg transition ${act ? 'bg-brass/25 text-brass font-medium' : 'text-cedar hover:text-parchment'}`;
-      });
-    }
-
-    function stopTimer() {
-      if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
-      state.timerRunning = false; updateTimerUI();
-    }
-
-    function setTimerMode(mode) {
-      stopTimer();
-      state.timerMode = mode;
-      state.timerSeconds = mode === 'free' ? 0 : Number(mode) * 60;
-      updateTimerUI();
-    }
-
-    function toggleTimer() {
-      if (state.timerRunning) { stopTimer(); return; }
-      state.timerRunning = true;
-      state.timerInterval = setInterval(() => {
-        state.accumulatedSec += 1;
-        if (state.accumulatedSec >= 60) { state.accumulatedSec = 0; addTodayMinute(); }
-        if (state.timerMode === 'free') state.timerSeconds += 1;
-        else if (state.timerSeconds > 0) state.timerSeconds -= 1;
-        else { stopTimer(); showToast('這段陪讀時間到了，先讓眼睛歇一會兒'); return; }
-        document.getElementById('timerDisplay').textContent = formatMMSS(state.timerSeconds);
-      }, 1000);
-      updateTimerUI();
-    }
-
-    function copyTextSafely(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      let ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
-      return ok;
-    }
-
-    function showPackMsg(msg, isError = false) {
-      const box = document.getElementById('packValidationMsg');
-      box.textContent = msg;
-      box.className = `text-xs rounded-lg px-3 py-2 ${
-        isError ? 'bg-rose-500/20 border border-rose-400/35 text-rose-200' : 'bg-sage/25 border border-sage/50 text-parchment'
-      }`;
-      box.classList.remove('hidden');
-    }
-
-    function esc(s) {
-      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.remove('opacity-0');
-      clearTimeout(showToast._tid);
-      showToast._tid = setTimeout(() => t.classList.add('opacity-0'), 2500);
-    }
-
-    /* =========================================================================
-       11. EVENT BINDINGS & APPLICATION BOOTSTRAP
-       ========================================================================= */
-    function bindEvents() {
-      initViewportPanning();
-
-      // Room Image Picker
-      const imgInput = document.getElementById('globalRoomImageInput');
-      const openImgPicker = () => imgInput.click();
-      document.getElementById('btnBannerLoadPhoto').onclick = openImgPicker;
-      document.getElementById('btnSettingsLoadPhoto').onclick = openImgPicker;
-      document.getElementById('btnDismissBanner').onclick = () => document.getElementById('loadPhotoBanner').classList.add('hidden');
-      imgInput.addEventListener('change', e => {
-        if (e.target.files[0]) handleRoomImageFile(e.target.files[0]);
-        e.target.value = '';
-      });
-      document.getElementById('btnSettingsResetPhoto').onclick = async () => {
-        await roomPhotoDB.clear();
-        initRoomImage();
-        showToast('已恢復預設小木屋畫面');
-      };
-
-      // Bottom Elevated Nav Pills
-      document.querySelectorAll('.pan-pill').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const z = btn.dataset.zone;
-          if (state.activeZone === z) {
-            if (z === 'bookshelf') openBookcaseModal();
-            else if (z === 'desk') openDeskModal();
-            else if (z === 'window') {
-              document.getElementById('atmosphereModal').classList.remove('hidden');
-              document.getElementById('atmosphereModal').classList.add('flex');
-            } else if (z === 'reading') openReadingDrawer();
-          } else {
-            panToRatio(parseFloat(btn.dataset.pan));
-          }
-        });
-      });
-
-      // 6 Scene Hotspots
-      document.getElementById('hsBookshelf').onclick = () => { if (draggedDist < 6) openBookcaseModal(); };
-      document.getElementById('hsDesk').onclick = () => { if (draggedDist < 6) openDeskModal(); };
-      document.getElementById('hsWindow').onclick = () => {
-        if (draggedDist >= 6) return;
-        document.getElementById('atmosphereModal').classList.remove('hidden');
-        document.getElementById('atmosphereModal').classList.add('flex');
-      };
-      document.getElementById('hsFireplace').onclick = () => {
-        if (draggedDist >= 6) return;
-        state.fireOn = !state.fireOn; applyAtmosphere();
-        soundMixer.toggle('fire', state.fireOn);
-        showToast(state.fireOn ? '小黑壁爐已點燃，添了一陣暖意' : '已調暗壁爐火光');
-      };
-      document.getElementById('hsLamp').onclick = () => {
-        if (draggedDist >= 6) return;
-        state.floorLampOn = !state.floorLampOn; applyAtmosphere();
-        showToast(state.floorLampOn ? '已點亮沙發旁的暖黃立燈' : '已關上暖黃立燈');
-      };
-      document.getElementById('hsSofa').onclick = () => { if (draggedDist < 6) openReadingDrawer(); };
-
-      // Top HUD Buttons
-      document.getElementById('btnTopAtmosphere').onclick = () => {
-        document.getElementById('atmosphereModal').classList.remove('hidden');
-        document.getElementById('atmosphereModal').classList.add('flex');
-      };
-      document.getElementById('btnTopAudio').onclick = () => {
-        document.getElementById('audioModal').classList.remove('hidden');
-        document.getElementById('audioModal').classList.add('flex');
-      };
-      document.getElementById('btnTopCompanion').onclick = openReadingDrawer;
-      document.getElementById('btnTopSettings').onclick = () => {
-        refreshPackUI();
-        document.getElementById('settingsModal').classList.remove('hidden');
-        document.getElementById('settingsModal').classList.add('flex');
-      };
-
-      // Modal Close Buttons & Backdrops
-      const wireClose = (modalId, btnId) => {
-        const m = document.getElementById(modalId);
-        const close = () => { m.classList.add('hidden'); m.classList.remove('flex'); };
-        if (btnId) document.getElementById(btnId).onclick = close;
-        m.addEventListener('click', e => { if (e.target.id === modalId) close(); });
-      };
-      wireClose('bookcaseModal', 'btnCloseBookcase');
-      wireClose('bookSubModal', null);
-      wireClose('deskModal', 'btnCloseDesk');
-      wireClose('audioModal', 'btnCloseAudio');
-      wireClose('atmosphereModal', 'btnCloseAtmosphere');
-      wireClose('settingsModal', 'btnCloseSettings');
-
-      // Bookshelf Controls
-      document.getElementById('btnOpenAddBook').onclick = () => openAddBookSubModal();
-      document.querySelectorAll('.book-filter-btn').forEach(btn => {
-        btn.onclick = () => { state.bookFilter = btn.dataset.filter; renderBookcase(); };
-      });
-
-      // Yan Yu's Desk Controls
-      document.querySelectorAll('.desk-tab').forEach(b => b.onclick = () => switchDeskTab(b.dataset.deskTab));
-      document.getElementById('btnPrevDeskNote').onclick = () => { state.deskNoteIdx -= 1; renderDeskNoteView(); };
-      document.getElementById('btnNextDeskNote').onclick = () => { state.deskNoteIdx += 1; renderDeskNoteView(); };
-
-      document.getElementById('btnSaveReplyNote').onclick = () => {
-        const inp = document.getElementById('inputReplyNote');
-        const txt = inp.value.trim();
-        if (!txt) return;
-        const now = new Date();
-        const stamp = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-        state.userReplies.unshift({ id: `r-${Date.now()}`, text: txt, date: stamp });
-        saveUserReplies();
-        inp.value = '';
-        renderUserReplies();
-        const box = document.getElementById('yanyuInlineReply');
-        box.textContent = '「收到了。我替妳把這張也壓在黃銅鎮紙下面，下次換補包的時候也不會弄丟。」';
-        box.classList.remove('hidden');
-      };
-
-      document.getElementById('btnFlipNotebook').onclick = () => { state.notebookIdx += 1; renderNotebookView(); };
-      document.getElementById('btnPourTea').onclick = () => {
-        state.teaIdx += 1;
-        renderTeaView();
-        showToast('「焙茶剛好不燙口，端回沙發慢慢喝吧。」');
-      };
-      document.getElementById('btnDeskLampSwitch').onclick = () => {
-        state.deskLampOn = !state.deskLampOn;
-        applyAtmosphere();
-        showToast(state.deskLampOn ? '已點亮書桌黃銅檯燈' : '已關上書桌黃銅檯燈');
-      };
-
-      // Atmosphere Controls
-      document.getElementById('btnAutoTime').onclick = () => {
-        state.autoTime = !state.autoTime;
-        if (state.autoTime) state.timeOfDay = detectTimeOfDay();
-        applyAtmosphere();
-      };
-      document.querySelectorAll('.time-choice').forEach(b => b.onclick = () => {
-        state.autoTime = false; state.timeOfDay = b.dataset.time; applyAtmosphere();
-      });
-      document.querySelectorAll('.weather-choice').forEach(b => b.onclick = () => {
-        state.weather = b.dataset.weather; applyAtmosphere();
-        showToast(`窗外已切換為${WEATHER_LABELS[state.weather]}`);
-      });
-
-      // Companion & Reading Timer
-      document.getElementById('btnCloseReading').onclick = closeReadingDrawer;
-      document.getElementById('readingBackdrop').onclick = closeReadingDrawer;
-      document.querySelectorAll('.mood-btn').forEach(b => b.onclick = () => {
-        const mood = b.dataset.mood;
-        let pool = MOOD_WHISPERS[mood] || MOOD_WHISPERS.call;
-        if (mood === 'call') {
-          const packCmp = getPackState().companion.unlocked.map(x => x.text);
-          pool = [...pool, ...packCmp];
-        }
-        const el = document.getElementById('companionWhisper');
-        el.classList.add('updating');
-        setTimeout(() => {
-          el.textContent = pool[Math.floor(Math.random() * pool.length)];
-          el.classList.remove('updating');
-        }, 160);
-      });
-      document.querySelectorAll('.tmode-btn').forEach(b => b.onclick = () => setTimerMode(b.dataset.tmode));
-      document.getElementById('btnTimerToggle').onclick = toggleTimer;
-      document.getElementById('btnTimerReset').onclick = () => setTimerMode(state.timerMode);
-
-      // Audio Mixer
-      document.querySelectorAll('.sound-toggle-btn').forEach(b => b.onclick = () => soundMixer.toggle(b.dataset.sound));
-      document.querySelectorAll('.rain-style-btn').forEach(b => b.onclick = () => soundMixer.setRainStyle(b.dataset.rainStyle));
-      document.getElementById('btnAuditionPage').onclick = () => soundMixer.playPageTurnSound(true);
-      document.getElementById('btnMasterMute').onclick = () => soundMixer.toggleMuteAll();
-      document.getElementById('btnQuickCozyMix').onclick = () => {
-        soundMixer.toggle('fire', true);
-        soundMixer.toggle('pages', true);
-        showToast('已開啟壁爐劈啪柴火與晏聿的翻書聲');
-      };
-      document.querySelectorAll('.audio-slider').forEach(sl => {
-        sl.addEventListener('pointerdown', () => soundMixer.ensureCtx(), { passive: true });
-        sl.addEventListener('touchstart', () => soundMixer.ensureCtx(), { passive: true });
-      });
-      [
-        { id: 'volFire',  txt: 'volTextFire',  k: 'fire'  },
-        { id: 'volRain',  txt: 'volTextRain',  k: 'rain'  },
-        { id: 'volBirds', txt: 'volTextBirds', k: 'birds' },
-        { id: 'volPages', txt: 'volTextPages', k: 'pages' }
-      ].forEach(item => {
-        document.getElementById(item.id).addEventListener('input', e => {
-          document.getElementById(item.txt).textContent = `${e.target.value}%`;
-          soundMixer.setVol(item.k, Number(e.target.value));
-        });
-      });
-
-      // Settings: Monthly Pack Plugin Manager
-      document.getElementById('btnApplyPack').onclick = () => {
-        const raw = document.getElementById('packPasteInput').value.trim();
-        if (!raw) { showPackMsg('請先貼上晏聿給妳的補包文字再按下放入喔。', true); return; }
-        try {
-          const parsedJson = JSON.parse(raw);
-          const check = validatePackObject(parsedJson);
-          if (!check.ok) { showPackMsg(check.msg, true); return; }
-          state.activePack = check.pack;
-          state.packSource = '手動貼入';
-          localStorage.setItem(STORAGE_KEYS.customPack, JSON.stringify(check.pack));
-          document.getElementById('packPasteInput').value = '';
-          refreshPackUI();
-          showPackMsg(`已成功放入「${check.pack.packName}」，到期的新紙條已經放進書桌抽屜了。`, false);
-          showToast(`已載入補包：${check.pack.packName}`);
-        } catch (err) {
-          showPackMsg('這段補包好像漏複製了幾個括號或引號，再全選重新複製一次貼上就好。', true);
-        }
-      };
-
-      document.getElementById('btnCopyPackTemplate').onclick = () => {
-        const template = JSON.stringify({
-          packId: '2027-01-sample',
-          packName: '一月・冬日壁爐補包',
-          notes: [{ id: 'n-0101', unlockDate: '2027-01-01', text: '「新年第一張紙條，茶已經替妳溫好了。」' }],
-          notebook: [{ id: 'nb-0101', unlockDate: '2027-01-01', text: '新的一頁皮革筆記本隨筆。' }],
-          tea: [{ id: 'tea-0101', unlockDate: '2027-01-01', text: '熱焙茶倒進粗陶杯裡，香氣緩緩散開。' }],
-          companion: [{ id: 'cmp-0101', unlockDate: '2027-01-01', text: '「慢慢翻書就好，我就在旁邊。」' }]
-        }, null, 2);
-        const ok = copyTextSafely(template);
-        showToast(ok ? '已複製空白補包範本' : '複製失敗，請手動從設定取得');
-      };
-
-      document.getElementById('btnRestoreDefaultPack').onclick = () => {
-        localStorage.removeItem(STORAGE_KEYS.customPack);
-        state.activePack = DEFAULT_MONTHLY_PACK;
-        state.packSource = '內建預設';
-        refreshPackUI();
-        showPackMsg('已恢復為內建的「十二月・林間冬霧初版補包」。', false);
-        showToast('已恢復內建預設補包');
-      };
-
-      // Settings: Toggle Labels
-      const btnLabels = document.getElementById('btnToggleLabels');
-      btnLabels.onclick = () => {
-        state.hideLabels = !state.hideLabels;
-        document.body.classList.toggle('hide-labels', state.hideLabels);
-        btnLabels.textContent = state.hideLabels ? '已隱藏' : '顯示中';
-      };
-
-      // Settings: Personal Data Backup Export / Import
-      document.getElementById('btnExportBackup').onclick = () => {
-        const payload = {
-          exportedAt: new Date().toISOString(),
-          books: state.books,
-          userReplies: state.userReplies,
-          readingLog: JSON.parse(localStorage.getItem(STORAGE_KEYS.readingLog) || '{}'),
-          seenIds: [...state.seenIds]
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `forest_cabin_backup_${getTodayStr()}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('已下載個人書房紀錄備份檔');
-      };
-
-      const backupInput = document.getElementById('backupImportInput');
-      document.getElementById('btnImportBackup').onclick = () => backupInput.click();
-      backupInput.addEventListener('change', e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const r = new FileReader();
-        r.onload = () => {
-          try {
-            const data = JSON.parse(r.result);
-            if (Array.isArray(data.books)) { state.books = data.books; saveBooks(); }
-            if (Array.isArray(data.userReplies)) { state.userReplies = data.userReplies; saveUserReplies(); }
-            if (data.readingLog && typeof data.readingLog === 'object') {
-              localStorage.setItem(STORAGE_KEYS.readingLog, JSON.stringify(data.readingLog));
-              loadTodayMinutes();
-            }
-            if (Array.isArray(data.seenIds)) {
-              state.seenIds = new Set(data.seenIds);
-              saveSeenIds();
-            }
-            refreshPackUI();
-            showToast('已成功還原妳的書櫃、紙條與陪讀紀錄');
-          } catch (err) {
-            showToast('備份檔格式好像不太對，無法還原');
-          }
-        };
-        r.readAsText(file);
-        e.target.value = '';
-      });
-
-      window.addEventListener('resize', () => { resizeWeatherCanvas(); updateNavPills(); });
-    }
-
-    window.addEventListener('load', async () => {
-      state.timeOfDay = detectTimeOfDay();
-      loadSeenIds();
-      loadBooks();
-      loadUserReplies();
-      loadTodayMinutes();
-      bindEvents();
-      await initMonthlyPack();
-      await initRoomImage();
-      resizeWeatherCanvas();
-      centerViewport();
-      applyAtmosphere();
-      updateClock();
-      setInterval(updateClock, 30000);
-      updateTimerUI();
-      soundMixer.updateUI();
-      animateWeather();
-    });
-  </script>
-</body>
-</html>
+          el
