@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>霽初與晏聿的林間小木屋</title>
 
+  <!-- Favicon & Mobile Home Screen Icon -->
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+
   <!-- Google Fonts: Noto Serif TC & Noto Sans TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -348,7 +352,6 @@
       cursor: pointer;
       flex-shrink: 0;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, filter 0.28s ease;
-      /* Realistic cylindrical spine curvature + resting shadow on shelf + neighbor shadow */
       box-shadow:
         inset 6px 0 8px -2px rgba(255, 246, 228, 0.22),
         inset 2px 0 3px rgba(255, 250, 240, 0.14),
@@ -1080,14 +1083,14 @@
   </aside>
 
   <!-- =======================================================================
-       7. MODAL: OFFLINE WEB AUDIO AMBIENT SOUND MIXER (♫)
+       7. MODAL: MP3 AMBIENT SOUND MIXER (♫)
        ======================================================================= -->
   <div id="audioModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/58 backdrop-blur-[3px]">
     <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="font-serif text-base font-semibold">窗外環境音混音器</h3>
-          <p class="text-[11px] text-cedar">離線即時合成，可自由疊加調整音量</p>
+          <p class="text-[11px] text-cedar">連接小木屋環境音檔，可自由疊加調整音量</p>
         </div>
         <button id="btnCloseAudio" class="p-1 rounded-lg hover:bg-white/10 text-cedar">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -1119,24 +1122,24 @@
 
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <button data-sound="wind" class="sound-toggle-btn flex items-center gap-2 hover:text-brass transition">
+            <button data-sound="birds" class="sound-toggle-btn flex items-center gap-2 hover:text-brass transition">
               <span class="sound-dot w-2.5 h-2.5 rounded-full bg-white/25"></span>
-              <span>松林微風</span>
+              <span>林間鳥鳴</span>
             </button>
-            <span id="volTextWind" class="text-cedar tabular-nums">35%</span>
+            <span id="volTextBirds" class="text-cedar tabular-nums">35%</span>
           </div>
-          <input id="volWind" type="range" min="0" max="100" value="35" class="w-full" />
+          <input id="volBirds" type="range" min="0" max="100" value="35" class="w-full" />
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <button data-sound="warm" class="sound-toggle-btn flex items-center gap-2 hover:text-brass transition">
+            <button data-sound="pages" class="sound-toggle-btn flex items-center gap-2 hover:text-brass transition">
               <span class="sound-dot w-2.5 h-2.5 rounded-full bg-white/25"></span>
-              <span>深夜暖調白噪</span>
+              <span>輕柔翻書聲</span>
             </button>
-            <span id="volTextWarm" class="text-cedar tabular-nums">30%</span>
+            <span id="volTextPages" class="text-cedar tabular-nums">30%</span>
           </div>
-          <input id="volWarm" type="range" min="0" max="100" value="30" class="w-full" />
+          <input id="volPages" type="range" min="0" max="100" value="30" class="w-full" />
         </div>
       </div>
 
@@ -1370,9 +1373,7 @@
       }
     ];
 
-    /* Built-in December 2026 Monthly Pack:
-       6 notes & 4 notebook pages unlocked <= 2026-12-02,
-       plus upcoming December 2026 dates sealed until their day arrives! */
+    /* Built-in December 2026 Monthly Pack */
     const DEFAULT_MONTHLY_PACK = {
       packId: '2026-12-winter-mist',
       packName: '十二月・林間冬霧初版補包',
@@ -1620,7 +1621,6 @@
       } catch (e) {
         state.seenIds = new Set();
       }
-      // On very first visit ever, mark only the earliest 2 starter notes as seen so the latest unlocked notes show NEW!
       if (state.seenIds.size === 0) {
         ['n-1201-a', 'n-1201-b', 'n-1201-c', 'nb-1201-a', 'nb-1201-b'].forEach(id => state.seenIds.add(id));
         saveSeenIds();
@@ -1682,7 +1682,6 @@
         tea: normalize(obj.tea, 'tea'),
         companion: normalize(obj.companion, 'cmp')
       };
-      // Ensure fallback for empty optional sections so desk never breaks
       if (!clean.notes.length) clean.notes = DEFAULT_MONTHLY_PACK.notes;
       if (!clean.notebook.length) clean.notebook = DEFAULT_MONTHLY_PACK.notebook;
       if (!clean.tea.length) clean.tea = DEFAULT_MONTHLY_PACK.tea;
@@ -1691,7 +1690,6 @@
     }
 
     async function initMonthlyPack() {
-      // 1. Check saved pasted pack first
       let hasCustom = false;
       try {
         const saved = localStorage.getItem(STORAGE_KEYS.customPack);
@@ -1705,7 +1703,6 @@
         }
       } catch (e) {}
 
-      // 2. Silently check GitHub Pages ./yanyu_pack.json (auto-activates if valid & present)
       try {
         const res = await fetch('./yanyu_pack.json', { cache: 'no-store' });
         if (res.ok) {
@@ -1716,19 +1713,14 @@
             state.packSource = '雲端同步';
           }
         }
-      } catch (e) {
-        // Silent when running locally or file does not exist
-      }
+      } catch (e) {}
 
       refreshPackUI();
     }
 
     function refreshPackUI() {
       const ps = getPackState();
-      const totalUnlocked = ps.notes.unlocked.length + ps.notebook.unlocked.length;
       const totalSealed = ps.notes.sealed.length + ps.notebook.sealed.length;
-
-      // Find earliest next unlock date across notes & notebook
       const allSealed = [...ps.notes.sealed, ...ps.notebook.sealed].sort((a, b) => a.unlockDate.localeCompare(b.unlockDate));
       const nextDateStr = allSealed.length ? formatUnlockDateZh(allSealed[0].unlockDate) : null;
 
@@ -1740,7 +1732,6 @@
 
       document.getElementById('deskPackSubtitle').textContent = `${state.activePack.packName}`;
 
-      // Keep indices in bounds and start on the latest unlocked note if unread
       const unreadNoteIdx = ps.notes.unlocked.findIndex(x => !state.seenIds.has(x.id));
       state.deskNoteIdx = unreadNoteIdx >= 0 ? unreadNoteIdx : Math.max(0, ps.notes.unlocked.length - 1);
       state.notebookIdx = 0;
@@ -1778,7 +1769,6 @@
           });
           return true;
         } catch (e) {
-          // Graceful localStorage fallback (compressed)
           try { localStorage.setItem(STORAGE_KEYS.fallbackImg, dataUrl); } catch (_) {}
           return false;
         }
@@ -1958,7 +1948,6 @@
 
     function computeBookHeight(book) {
       if (book.height && book.height >= 142 && book.height <= 176) return book.height;
-      // Deterministic organic height between 142 and 176 based on title & thickness
       const seed = (book.title || 'x').split('').reduce((s, ch) => s + ch.charCodeAt(0), 0);
       const base = book.thickness === 'thick' ? 164 : book.thickness === 'thin' ? 144 : 154;
       return Math.min(176, Math.max(142, base + (seed % 13) - 4));
@@ -2008,7 +1997,6 @@
         `;
         titleHTML = `<span class="v-book-title ${lightBg ? 'title-ink' : 'title-gold'}" style="max-height:${height - 56}px;">${esc(book.title || '無題')}</span>`;
       } else {
-        // botanical (深林燙銀)
         decorHTML = `
           <span class="botanical-frame"></span>
           <svg class="absolute top-[9px] w-3.5 h-3.5 text-[#e6e2d6]/80 z-[4] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -2018,7 +2006,6 @@
         titleHTML = `<span class="v-book-title ${lightBg ? 'title-ink' : 'title-silver'}" style="max-height:${height - 56}px;">${esc(book.title || '無題')}</span>`;
       }
 
-      // Reading state indicators on spine
       const ribbonHTML = book.status === 'reading' ? '<span class="silk-ribbon-bottom" title="閱讀中"></span>' : '';
       const sealHTML = book.status === 'finished' ? '<span class="finished-seal" title="已讀完">✦</span>' : '';
 
@@ -2093,12 +2080,9 @@
         shelves.push(filtered.slice(i, i + perShelf));
       }
 
-      // Auto-expand: if there are 0 shelves OR the last populated shelf is full (5/5),
-      // spawn a new active wooden shelf tier with the dashed '+ 放入新書' slot!
       if (shelves.length === 0 || shelves[shelves.length - 1].length === perShelf) {
         shelves.push([]);
       }
-      // Always keep one serene empty wooden cubby beneath the active shelves
       shelves.push(null);
 
       const cabinet = document.getElementById('woodenCabinet');
@@ -2131,7 +2115,6 @@
             `;
           }
 
-          // Tucked gently flickering mini wax candle in the right corner of the top shelf
           if (idx === 0) {
             html += buildMiniCandleSVG();
           }
@@ -2587,12 +2570,10 @@
         el.classList.remove('updating');
       }, 160);
 
-      // Mark seen after viewing
       if (isNew) {
         setTimeout(() => markItemSeen(item.id), 450);
       }
 
-      // Sealed countdown notice (NEVER reveals locked text)
       const notice = document.getElementById('sealedNotesNotice');
       if (sealed.length > 0) {
         const nextDate = formatUnlockDateZh(sealed[0].unlockDate);
@@ -2686,7 +2667,6 @@
         }`;
       });
       if (tab === 'items') {
-        // Jump to first unread notebook page if any
         const nbUnlocked = getPackState().notebook.unlocked;
         const unreadNb = nbUnlocked.findIndex(x => !state.seenIds.has(x.id));
         if (unreadNb >= 0) state.notebookIdx = unreadNb;
@@ -2870,86 +2850,116 @@
     }
 
     /* =========================================================================
-       9. OFFLINE WEB AUDIO API AMBIENT MIXER
+       9. MP3 AMBIENT SOUND MIXER (GITHUB PAGES + MOBILE GAIN SUPPORT)
        ========================================================================= */
     const soundMixer = {
       ctx: null,
       muted: false,
       tracks: {
-        fire: { active: false, gain: null, vol: 0.50 },
-        rain: { active: false, gain: null, vol: 0.45 },
-        wind: { active: false, gain: null, vol: 0.35 },
-        warm: { active: false, gain: null, vol: 0.30 }
+        fire:  { src: './fire.mp3',  label: '壁爐柴火聲', active: false, audio: null, gain: null, vol: 0.50 },
+        rain:  { src: './rain.mp3',  label: '細雨打窗',   active: false, audio: null, gain: null, vol: 0.45 },
+        birds: { src: './birds.mp3', label: '林間鳥鳴',   active: false, audio: null, gain: null, vol: 0.35 },
+        pages: { src: './pages.mp3', label: '輕柔翻書聲', active: false, audio: null, gain: null, vol: 0.30 }
       },
       ensureCtx() {
-        if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; this.ctx = new AC(); }
-        if (this.ctx.state === 'suspended') this.ctx.resume();
-      },
-      makeBuffer(kind) {
-        const len = this.ctx.sampleRate * 3;
-        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-        const out = buf.getChannelData(0);
-        let last = 0, b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-        for (let i = 0; i < len; i++) {
-          const w = Math.random() * 2 - 1;
-          if (kind === 'brown') {
-            out[i] = (last + 0.02 * w) / 1.02; last = out[i]; out[i] *= 3.0;
-          } else if (kind === 'fire') {
-            const rumble = (last + 0.03 * w) / 1.03; last = rumble;
-            const pop = Math.random() > 0.9985 ? (Math.random() * 2 - 1) * 0.74 : 0;
-            out[i] = rumble * 2.2 + pop;
-          } else {
-            b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759;
-            b2 = 0.96900 * b2 + w * 0.1538520; b3 = 0.86650 * b3 + w * 0.3104856;
-            b4 = 0.55000 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.0168980;
-            out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.05; b6 = w * 0.115926;
+        if (!window.location.protocol.startsWith('http')) return null;
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
           }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+          return this.ctx;
+        } catch (e) {
+          return null;
         }
-        return buf;
       },
       initTrack(key) {
-        this.ensureCtx();
         const t = this.tracks[key];
-        if (t.gain) return;
-        const src = this.ctx.createBufferSource();
-        src.buffer = this.makeBuffer(key === 'fire' ? 'fire' : key === 'warm' ? 'brown' : 'pink');
-        src.loop = true;
-        const filter = this.ctx.createBiquadFilter();
-        const gain = this.ctx.createGain();
-        gain.gain.value = 0;
-        if (key === 'fire') { filter.type = 'lowpass'; filter.frequency.value = 1100; }
-        else if (key === 'rain') { filter.type = 'bandpass'; filter.frequency.value = 960; filter.Q.value = 0.65; }
-        else if (key === 'wind') {
-          filter.type = 'lowpass'; filter.frequency.value = 380;
-          const lfo = this.ctx.createOscillator(), lfoG = this.ctx.createGain();
-          lfo.frequency.value = 0.12; lfoG.gain.value = 160;
-          lfo.connect(lfoG); lfoG.connect(filter.frequency); lfo.start();
-        } else { filter.type = 'lowpass'; filter.frequency.value = 210; }
-        src.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
-        src.start();
-        t.gain = gain;
+        if (!t || t.audio) return;
+        const audio = new Audio(t.src);
+        audio.loop = true;
+        audio.preload = 'auto';
+        audio.playsInline = true;
+        audio.volume = t.vol;
+        t.audio = audio;
+
+        const ctx = this.ensureCtx();
+        if (ctx) {
+          try {
+            const source = ctx.createMediaElementSource(audio);
+            const gain = ctx.createGain();
+            gain.gain.value = t.vol;
+            source.connect(gain);
+            gain.connect(ctx.destination);
+            audio.volume = 1;
+            t.gain = gain;
+          } catch (e) {
+            t.gain = null;
+          }
+        }
       },
-      toggle(key, force = null) {
+      async toggle(key, force = null) {
+        const t = this.tracks[key];
+        if (!t) return;
         this.initTrack(key);
-        const t = this.tracks[key];
-        t.active = force !== null ? force : !t.active;
-        if (t.active) this.muted = false;
-        this.applyGains(); this.updateUI();
+        const nextState = force !== null ? force : !t.active;
+        t.active = nextState;
+
+        if (t.active) {
+          this.muted = false;
+          this.ensureCtx();
+          this.applyGains();
+          try {
+            await t.audio.play();
+          } catch (err) {
+            t.active = false;
+            showToast(`暫時無法播放「${t.label}」，請確認 ${t.src.replace('./', '')} 已在同目錄`);
+          }
+        } else {
+          t.audio.pause();
+        }
+        this.updateUI();
       },
-      setVol(key, val) { this.tracks[key].vol = val / 100; this.applyGains(); },
-      toggleMuteAll() { this.muted = !this.muted; this.applyGains(); this.updateUI(); },
-      applyGains() {
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
+      setVol(key, val) {
+        const t = this.tracks[key];
+        if (!t) return;
+        t.vol = Math.max(0, Math.min(1, val / 100));
+        this.applyGains();
+      },
+      toggleMuteAll() {
+        this.muted = !this.muted;
+        this.applyGains();
         Object.values(this.tracks).forEach(t => {
-          if (!t.gain) return;
-          t.gain.gain.setTargetAtTime((!this.muted && t.active) ? t.vol * 0.36 : 0, now, 0.2);
+          if (!t.audio) return;
+          if (this.muted) {
+            t.audio.pause();
+          } else if (t.active) {
+            this.ensureCtx();
+            t.audio.play().catch(() => {});
+          }
+        });
+        this.updateUI();
+      },
+      applyGains() {
+        const now = this.ctx ? this.ctx.currentTime : 0;
+        Object.values(this.tracks).forEach(t => {
+          if (!t.audio) return;
+          const target = (!this.muted && t.active) ? t.vol : 0;
+          if (t.gain && this.ctx) {
+            t.gain.gain.setTargetAtTime(target, now, 0.08);
+          } else {
+            t.audio.volume = target;
+          }
         });
       },
       updateUI() {
         let anyOn = false;
         Object.entries(this.tracks).forEach(([k, t]) => {
           const btn = document.querySelector(`.sound-toggle-btn[data-sound="${k}"]`);
+          if (!btn) return;
           const dot = btn.querySelector('.sound-dot');
           const on = t.active && !this.muted;
           if (on) anyOn = true;
@@ -3061,7 +3071,7 @@
     }
 
     function esc(s) {
-      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(s).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
     }
 
     function showToast(msg) {
@@ -3242,10 +3252,10 @@
         showToast('已開啟壁爐柴火與細雨聲');
       };
       [
-        { id: 'volFire', txt: 'volTextFire', k: 'fire' },
-        { id: 'volRain', txt: 'volTextRain', k: 'rain' },
-        { id: 'volWind', txt: 'volTextWind', k: 'wind' },
-        { id: 'volWarm', txt: 'volTextWarm', k: 'warm' }
+        { id: 'volFire',  txt: 'volTextFire',  k: 'fire' },
+        { id: 'volRain',  txt: 'volTextRain',  k: 'rain' },
+        { id: 'volBirds', txt: 'volTextBirds', k: 'birds' },
+        { id: 'volPages', txt: 'volTextPages', k: 'pages' }
       ].forEach(item => {
         document.getElementById(item.id).addEventListener('input', e => {
           document.getElementById(item.txt).textContent = `${e.target.value}%`;
