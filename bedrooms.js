@@ -230,31 +230,7 @@
       #bedroomOverlay.sleeping #bedroomSleepVeil {
         opacity: 1;
       }
-
-      /* 水母缸微光與右下角床頭燈光暈 */
-      .bd-halo {
-        position: absolute;
-        pointer-events: none;
-        border-radius: 50%;
-        transform: translate(-50%, -50%);
-        mix-blend-mode: screen;
-        transition: opacity 0.8s ease;
-      }
-      #bdJellyHalo {
-        left: 11%;
-        top: 48%;
-        width: 24%;
-        height: 22%;
-        background: radial-gradient(circle, rgba(165, 215, 255, 0.42) 0%, rgba(110, 175, 240, 0.14) 45%, transparent 72%);
-      }
-      #bdNightstandHalo {
-        left: 96%;
-        top: 80%;
-        width: 32%;
-        height: 28%;
-        background: radial-gradient(circle, rgba(255, 212, 138, 0.55) 0%, rgba(217, 158, 76, 0.2) 45%, transparent 72%);
-      }
-
+      
       /* 飢餓氣泡跳動動畫（修正 display 衝突，確保 hidden 生效） */
       @keyframes hungryFloat {
         0%, 100% { transform: translate(-50%, 0); }
