@@ -1466,6 +1466,62 @@
       accumulatedSec: 0,
       todayMinutes: 0
     };
+    function loadCabinPrefs() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.cabinPrefs) || 'null');
+        if (!saved || typeof saved !== 'object') return;
+        if (typeof saved.autoTime === 'boolean') state.autoTime = saved.autoTime;
+        if (!state.autoTime && saved.timeOfDay && TIME_LABELS[saved.timeOfDay]) state.timeOfDay = saved.timeOfDay;
+        if (saved.weather && WEATHER_LABELS[saved.weather]) state.weather = saved.weather;
+        if (typeof saved.deskLampOn === 'boolean') state.deskLampOn = saved.deskLampOn;
+        if (typeof saved.floorLampOn === 'boolean') state.floorLampOn = saved.floorLampOn;
+        if (typeof saved.fireOn === 'boolean') state.fireOn = saved.fireOn;
+        if (typeof saved.hideLabels === 'boolean') {
+          state.hideLabels = saved.hideLabels;
+          document.body.classList.toggle('hide-labels', state.hideLabels);
+          const btnLabels = document.getElementById('btnToggleLabels');
+          if (btnLabels) btnLabels.textContent = state.hideLabels ? '已隱藏' : '顯示中';
+        }
+      } catch (e) {}
+    }
+
+    function saveCabinPrefs() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.cabinPrefs, JSON.stringify({
+          autoTime: state.autoTime,
+          timeOfDay: state.timeOfDay,
+          weather: state.weather,
+          deskLampOn: state.deskLampOn,
+          floorLampOn: state.floorLampOn,
+          fireOn: state.fireOn,
+          hideLabels: state.hideLabels
+        }));
+      } catch (e) {}
+    }
+
+    window.CabinRooms = {
+      getState: () => ({
+        autoTime: state.autoTime,
+        timeOfDay: state.timeOfDay,
+        weather: state.weather,
+        deskLampOn: state.deskLampOn,
+        floorLampOn: state.floorLampOn,
+        fireOn: state.fireOn,
+        hideLabels: state.hideLabels,
+        apiConfig: { ...state.apiConfig }
+      }),
+      showToast,
+      callGeminiAPI,
+      isApiEnabled,
+      getBrain,
+      openBedroom() {
+        if (window.CabinBedroom && typeof window.CabinBedroom.open === 'function') {
+          window.CabinBedroom.open();
+        } else {
+          showToast('書櫃旁的小門已經開好了，等我們寫好 bedrooms.js 就能走進去囉');
+        }
+      }
+    };
 
     /* =========================================================================
        2. DATE UTILITIES & OPTIONAL GEMINI API ENGINE
