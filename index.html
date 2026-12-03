@@ -3626,6 +3626,7 @@
       };
       document.getElementById('btnDeskLampSwitch').onclick = () => {
         state.deskLampOn = !state.deskLampOn;
+        saveCabinPrefs();
         applyAtmosphere();
         showToast(state.deskLampOn ? '已點亮書桌黃銅檯燈' : '已關上書桌黃銅檯燈');
       };
@@ -3633,17 +3634,20 @@
       document.getElementById('btnAutoTime').onclick = () => {
         state.autoTime = !state.autoTime;
         if (state.autoTime) state.timeOfDay = detectTimeOfDay();
+        saveCabinPrefs();
         applyAtmosphere();
         pickActivity(false);
       };
       document.querySelectorAll('.time-choice').forEach(b => b.onclick = () => {
         state.autoTime = false;
         state.timeOfDay = b.dataset.time;
+        saveCabinPrefs();
         applyAtmosphere();
         pickActivity(false);
       });
       document.querySelectorAll('.weather-choice').forEach(b => b.onclick = () => {
         state.weather = b.dataset.weather;
+        saveCabinPrefs();
         applyAtmosphere();
         showToast(`窗外已切換為${WEATHER_LABELS[state.weather]}`);
       });
