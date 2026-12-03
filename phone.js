@@ -2615,11 +2615,11 @@ ${ctx.promptBlock}`;
     await loadPhoneData();
     setInterval(updatePhoneClock, 15000);
   }
-  
   window.CabinPhone = {
     open: openPhoneModal,
     close: closePhoneModal
   };
+  window.addEventListener('cabin:open-phone', openPhoneModal);
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initPinkPhone);
@@ -2628,9 +2628,3 @@ ${ctx.promptBlock}`;
   }
 })();
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initPinkPhone);
-  } else {
-    initPinkPhone();
-  }
-})();
