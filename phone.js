@@ -1,5 +1,5 @@
 /* ============================================================================
- * phone.js — 霽初的淡粉色手機（耳環輪值 ＋ 隨手記帳 ＋ 深淺色模式 ＋ 自訂桌布）
+ * phone.js — 霽初的淡粉色手機（耳環輪值 ＋ 隨手記帳含清空月份 ＋ 深淺色模式 ＋ 自訂桌布）
  * ============================================================================ */
 
 (function () {
@@ -84,7 +84,7 @@
     accDraftCat: '食費',
     accDraftPay: 'cash', // 'cash' | 'card'
     accDelConfirmId: null,
-    accDelMonthConfirm: false, //
+    accDelMonthConfirm: false,
     accYanYuNote: '',
     accLoadingRemark: false,
     // Wallpaper
@@ -633,6 +633,7 @@
     phoneState.isOpen = true;
     phoneState.deleteConfirmId = null;
     phoneState.accDelConfirmId = null;
+    phoneState.accDelMonthConfirm = false;
     renderPhoneScreen();
     const m = document.getElementById('jichuPhoneModal');
     m.classList.remove('hidden');
@@ -1054,7 +1055,7 @@
   }
 
   /* =========================================================================
-     8. APP 2: POCKET EXPENSE TRACKER (隨手記帳)
+     8. APP 2: POCKET EXPENSE TRACKER (隨手記帳 + 清空月份)
      ========================================================================= */
   function shiftMonthKey(ym, delta) {
     const [yStr, mStr] = ym.split('-');
@@ -1296,6 +1297,20 @@
                   : escHtml(phoneState.accYanYuNote || '平時只替妳安靜加總；想聽我說兩句的時候再按右上角按鈕就好。')}
               </p>
             </div>
+
+            ${monthItems.length > 0 ? `
+              <div class="pt-1 flex justify-center">
+                <button id="btnDeleteAccMonth" type="button" class="px-3.5 py-2 rounded-xl border text-[11px] font-medium transition ${
+                  phoneState.accDelMonthConfirm
+                    ? 'border-rose-400 bg-rose-500/20 text-rose-400 font-semibold'
+                    : (isDark ? 'border-[#4a313a] text-[#b899a3] hover:text-rose-300' : 'border-[#e4c1cb] text-[#84626c] hover:text-rose-600')
+                }">
+                  ${phoneState.accDelMonthConfirm
+                    ? `確定要清空 ${formatMonthLabel(phoneState.accMonth)} 的全部 ${monthItems.length} 筆紀錄？（再點一次）`
+                    : `清空 ${formatMonthLabel(phoneState.accMonth)} 的記帳紀錄`}
+                </button>
+              </div>
+            ` : ''}
           `}
         </div>
       </div>
@@ -1303,24 +1318,28 @@
 
     document.getElementById('btnBackHomeFromAcc').onclick = () => {
       phoneState.screen = 'home';
+      phoneState.accDelMonthConfirm = false;
       renderPhoneScreen();
     };
 
     document.getElementById('btnPrevAccMonth').onclick = () => {
       phoneState.accMonth = shiftMonthKey(phoneState.accMonth, -1);
       phoneState.accYanYuNote = '';
+      phoneState.accDelMonthConfirm = false;
       renderPhoneScreen();
     };
 
     document.getElementById('btnNextAccMonth').onclick = () => {
       phoneState.accMonth = shiftMonthKey(phoneState.accMonth, 1);
       phoneState.accYanYuNote = '';
+      phoneState.accDelMonthConfirm = false;
       renderPhoneScreen();
     };
 
     body.querySelectorAll('.acc-subtab-btn').forEach(btn => {
       btn.onclick = () => {
         phoneState.accTab = btn.dataset.accTab;
+        phoneState.accDelMonthConfirm = false;
         renderPhoneScreen();
       };
     });
@@ -1427,6 +1446,25 @@
           if (phoneState.isOpen && phoneState.screen === 'accounting') {
             renderPhoneScreen();
           }
+        };
+      }
+
+      const delMonthBtn = document.getElementById('btnDeleteAccMonth');
+      if (delMonthBtn) {
+        delMonthBtn.onclick = async () => {
+          if (!phoneState.accDelMonthConfirm) {
+            phoneState.accDelMonthConfirm = true;
+            renderPhoneScreen();
+            notifyToast('再點一次按鈕就會清空整個月份的紀錄喔');
+            return;
+          }
+          const targetMonth = phoneState.accMonth;
+          phoneState.expenses = phoneState.expenses.filter(x => !(x.date || '').startsWith(targetMonth));
+          phoneState.accDelMonthConfirm = false;
+          phoneState.accYanYuNote = '';
+          await saveExpenses();
+          renderPhoneScreen();
+          notifyToast(`已清空 ${formatMonthLabel(targetMonth)} 的所有記帳`);
         };
       }
     }
