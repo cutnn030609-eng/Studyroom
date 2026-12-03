@@ -84,6 +84,7 @@
     accDraftCat: '食費',
     accDraftPay: 'cash', // 'cash' | 'card'
     accDelConfirmId: null,
+    accDelMonthConfirm: false, //
     accYanYuNote: '',
     accLoadingRemark: false,
     // Wallpaper
