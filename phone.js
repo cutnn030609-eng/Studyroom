@@ -1930,7 +1930,7 @@ ${ctx.promptBlock}`;
                 ${wornList.map(item => `
                   <div class="earring-thumb-card opacity-88 bg-white" data-earring-id="${item.id}">
                     <img src="${item.imageData}" alt="${escHtml(item.note || '已戴過耳環')}" class="w-full h-full object-cover" />
-                    <button type="button" data-move-id="${item.id}" data-move-to="unworn" title="放回待戴區" class="move-earring-btn absolute top-1 left-1 px-1.5 h-5 rounded-full bg-[#472d35]/88 hover:bg-[#cf7b91] text-[#fce9ee] text-[9px] font-medium flex items-center justify-center gap-0.5 shadow">
+                    <button type="button" data-move-id="${item.id}" data-move-to="unworn" title="放回待戴區" class="move-earring-btn absolute top-1 left-1 px-1.5 h-5 rounded-full bg-[#cf7b91]/90 hover:bg-[#b85d75] text-white text-[9px] font-medium flex items-center justify-center gap-0.5 shadow">
                       <span>↑</span>${item.id === phoneState.currentPickId ? '<span>本週</span>' : ''}
                     </button>
                     ${item.note ? `<span class="absolute bottom-0 inset-x-0 bg-black/55 text-white text-[9px] px-1.5 py-0.5 truncate">${escHtml(item.note)}</span>` : ''}
