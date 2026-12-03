@@ -373,8 +373,8 @@
     const btn = document.createElement('button');
     btn.id = 'hsPhone';
     btn.className = 'hotspot-btn';
-    btn.style.left = '44%';
-    btn.style.top = '72%';
+    btn.style.left = '69%';
+    btn.style.top = '78%';
     btn.setAttribute('aria-label', '打開霽初的手機');
     btn.innerHTML = `
       <span class="hotspot-dot" style="background: radial-gradient(circle, #fff8fa 20%, #e69db0 85%); border-color: #ffeef2;"></span>
