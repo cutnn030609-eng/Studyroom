@@ -1,489 +1,886 @@
-/* ============================================================================
- * bedrooms.js — 臥室場景模組（對接 index.html、phone.js 與臥室背景圖）
- * ============================================================================ */
+/* =========================================================================
+   bedrooms.js — 霽初與晏聿的林間小木屋 · 臥室模組
+   功能：同步客廳天色與天氣、水母缸飢餓餵食、睡眠狀態連動、床頭手機直連、底圖永久保存
+   ========================================================================= */
 (function () {
   'use strict';
 
-  const DB_NAME = 'JichuCabinBedroomDB';
-  const STORE_NAME = 'assets';
-  const LS_FALLBACK_BG = 'jichu_bedroom_bg_fb_v1';
-  const LS_SLEEP_STATE = 'jichu_bedroom_sleep_v1';
-  const LS_JELLY_LOG = 'jichu_bedroom_jelly_v1';
-  const LS_CABIN_PREFS = 'jichu_cabin_prefs_v1';
+  const STORAGE = {
+    sleepState: 'jichu_cabin_sleep_state',
+    jellyfish: 'jichu_cabin_jellyfish_v1',
+    fallbackImg: 'jichu_bedroom_img_fb_v1'
+  };
 
-  const bedroomDB = {
+  // 預設每 4 小時提醒一次餵食豐年蝦
+  const HUNGER_INTERVAL_MS = 4 * 60 * 60 * 1000;
+
+  const state = {
+    isOpen: false,
+    isSleeping: false,
+    sleepSince: null,
+    jelly: {
+      lastFedAt: Date.now() - (HUNGER_INTERVAL_MS + 60000), // 初次開啟先顯示肚子餓方便測試
+      feedCount: 0
+    },
+    weatherParticles: {
+      mist: [],
+      rain: [],
+      snow: [],
+      motes: []
+    },
+    animFrame: null
+  };
+
+  /* -----------------------------------------------------------------------
+     1. INDEXEDDB 臥室底圖永久保存
+     ----------------------------------------------------------------------- */
+  const bedroomPhotoDB = {
     open() {
       return new Promise((resolve, reject) => {
         if (!window.indexedDB) return reject(new Error('No IndexedDB'));
-        const req = indexedDB.open(DB_NAME, 1);
+        const req = indexedDB.open('CabinBedroomDB', 1);
         req.onupgradeneeded = e => {
           const db = e.target.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME);
-          }
+          if (!db.objectStoreNames.contains('assets')) db.createObjectStore('assets');
         };
         req.onsuccess = e => resolve(e.target.result);
         req.onerror = () => reject(req.error);
       });
     },
-    async saveBg(dataUrl) {
+    async save(dataUrl) {
       try {
         const db = await this.open();
         await new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).put(dataUrl, 'bedroomBg');
+          const tx = db.transaction('assets', 'readwrite');
+          tx.objectStore('assets').put(dataUrl, 'bedroomPhoto');
           tx.oncomplete = resolve;
           tx.onerror = () => reject(tx.error);
         });
-      } catch (_) {
-        try { localStorage.setItem(LS_FALLBACK_BG, dataUrl); } catch (__) {}
+        return true;
+      } catch (e) {
+        try { localStorage.setItem(STORAGE.fallbackImg, dataUrl); } catch (_) {}
+        return false;
       }
     },
-    async loadBg() {
+    async load() {
       try {
         const db = await this.open();
         return await new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, 'readonly');
-          const req = tx.objectStore(STORE_NAME).get('bedroomBg');
+          const tx = db.transaction('assets', 'readonly');
+          const req = tx.objectStore('assets').get('bedroomPhoto');
           req.onsuccess = () => resolve(req.result || null);
           req.onerror = () => reject(req.error);
         });
-      } catch (_) {
-        try { return localStorage.getItem(LS_FALLBACK_BG); } catch (__) { return null; }
+      } catch (e) {
+        try { return localStorage.getItem(STORAGE.fallbackImg); } catch (_) { return null; }
       }
     },
-    async clearBg() {
+    async clear() {
       try {
         const db = await this.open();
         await new Promise(resolve => {
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).delete('bedroomBg');
+          const tx = db.transaction('assets', 'readwrite');
+          tx.objectStore('assets').delete('bedroomPhoto');
           tx.oncomplete = resolve;
         });
-      } catch (_) {}
-      try { localStorage.removeItem(LS_FALLBACK_BG); } catch (__) {}
+      } catch (e) {}
+      try { localStorage.removeItem(STORAGE.fallbackImg); } catch (e) {}
     }
   };
 
-  const bedState = {
-    isOpen: false,
-    bgDataUrl: '',
-    showBoxes: false,
-    isSleeping: false,
-    sleepAt: '',
-    toastTimer: null,
-    atmosphereListenerBound: false
-  };
-
-  function getTodayKey() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  }
-
-  function getNowHM() {
-    const d = new Date();
-    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  }
-
-  function readCabinAtmosphere() {
-    if (window.CabinRooms && typeof window.CabinRooms.getState === 'function') {
-      const st = window.CabinRooms.getState();
-      return {
-        timeOfDay: st.timeOfDay || 'afternoon',
-        weather: st.weather || 'mist'
-      };
-    }
+  /* -----------------------------------------------------------------------
+     2. 狀態讀取與跨檔案連動（水母 & 睡眠 & 天氣）
+     ----------------------------------------------------------------------- */
+  function loadState() {
     try {
-      const prefs = JSON.parse(localStorage.getItem(LS_CABIN_PREFS) || '{}');
-      return {
-        timeOfDay: prefs.timeOfDay || 'afternoon',
-        weather: prefs.weather || 'mist'
-      };
-    } catch (_) {
-      return { timeOfDay: 'afternoon', weather: 'mist' };
-    }
+      const s = JSON.parse(localStorage.getItem(STORAGE.sleepState) || 'null');
+      if (s && typeof s === 'object') {
+        state.isSleeping = Boolean(s.isSleeping);
+        state.sleepSince = s.sleepSince || null;
+      }
+    } catch (e) {}
+
+    try {
+      const j = JSON.parse(localStorage.getItem(STORAGE.jellyfish) || 'null');
+      if (j && typeof j === 'object' && j.lastFedAt) {
+        state.jelly = {
+          lastFedAt: Number(j.lastFedAt),
+          feedCount: Number(j.feedCount || 0)
+        };
+      }
+    } catch (e) {}
   }
 
-  function showBedToast(msg) {
+  function saveSleepState() {
+    const payload = {
+      isSleeping: state.isSleeping,
+      sleepSince: state.sleepSince,
+      updatedAt: new Date().toISOString()
+    };
+    try {
+      localStorage.setItem(STORAGE.sleepState, JSON.stringify(payload));
+    } catch (e) {}
+
+    // 派發全域事件，方便 yanyu.js / bridge.js 即時感知睡眠狀態
+    window.dispatchEvent(new CustomEvent('cabin:sleep-change', { detail: payload }));
+  }
+
+  function saveJellyState() {
+    try {
+      localStorage.setItem(STORAGE.jellyfish, JSON.stringify(state.jelly));
+    } catch (e) {}
+  }
+
+  function isJellyHungry() {
+    return (Date.now() - state.jelly.lastFedAt) >= HUNGER_INTERVAL_MS;
+  }
+
+  function getLivingRoomState() {
+    if (window.CabinRooms && typeof window.CabinRooms.getState === 'function') {
+      return window.CabinRooms.getState();
+    }
+    return { timeOfDay: 'afternoon', weather: 'mist', hideLabels: false };
+  }
+
+  function notify(msg) {
     if (window.CabinRooms && typeof window.CabinRooms.showToast === 'function') {
       window.CabinRooms.showToast(msg);
     }
-    const toast = document.getElementById('bedroomToast');
-    if (!toast) return;
-    toast.textContent = msg;
-    toast.style.opacity = '1';
-    clearTimeout(bedState.toastTimer);
-    bedState.toastTimer = setTimeout(() => {
-      toast.style.opacity = '0';
-    }, 2600);
   }
 
-  function injectBedroomStyles() {
-    if (document.getElementById('jichu-bedroom-styles')) return;
+  /* -----------------------------------------------------------------------
+     3. 樣式與 DOM 注入
+     ----------------------------------------------------------------------- */
+  function injectStyles() {
+    if (document.getElementById('cabin-bedroom-styles')) return;
     const style = document.createElement('style');
-    style.id = 'jichu-bedroom-styles';
+    style.id = 'cabin-bedroom-styles';
     style.textContent = `
-      @keyframes brimpFeedFall {
-        0% { transform: translateY(0) scale(1); opacity: 1; }
-        100% { transform: translateY(44px) scale(0.55); opacity: 0; }
+      #bedroomOverlay {
+        position: fixed;
+        inset: 0;
+        z-index: 38;
+        background: #120e0b;
+        display: none;
+        opacity: 0;
+        transition: opacity 0.35s ease;
+        overflow: hidden;
       }
-      @keyframes brimpRainMove {
-        0% { background-position: 0 0; }
-        100% { background-position: -14px 110px; }
+      #bedroomOverlay.open {
+        display: block;
+        opacity: 1;
       }
-      .brimp-particle {
-        position: absolute;
-        width: 4px;
-        height: 4px;
-        border-radius: 999px;
-        background: #ffd49e;
-        box-shadow: 0 0 6px #ffbe73;
+
+      /* 配合直式臥室構圖的寬螢幕與手機自適應舞台 */
+      #bedroomViewport {
+        width: 100vw;
+        height: 100dvh;
+        overflow-y: auto;
+        overflow-x: hidden;
+        position: relative;
+        scrollbar-width: none;
+      }
+      #bedroomViewport::-webkit-scrollbar { display: none; }
+
+      #bedroomStage {
+        position: relative;
+        width: 100%;
+        min-height: 100dvh;
+        max-width: 680px;
+        margin: 0 auto;
+        aspect-ratio: 9 / 16;
+        background: #14110f;
+        overflow: hidden;
+        box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+      }
+
+      #bedroomBgImg {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center center;
+        display: block;
         pointer-events: none;
-        animation: brimpFeedFall 1.5s ease-in forwards;
+        transition: filter 1.1s ease;
       }
-      .bedroom-hotspot {
+
+      #bedroomGrade, #bedroomTint {
         position: absolute;
+        inset: 0;
+        pointer-events: none;
+        transition: background 1.1s ease, opacity 1.1s ease;
+      }
+      #bedroomGrade { mix-blend-mode: multiply; }
+
+      #bedroomWeatherCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      /* 睡眠暗燈遮罩 */
+      #bedroomSleepVeil {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 75% 78%, rgba(10, 12, 20, 0.42) 0%, rgba(8, 10, 16, 0.78) 70%);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.9s ease;
+      }
+      #bedroomOverlay.sleeping #bedroomSleepVeil {
+        opacity: 1;
+      }
+
+      /* 水母缸微光與右下角床頭燈光暈 */
+      .bd-halo {
+        position: absolute;
+        pointer-events: none;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        mix-blend-mode: screen;
+        transition: opacity 0.8s ease;
+      }
+      #bdJellyHalo {
+        left: 14%;
+        top: 45%;
+        width: 26%;
+        height: 24%;
+        background: radial-gradient(circle, rgba(165, 215, 255, 0.42) 0%, rgba(110, 175, 240, 0.14) 45%, transparent 72%);
+      }
+      #bdNightstandHalo {
+        left: 94%;
+        top: 86%;
+        width: 34%;
+        height: 30%;
+        background: radial-gradient(circle, rgba(255, 212, 138, 0.55) 0%, rgba(217, 158, 76, 0.2) 45%, transparent 72%);
+      }
+
+      /* 飢餓氣泡跳動動畫 */
+      @keyframes hungryFloat {
+        0%, 100% { transform: translate(-50%, 0); }
+        50% { transform: translate(-50%, -5px); }
+      }
+      .jelly-hungry-bubble {
+        position: absolute;
+        left: 50%;
+        bottom: calc(100% + 4px);
+        transform: translateX(-50%);
+        background: rgba(24, 34, 48, 0.92);
+        border: 1px solid rgba(168, 216, 255, 0.65);
+        color: #e4f3ff;
+        font-size: 11px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), 0 0 12px rgba(145, 205, 255, 0.35);
+        animation: hungryFloat 2s ease-in-out infinite;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      /* 餵食飄浮粒子 */
+      @keyframes shrimpRise {
+        0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+        100% { opacity: 0; transform: translate(-50%, -28px) scale(0.85); }
+      }
+      .shrimp-pop {
+        position: absolute;
+        left: 14%;
+        top: 41%;
+        pointer-events: none;
+        font-size: 12px;
+        color: #bce0ff;
+        text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+        animation: shrimpRise 1.3s ease-out forwards;
+        z-index: 25;
+      }
+
+      /* 回到客廳按鈕 */
+      .living-arrow-btn {
+        position: fixed;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 42;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 8px 9px 8px 11px;
+        border-radius: 999px;
+        background: rgba(21, 16, 12, 0.8);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(217, 167, 96, 0.42);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+        color: #f4ead5;
         cursor: pointer;
-        border-radius: 12px;
-        background: transparent;
-        border: none;
-        transition: background 0.2s ease, border-color 0.2s ease;
+        transition: background 0.25s ease, border-color 0.25s ease;
       }
-      .bedroom-hotspot.show-box {
-        border: 1.5px dashed rgba(244, 234, 213, 0.78);
-        background: rgba(217, 167, 96, 0.16);
+      .living-arrow-btn:hover {
+        background: rgba(40, 29, 20, 0.94);
+        border-color: rgba(217, 167, 96, 0.8);
       }
+      body.hide-labels .living-arrow-text { display: none; }
+      body.hide-labels .living-arrow-btn { padding: 9px; }
     `;
     document.head.appendChild(style);
   }
 
-  function ensureBedroomOverlay() {
-    if (document.getElementById('jichuBedroomOverlay')) return;
+  function buildDOM() {
+    if (document.getElementById('bedroomOverlay')) return;
+
     const overlay = document.createElement('div');
-    overlay.id = 'jichuBedroomOverlay';
-    overlay.className = 'fixed inset-0 z-40 hidden bg-[#0f0c0a]/95 backdrop-blur-sm flex items-center justify-center overflow-hidden select-none';
+    overlay.id = 'bedroomOverlay';
+    overlay.setAttribute('aria-label', '霽初與晏聿的臥室');
+
     overlay.innerHTML = `
-      <div id="bedroomCanvas" class="relative h-full aspect-[9/16] max-w-full bg-[#171c20] overflow-hidden shadow-2xl transition-[filter] duration-700">
-        <img id="bedroomBgImg" alt="臥室場景" class="w-full h-full object-cover object-center pointer-events-none hidden" />
-
-        <div id="bedroomPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center px-6 text-center text-[#c9b9a6] pointer-events-none">
-          <p class="font-serif text-base">尚未放上臥室圖片</p>
-          <p class="text-xs opacity-75 mt-1.5">點左上角「設定」就能上傳自己的臥室圖</p>
+      <!-- 頂部狀態與設定列 -->
+      <div class="fixed top-3 left-3 right-3 z-[43] flex items-center justify-between gap-2 pointer-events-none">
+        <div class="glass-pill pointer-events-auto rounded-full px-3.5 py-2 flex items-center gap-2 text-xs sm:text-sm text-parchment">
+          <span id="bdSleepDot" class="w-2 h-2 rounded-full bg-brass inline-block"></span>
+          <span class="font-serif">我們的臥室</span>
+          <span class="text-cedar">·</span>
+          <span id="bdAtmosLabel" class="text-xs text-cedar">同步客廳天色</span>
         </div>
 
-        <!-- 窗戶位置（同步客廳時間與天氣，不攔截下方水母缸點擊） -->
-        <div id="bedroomWindowLayer" style="left: 11%; top: 7%; width: 63%; height: 43%; z-index: 2;" class="absolute pointer-events-none overflow-hidden rounded-sm transition-all duration-700">
-          <div id="bedroomWeatherFx" class="absolute inset-0"></div>
-        </div>
-
-        <!-- 互動熱區 1：窗台左側水母缸（點擊餵食） -->
-        <button id="bedHsJellyfish" type="button" title="水母缸（點擊餵食）" aria-label="水母缸（點擊餵食）"
-          class="bedroom-hotspot" style="left: 11%; top: 40%; width: 15%; height: 14%; z-index: 12;"></button>
-
-        <!-- 互動熱區 2：右側大床（點擊睡覺並通知） -->
-        <button id="bedHsBed" type="button" title="床鋪（點擊睡覺）" aria-label="床鋪（點擊睡覺）"
-          class="bedroom-hotspot" style="left: 26%; top: 55%; width: 65%; height: 30%; z-index: 10;"></button>
-
-        <!-- 互動熱區 3：右下角床頭櫃手機（連接 phone.js） -->
-        <button id="bedHsPhone" type="button" title="床頭手機" aria-label="床頭手機"
-          class="bedroom-hotspot" style="left: 86%; top: 81%; width: 12%; height: 7%; z-index: 15;"></button>
-
-        <!-- 左上角設定按鈕（比照 index 風格） -->
-        <button id="btnBedSettings" type="button" class="glass-pill fixed sm:absolute top-3 left-3 z-30 rounded-full px-3 py-2 flex items-center gap-1.5 text-xs text-[#f4ead5] hover:bg-white/10 transition">
-          <svg class="w-3.5 h-3.5 text-[#d9a760]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-          </svg>
-          <span class="font-serif">設定</span>
-        </button>
-
-        <!-- 左上角設定選單 -->
-        <div id="bedSettingsPopover" class="hidden glass-panel fixed sm:absolute top-14 left-3 z-30 w-56 rounded-2xl p-3.5 space-y-2.5 text-xs text-[#f4ead5]">
-          <div class="font-serif font-semibold text-[#d9a760]">臥室設定</div>
-          <button id="btnBedPickImage" type="button" class="w-full py-2 px-3 rounded-xl bg-[#d9a760] text-[#15100c] font-semibold hover:opacity-90 transition">
-            放上／更換臥室圖片
-          </button>
-          <button id="btnBedClearImage" type="button" class="w-full py-1.5 px-3 rounded-xl border border-white/15 text-[#b7a690] hover:text-[#f4ead5] hover:bg-white/5 transition">
-            清除目前圖片
-          </button>
-          <label class="flex items-center justify-between pt-1.5 border-t border-white/10 cursor-pointer text-[#cbbba6]">
-            <span>顯示水母／床／手機框線</span>
-            <input id="chkBedShowBoxes" type="checkbox" class="accent-[#d9a760]" />
-          </label>
-        </div>
-
-        <!-- 右側返回客廳按鈕 -->
-        <button id="btnBedBackCabin" type="button" title="回客廳" aria-label="回客廳"
-          class="glass-pill absolute right-3.5 top-1/2 -translate-y-1/2 z-20 rounded-full px-3 py-2 flex items-center gap-1 text-xs text-[#f4ead5] hover:bg-white/10 transition">
-          <span class="font-serif">回客廳</span>
-          <span class="text-[#d9a760]">›</span>
-        </button>
-
-        <!-- 睡覺中遮罩 -->
-        <div id="bedSleepOverlay" class="hidden absolute inset-0 z-30 bg-[#080a0d]/75 flex flex-col items-center justify-center px-6 text-center">
-          <p class="font-serif text-base text-[#f4ead5] tracking-wider">已經躺下休息了</p>
-          <p id="bedSleepMeta" class="text-xs text-[#b7a690] mt-1.5"></p>
-          <button id="btnBedWakeUp" type="button" class="mt-5 px-4 py-2 rounded-full bg-white/12 border border-white/25 text-xs text-[#f4ead5] hover:bg-white/20 transition">
-            起床開燈
+        <div class="flex items-center gap-2 pointer-events-auto">
+          <button id="btnBedroomSettings" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center text-parchment hover:bg-white/10 transition" title="臥室底圖與水母設定" aria-label="臥室設定">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
           </button>
         </div>
-
-        <!-- 臥室底部提示 -->
-        <div id="bedroomToast" class="opacity-0 pointer-events-none transition-opacity duration-300 absolute bottom-6 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-[#15100c]/90 border border-[#d9a760]/35 text-xs text-[#f4ead5] whitespace-nowrap"></div>
       </div>
 
-      <input id="bedroomFileInput" type="file" accept="image/*" class="hidden" />
+      <!-- 尚未載入房間照片提示條 -->
+      <div id="bdLoadPhotoBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[43] glass-pill rounded-full pl-3.5 pr-2.5 py-1.5 flex items-center gap-2 text-xs text-parchment max-w-[92vw]">
+        <button id="btnBdBannerUpload" class="flex items-center gap-1.5 hover:text-brass transition truncate">
+          <span class="text-brass">✦</span>
+          <span class="truncate">點此放入妳準備好的臥室照片</span>
+        </button>
+        <button id="btnBdBannerClose" class="p-1 rounded-full hover:bg-white/10 text-cedar shrink-0" aria-label="關閉">✕</button>
+      </div>
+
+      <input id="bedroomImageInput" type="file" accept="image/*" class="hidden" />
+
+      <!-- 右側返回客廳箭頭 -->
+      <button id="btnBackToLiving" class="living-arrow-btn" aria-label="回到客廳" title="回到客廳">
+        <span class="living-arrow-text font-serif text-xs tracking-wider">回到客廳</span>
+        <svg class="w-4 h-4 text-brass shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18l6-6-6-6" />
+        </svg>
+      </button>
+
+      <!-- 臥室主視覺舞台 -->
+      <div id="bedroomViewport">
+        <div id="bedroomStage">
+          <img id="bedroomBgImg" alt="霽初與晏聿的臥室" draggable="false" />
+
+          <!-- 尚未上傳底圖時的備用柔和背景 -->
+          <div id="bedroomFallbackBg" class="hidden absolute inset-0 w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#1c2326] via-[#171412] to-[#110d0b]">
+            <p class="font-serif text-base text-parchment/90 mb-2">臥室底圖尚未放入</p>
+            <p class="text-xs text-cedar mb-4">點擊右上角設定齒輪，選取房間照片即可永久保存</p>
+            <button id="btnBdFallbackPick" class="px-4 py-2 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition">
+              選取房間照片
+            </button>
+          </div>
+
+          <div id="bedroomGrade"></div>
+          <div id="bedroomTint"></div>
+          <canvas id="bedroomWeatherCanvas"></canvas>
+          <div id="bedroomSleepVeil"></div>
+
+          <!-- 光暈層 -->
+          <div id="bdJellyHalo" class="bd-halo"></div>
+          <div id="bdNightstandHalo" class="bd-halo"></div>
+
+          <!-- 1. 窗台水母缸熱點（對準左側窗台水母缸） -->
+          <button id="hsBdJellyfish" class="hotspot-btn" style="left: 14%; top: 45%;" aria-label="水母缸">
+            <span id="bdJellyHungryBubble" class="jelly-hungry-bubble hidden">
+              <span>🦐</span>
+              <span>肚子餓了</span>
+            </span>
+            <span class="hotspot-dot" style="background: radial-gradient(circle, #f0f9ff 20%, #7cc4fa 85%);"></span>
+            <span class="hotspot-label font-serif">
+              <span id="bdJellyLabelText">水母缸</span>
+            </span>
+          </button>
+
+          <!-- 2. 大床睡眠熱點（對準中央深藍床鋪） -->
+          <button id="hsBdBed" class="hotspot-btn" style="left: 56%; top: 64%;" aria-label="大床睡眠狀態">
+            <span class="hotspot-dot"></span>
+            <span class="hotspot-label font-serif">
+              <span id="bdBedLabelText">大床 · 準備睡覺</span>
+            </span>
+          </button>
+
+          <!-- 3. 床頭櫃手機熱點（對準右下角床頭櫃上的手機） -->
+          <button id="hsBdPhone" class="hotspot-btn" style="left: 87%; top: 89%;" aria-label="打開床頭手機">
+            <span class="hotspot-dot"></span>
+            <span class="hotspot-label font-serif">床頭手機</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 臥室設定彈窗 -->
+      <div id="bedroomSettingsModal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-black/68 backdrop-blur-[4px]">
+        <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-4 text-sm">
+          <div class="flex items-center justify-between border-b border-brass/20 pb-3">
+            <h3 class="font-serif text-base font-semibold text-parchment">臥室設定與狀態</h3>
+            <button id="btnCloseBdSettings" class="p-1 rounded-lg hover:bg-white/10 text-cedar">✕</button>
+          </div>
+
+          <div class="rounded-xl bg-black/28 border border-white/12 p-3.5 space-y-2.5">
+            <h4 class="font-serif text-sm font-semibold text-brass">房間底圖</h4>
+            <p class="text-[11px] text-cedar leading-relaxed">
+              選取房間照片後會以原解析度永久保存在瀏覽器（IndexedDB），重新整理不會消失。
+            </p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="btnBdPickPhoto" class="px-3.5 py-1.5 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition">
+                選取／更換房間照片
+              </button>
+              <button id="btnBdResetPhoto" class="px-3 py-1.5 rounded-xl border border-white/15 hover:bg-white/10 text-xs text-cedar hover:text-parchment transition">
+                清除底圖
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-black/28 border border-white/12 p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="font-serif text-sm font-semibold text-parchment">小水母照顧紀錄</h4>
+              <span id="bdSettingsJellyStatus" class="text-[11px] text-sky-300">狀態良好</span>
+            </div>
+            <p id="bdSettingsJellyMeta" class="text-[11px] text-cedar">累積餵食 0 次</p>
+            <div class="pt-1 flex gap-2">
+              <button id="btnBdSettingsFeedNow" class="px-3 py-1.5 rounded-lg bg-sky-400/20 border border-sky-300/40 text-sky-200 text-xs hover:bg-sky-400/30 transition">
+                現在餵豐年蝦
+              </button>
+              <button id="btnBdSettingsTestHungry" class="px-3 py-1.5 rounded-lg border border-white/15 text-cedar hover:text-parchment text-xs transition">
+                測試飢餓氣泡
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     `;
 
     document.body.appendChild(overlay);
-    bindBedroomEvents();
   }
 
-  function applyBedroomBgUI() {
+  /* -----------------------------------------------------------------------
+     4. 底圖載入與處理
+     ----------------------------------------------------------------------- */
+  async function initBedroomImage() {
     const img = document.getElementById('bedroomBgImg');
-    const ph = document.getElementById('bedroomPlaceholder');
-    if (!img || !ph) return;
+    const fallback = document.getElementById('bedroomFallbackBg');
+    const banner = document.getElementById('bdLoadPhotoBanner');
 
-    if (bedState.bgDataUrl) {
-      img.src = bedState.bgDataUrl;
+    const candidates = [];
+    const saved = await bedroomPhotoDB.load();
+    if (saved) candidates.push(saved);
+    candidates.push('./bedroom_room.jpg');
+
+    let idx = 0;
+    const tryNext = () => {
+      if (idx >= candidates.length) {
+        img.classList.add('hidden');
+        fallback.classList.remove('hidden');
+        banner.classList.remove('hidden');
+        return;
+      }
+      img.src = candidates[idx++];
+    };
+
+    img.onload = () => {
       img.classList.remove('hidden');
-      ph.classList.add('hidden');
-    } else {
-      img.removeAttribute('src');
-      img.classList.add('hidden');
-      ph.classList.remove('hidden');
-    }
+      fallback.classList.add('hidden');
+      banner.classList.add('hidden');
+    };
+    img.onerror = tryNext;
+    tryNext();
   }
 
-  function applyWindowSync() {
-    const winLayer = document.getElementById('bedroomWindowLayer');
-    const fxLayer = document.getElementById('bedroomWeatherFx');
-    const canvas = document.getElementById('bedroomCanvas');
-    if (!winLayer || !fxLayer) return;
+  function handleBedroomFile(file) {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const dataUrl = reader.result;
+      await bedroomPhotoDB.save(dataUrl);
+      document.getElementById('bedroomBgImg').src = dataUrl;
+      notify('已載入臥室底圖並永久保存');
+    };
+    reader.readAsDataURL(file);
+  }
 
-    const { timeOfDay, weather } = readCabinAtmosphere();
+  /* -----------------------------------------------------------------------
+     5. 同步客廳光影與窗外天氣粒子
+     ----------------------------------------------------------------------- */
+  const TIME_ZH = { morning: '清晨', afternoon: '午後', dusk: '黃昏', night: '深夜' };
+  const WEATHER_ZH = { breeze: '晴朗微風', mist: '林間微霧', rain: '細雨打窗', snow: '靜夜小雪' };
 
-    if (timeOfDay === 'night') {
-      winLayer.style.background = 'rgba(12, 20, 42, 0.58)';
-      if (canvas && !bedState.isSleeping) canvas.style.filter = 'brightness(0.82)';
+  function syncAtmosphereFromLivingRoom() {
+    const { timeOfDay, weather } = getLivingRoomState();
+    const img = document.getElementById('bedroomBgImg');
+    const grade = document.getElementById('bedroomGrade');
+    const tint = document.getElementById('bedroomTint');
+    const label = document.getElementById('bdAtmosLabel');
+
+    if (label) {
+      label.textContent = `${TIME_ZH[timeOfDay] || '午後'} · ${WEATHER_ZH[weather] || '林間微霧'}`;
+    }
+
+    if (!img || !grade || !tint) return;
+
+    if (timeOfDay === 'morning') {
+      img.style.filter = 'brightness(1.06) contrast(0.98) saturate(0.98)';
+      grade.style.background = 'linear-gradient(180deg, rgba(185, 212, 222, 0.2), rgba(235, 224, 208, 0.06))';
+      tint.style.background = 'rgba(205, 225, 230, 0.06)';
+    } else if (timeOfDay === 'afternoon') {
+      img.style.filter = 'brightness(1.0) contrast(1.0) saturate(1.0)';
+      grade.style.background = 'transparent';
+      tint.style.background = weather === 'breeze' ? 'rgba(255, 224, 175, 0.08)' : 'transparent';
     } else if (timeOfDay === 'dusk') {
-      winLayer.style.background = 'rgba(198, 104, 58, 0.24)';
-      if (canvas && !bedState.isSleeping) canvas.style.filter = 'brightness(0.95)';
-    } else if (timeOfDay === 'morning') {
-      winLayer.style.background = 'rgba(205, 226, 232, 0.14)';
-      if (canvas && !bedState.isSleeping) canvas.style.filter = 'brightness(1.02)';
+      img.style.filter = 'brightness(0.84) contrast(1.06) saturate(1.08)';
+      grade.style.background = 'linear-gradient(180deg, rgba(98, 58, 40, 0.42), rgba(35, 24, 20, 0.35))';
+      tint.style.background = 'rgba(232, 138, 68, 0.1)';
     } else {
-      winLayer.style.background = 'rgba(255, 248, 232, 0.06)';
-      if (canvas && !bedState.isSleeping) canvas.style.filter = 'brightness(1)';
+      img.style.filter = 'brightness(0.58) contrast(1.12) saturate(0.92)';
+      grade.style.background = 'linear-gradient(180deg, rgba(16, 22, 38, 0.72), rgba(12, 16, 26, 0.62))';
+      tint.style.background = 'rgba(18, 25, 42, 0.24)';
     }
 
-    fxLayer.style.backgroundImage = 'none';
-    fxLayer.style.animation = 'none';
-
-    if (weather === 'rain') {
-      fxLayer.style.backgroundImage = 'radial-gradient(rgba(215, 234, 250, 0.52) 1px, transparent 1px)';
-      fxLayer.style.backgroundSize = '16px 26px';
-      fxLayer.style.animation = 'brimpRainMove 0.85s linear infinite';
-    } else if (weather === 'snow') {
-      fxLayer.style.backgroundImage = 'radial-gradient(rgba(250, 252, 255, 0.72) 1.5px, transparent 1.5px)';
-      fxLayer.style.backgroundSize = '24px 24px';
-      fxLayer.style.animation = 'brimpRainMove 3.2s linear infinite';
-    } else if (weather === 'mist') {
-      fxLayer.style.backgroundImage = 'radial-gradient(circle at 50% 45%, rgba(226, 236, 232, 0.22), transparent 72%)';
+    // 睡眠狀態調整床頭燈光暈
+    const nsHalo = document.getElementById('bdNightstandHalo');
+    if (nsHalo) {
+      nsHalo.style.opacity = state.isSleeping ? '0.28' : '0.92';
     }
   }
 
-  function handleFeedJellyfish() {
-    const tank = document.getElementById('bedHsJellyfish');
-    if (tank) {
-      for (let i = 0; i < 6; i++) {
-        const dot = document.createElement('span');
-        dot.className = 'brimp-particle';
-        dot.style.left = `${18 + Math.random() * 64}%`;
-        dot.style.top = '15%';
-        dot.style.animationDelay = `${i * 0.12}s`;
-        tank.appendChild(dot);
-        setTimeout(() => dot.remove(), 1700);
+  function resizeBedroomWeather() {
+    const canvas = document.getElementById('bedroomWeatherCanvas');
+    const stage = document.getElementById('bedroomStage');
+    if (!canvas || !stage) return;
+    canvas.width = stage.clientWidth;
+    canvas.height = stage.clientHeight;
+    const w = canvas.width;
+    const h = canvas.height;
+
+    // 臥室大窗戶大約佔上方 4% ~ 53% 高度，寬度 6% ~ 74%
+    state.weatherParticles.mist = Array.from({ length: 12 }, () => ({
+      x: w * (0.06 + Math.random() * 0.68),
+      y: h * (0.04 + Math.random() * 0.48),
+      r: Math.random() * 75 + 45,
+      vx: Math.random() * 0.18 + 0.05,
+      alpha: Math.random() * 0.11 + 0.04
+    }));
+    state.weatherParticles.rain = Array.from({ length: 95 }, () => ({
+      x: w * (0.06 + Math.random() * 0.68),
+      y: h * (0.02 + Math.random() * 0.50),
+      len: Math.random() * 16 + 10,
+      speed: Math.random() * 5 + 6
+    }));
+    state.weatherParticles.snow = Array.from({ length: 65 }, () => ({
+      x: w * (0.06 + Math.random() * 0.68),
+      y: h * (0.02 + Math.random() * 0.50),
+      r: Math.random() * 2 + 1,
+      vy: Math.random() * 0.7 + 0.35,
+      drift: Math.random() * Math.PI * 2
+    }));
+    state.weatherParticles.motes = Array.from({ length: 28 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 1.7 + 0.6,
+      vx: (Math.random() - 0.5) * 0.2,
+      vy: (Math.random() - 0.5) * 0.15 - 0.04,
+      alpha: Math.random() * 0.4 + 0.12
+    }));
+  }
+
+  function renderBedroomWeatherLoop() {
+    if (!state.isOpen) {
+      state.animFrame = null;
+      return;
+    }
+    const canvas = document.getElementById('bedroomWeatherCanvas');
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const { timeOfDay, weather } = getLivingRoomState();
+
+      ctx.clearRect(0, 0, w, h);
+
+      if (weather !== 'breeze') {
+        ctx.save();
+        // 裁切至臥室格子大窗戶區域
+        ctx.beginPath();
+        ctx.rect(w * 0.05, h * 0.01, w * 0.69, h * 0.52);
+        ctx.clip();
+
+        if (weather === 'mist') {
+          state.weatherParticles.mist.forEach(m => {
+            m.x += m.vx;
+            if (m.x - m.r > w * 0.76) m.x = w * 0.04 - m.r;
+            const g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r);
+            g.addColorStop(0, `rgba(225, 236, 232, ${m.alpha})`);
+            g.addColorStop(1, 'rgba(225, 236, 232, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else if (weather === 'rain') {
+          ctx.strokeStyle = timeOfDay === 'night' ? 'rgba(205, 222, 238, 0.32)' : 'rgba(235, 245, 250, 0.48)';
+          ctx.lineWidth = 1.1;
+          state.weatherParticles.rain.forEach(r => {
+            ctx.beginPath();
+            ctx.moveTo(r.x, r.y);
+            ctx.lineTo(r.x - 2.4, r.y + r.len);
+            ctx.stroke();
+            r.y += r.speed;
+            r.x -= 0.9;
+            if (r.y > h * 0.53) {
+              r.y = h * 0.01;
+              r.x = w * (0.06 + Math.random() * 0.68);
+            }
+          });
+        } else if (weather === 'snow') {
+          ctx.fillStyle = 'rgba(246, 249, 252, 0.78)';
+          state.weatherParticles.snow.forEach(s => {
+            s.drift += 0.015;
+            s.y += s.vy;
+            s.x += Math.sin(s.drift) * 0.4;
+            if (s.y > h * 0.53) {
+              s.y = h * 0.01;
+              s.x = w * (0.06 + Math.random() * 0.68);
+            }
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+        ctx.restore();
+      } else {
+        state.weatherParticles.motes.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0) p.x = w;
+          if (p.x > w) p.x = 0;
+          if (p.y < 0) p.y = h;
+          if (p.y > h) p.y = 0;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 228, 172, ${p.alpha})`;
+          ctx.fill();
+        });
       }
     }
-
-    const today = getTodayKey();
-    let log = { date: today, count: 0 };
-    try {
-      const saved = JSON.parse(localStorage.getItem(LS_JELLY_LOG) || 'null');
-      if (saved && saved.date === today) log = saved;
-    } catch (_) {}
-
-    log.count += 1;
-    log.lastAt = getNowHM();
-    try { localStorage.setItem(LS_JELLY_LOG, JSON.stringify(log)); } catch (_) {}
-
-    showBedToast(`餵了水母一點豐年蝦（今天第 ${log.count} 次）`);
+    state.animFrame = requestAnimationFrame(renderBedroomWeatherLoop);
   }
 
-  function applySleepUI() {
-    const overlay = document.getElementById('bedSleepOverlay');
-    const meta = document.getElementById('bedSleepMeta');
-    const canvas = document.getElementById('bedroomCanvas');
-    if (!overlay) return;
+  /* -----------------------------------------------------------------------
+     6. 水母缸飢餓判斷與餵食互動 + 睡眠狀態 + 手機連接
+     ----------------------------------------------------------------------- */
+  function updateJellyfishUI() {
+    const hungry = isJellyHungry();
+    const bubble = document.getElementById('bdJellyHungryBubble');
+    const label = document.getElementById('bdJellyLabelText');
+    const statusEl = document.getElementById('bdSettingsJellyStatus');
+    const metaEl = document.getElementById('bdSettingsJellyMeta');
 
-    if (bedState.isSleeping) {
-      overlay.classList.remove('hidden');
-      overlay.classList.add('flex');
-      if (meta) meta.textContent = `就寢時間 ${bedState.sleepAt || getNowHM()} · 已通知晏聿`;
-      if (canvas) canvas.style.filter = 'brightness(0.45)';
-    } else {
-      overlay.classList.add('hidden');
-      overlay.classList.remove('flex');
-      applyWindowSync();
+    if (bubble) bubble.classList.toggle('hidden', !hungry);
+    if (label) label.textContent = hungry ? '餵食水母' : '水母缸';
+
+    const lastDate = new Date(state.jelly.lastFedAt);
+    const timeStr = `${String(lastDate.getHours()).padStart(2, '0')}:${String(lastDate.getMinutes()).padStart(2, '0')}`;
+
+    if (statusEl) {
+      statusEl.textContent = hungry ? '肚子餓了（等待餵食）' : '吃飽游動中';
+      statusEl.className = hungry ? 'text-[11px] text-amber-300 font-medium' : 'text-[11px] text-sky-300';
+    }
+    if (metaEl) {
+      metaEl.textContent = `上次餵食 ${timeStr} · 累積餵食 ${state.jelly.feedCount} 次`;
     }
   }
 
-  function handleGoToSleep() {
-    const nowHM = getNowHM();
-    bedState.isSleeping = true;
-    bedState.sleepAt = nowHM;
+  function feedJellyfish() {
+    const wasHungry = isJellyHungry();
+    state.jelly.lastFedAt = Date.now();
+    state.jelly.feedCount += 1;
+    saveJellyState();
+    updateJellyfishUI();
 
-    const payload = {
-      sleeping: true,
-      sleepAt: nowHM,
-      date: getTodayKey(),
-      updatedAt: Date.now()
-    };
-    try { localStorage.setItem(LS_SLEEP_STATE, JSON.stringify(payload)); } catch (_) {}
+    // 水母缸上方冒出餵食小氣泡動畫
+    const stage = document.getElementById('bedroomStage');
+    if (stage) {
+      const pop = document.createElement('div');
+      pop.className = 'shrimp-pop font-serif';
+      pop.textContent = wasHungry ? '🦐 咕嚕咕嚕～水母吃飽了' : '🦐 撒了一點豐年蝦';
+      stage.appendChild(pop);
+      setTimeout(() => pop.remove(), 1350);
+    }
 
-    window.dispatchEvent(new CustomEvent('cabin:user-sleep', { detail: payload }));
-    applySleepUI();
-    showBedToast(`晚安，${nowHM} 躺下休息了，晏聿知道妳睡囉`);
+    notify(wasHungry ? '撒了剛孵好的豐年蝦，小水母開心地一傘一傘游起來了' : '小水母剛吃過不久，又追著新撒的豐年蝦游了一圈');
   }
 
-  function handleWakeUp() {
-    const nowHM = getNowHM();
-    bedState.isSleeping = false;
-    const payload = {
-      sleeping: false,
-      wakeAt: nowHM,
-      date: getTodayKey(),
-      updatedAt: Date.now()
-    };
-    try { localStorage.setItem(LS_SLEEP_STATE, JSON.stringify(payload)); } catch (_) {}
+  function updateSleepUI() {
+    const overlay = document.getElementById('bedroomOverlay');
+    const bedLabel = document.getElementById('bdBedLabelText');
+    const topDot = document.getElementById('bdSleepDot');
 
-    window.dispatchEvent(new CustomEvent('cabin:user-wake', { detail: payload }));
-    applySleepUI();
-    showBedToast('早安，已經把燈打開了');
+    if (overlay) overlay.classList.toggle('sleeping', state.isSleeping);
+    if (bedLabel) {
+      bedLabel.textContent = state.isSleeping ? '大床 · 睡覺中（點擊起床）' : '大床 · 準備睡覺';
+    }
+    if (topDot) {
+      topDot.className = state.isSleeping
+        ? 'w-2 h-2 rounded-full bg-indigo-400 inline-block shadow-[0_0_8px_rgba(129,140,248,0.85)]'
+        : 'w-2 h-2 rounded-full bg-brass inline-block';
+    }
+    syncAtmosphereFromLivingRoom();
   }
 
-  function handleOpenPhoneFromBed() {
+  function toggleSleepState() {
+    state.isSleeping = !state.isSleeping;
+    state.sleepSince = state.isSleeping ? new Date().toISOString() : null;
+    saveSleepState();
+    updateSleepUI();
+
+    if (state.isSleeping) {
+      notify('調暗了床頭燈，窩進被窩裡了（已同步睡眠狀態給晏聿）');
+    } else {
+      notify('掀開被子醒來了，早安');
+    }
+  }
+
+  function openNightstandPhone() {
+    // 支援 phone.js 常見的開啟入口名稱
+    if (window.CabinPhone && typeof window.CabinPhone.open === 'function') {
+      window.CabinPhone.open();
+      return;
+    }
     if (typeof window.openPhoneModal === 'function') {
       window.openPhoneModal();
-    } else {
-      showBedToast('找不到 phone.js 的開啟方法');
+      return;
     }
+    const phoneEl = document.getElementById('phoneModal') || document.getElementById('cabinPhoneOverlay');
+    if (phoneEl) {
+      phoneEl.classList.remove('hidden');
+      phoneEl.classList.add('flex');
+      return;
+    }
+    window.dispatchEvent(new CustomEvent('cabin:open-phone'));
+    notify('正在拿起床頭櫃上的手機...');
   }
 
-  function bindBedroomEvents() {
-    document.getElementById('btnBedBackCabin').onclick = () => {
-      closeBedroom();
+  /* -----------------------------------------------------------------------
+     7. 事件綁定與對外介面
+     ----------------------------------------------------------------------- */
+  function bindEvents() {
+    document.getElementById('btnBackToLiving').onclick = () => closeBedroom();
+
+    const imgInput = document.getElementById('bedroomImageInput');
+    const pickPhoto = () => imgInput.click();
+    document.getElementById('btnBdBannerUpload').onclick = pickPhoto;
+    document.getElementById('btnBdFallbackPick').onclick = pickPhoto;
+    document.getElementById('btnBdPickPhoto').onclick = pickPhoto;
+    document.getElementById('btnBdBannerClose').onclick = () => {
+      document.getElementById('bdLoadPhotoBanner').classList.add('hidden');
     };
 
-    const pop = document.getElementById('bedSettingsPopover');
-    document.getElementById('btnBedSettings').onclick = e => {
-      e.stopPropagation();
-      pop.classList.toggle('hidden');
-    };
-
-    document.getElementById('jichuBedroomOverlay').addEventListener('click', () => {
-      if (pop && !pop.classList.contains('hidden')) pop.classList.add('hidden');
-    });
-    pop.addEventListener('click', e => e.stopPropagation());
-
-    const fileInput = document.getElementById('bedroomFileInput');
-    document.getElementById('btnBedPickImage').onclick = () => fileInput.click();
-    fileInput.addEventListener('change', e => {
-      const file = e.target.files[0];
+    imgInput.addEventListener('change', e => {
+      if (e.target.files[0]) handleBedroomFile(e.target.files[0]);
       e.target.value = '';
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        bedState.bgDataUrl = reader.result;
-        await bedroomDB.saveBg(bedState.bgDataUrl);
-        applyBedroomBgUI();
-        pop.classList.add('hidden');
-        showBedToast('已放上臥室圖片');
-      };
-      reader.readAsDataURL(file);
     });
 
-    document.getElementById('btnBedClearImage').onclick = async () => {
-      bedState.bgDataUrl = '';
-      await bedroomDB.clearBg();
-      applyBedroomBgUI();
-      pop.classList.add('hidden');
-      showBedToast('已清除臥室圖片');
+    document.getElementById('btnBdResetPhoto').onclick = async () => {
+      await bedroomPhotoDB.clear();
+      initBedroomImage();
+      notify('已清除臥室底圖');
     };
 
-    const chkBoxes = document.getElementById('chkBedShowBoxes');
-    chkBoxes.onchange = e => {
-      bedState.showBoxes = Boolean(e.target.checked);
-      document.querySelectorAll('.bedroom-hotspot').forEach(el => {
-        el.classList.toggle('show-box', bedState.showBoxes);
-      });
+    // 三大互動熱點
+    document.getElementById('hsBdJellyfish').onclick = feedJellyfish;
+    document.getElementById('hsBdBed').onclick = toggleSleepState;
+    document.getElementById('hsBdPhone').onclick = openNightstandPhone;
+
+    // 臥室設定彈窗
+    const bdModal = document.getElementById('bedroomSettingsModal');
+    document.getElementById('btnBedroomSettings').onclick = () => {
+      updateJellyfishUI();
+      bdModal.classList.remove('hidden');
+      bdModal.classList.add('flex');
+    };
+    document.getElementById('btnCloseBdSettings').onclick = () => {
+      bdModal.classList.add('hidden');
+      bdModal.classList.remove('flex');
+    };
+    bdModal.addEventListener('click', e => {
+      if (e.target === bdModal) {
+        bdModal.classList.add('hidden');
+        bdModal.classList.remove('flex');
+      }
+    });
+
+    document.getElementById('btnBdSettingsFeedNow').onclick = feedJellyfish;
+    document.getElementById('btnBdSettingsTestHungry').onclick = () => {
+      state.jelly.lastFedAt = Date.now() - (HUNGER_INTERVAL_MS + 60000);
+      saveJellyState();
+      updateJellyfishUI();
+      notify('已模擬水母肚子餓的狀態');
     };
 
-    document.getElementById('bedHsJellyfish').onclick = handleFeedJellyfish;
-    document.getElementById('bedHsBed').onclick = handleGoToSleep;
-    document.getElementById('bedHsPhone').onclick = handleOpenPhoneFromBed;
-    document.getElementById('btnBedWakeUp').onclick = handleWakeUp;
+    // 監聽客廳天色與天氣變化，即時同步到臥室窗戶
+    window.addEventListener('cabin:atmosphere-change', syncAtmosphereFromLivingRoom);
+    window.addEventListener('resize', () => {
+      if (state.isOpen) resizeBedroomWeather();
+    });
   }
 
-  async function openBedroom() {
-    injectBedroomStyles();
-    ensureBedroomOverlay();
-
-    if (!bedState.bgDataUrl) {
-      const saved = await bedroomDB.loadBg();
-      if (saved) bedState.bgDataUrl = saved;
+  function openBedroom() {
+    injectStyles();
+    buildDOM();
+    if (!openBedroom._bound) {
+      openBedroom._bound = true;
+      loadState();
+      bindEvents();
+      initBedroomImage();
+      // 每分鐘背景檢查一次水母是否肚子餓
+      setInterval(updateJellyfishUI, 60 * 1000);
     }
 
-    try {
-      const sleepRaw = JSON.parse(localStorage.getItem(LS_SLEEP_STATE) || 'null');
-      if (sleepRaw && sleepRaw.date === getTodayKey() && sleepRaw.sleeping) {
-        bedState.isSleeping = true;
-        bedState.sleepAt = sleepRaw.sleepAt || '';
-      }
-    } catch (_) {}
+    const overlay = document.getElementById('bedroomOverlay');
+    overlay.classList.add('open');
+    state.isOpen = true;
 
-    applyBedroomBgUI();
-    applyWindowSync();
-    applySleepUI();
-
-    if (!bedState.atmosphereListenerBound) {
-      window.addEventListener('cabin:atmosphere-change', () => {
-        if (bedState.isOpen) applyWindowSync();
-      });
-      bedState.atmosphereListenerBound = true;
-    }
-
-    const overlay = document.getElementById('jichuBedroomOverlay');
-    overlay.classList.remove('hidden');
-    overlay.classList.add('flex');
-    bedState.isOpen = true;
+    syncAtmosphereFromLivingRoom();
+    updateJellyfishUI();
+    updateSleepUI();
+    resizeBedroomWeather();
+    if (!state.animFrame) renderBedroomWeatherLoop();
   }
 
   function closeBedroom() {
-    const overlay = document.getElementById('jichuBedroomOverlay');
-    if (overlay) {
-      overlay.classList.add('hidden');
-      overlay.classList.remove('flex');
-    }
-    const pop = document.getElementById('bedSettingsPopover');
-    if (pop) pop.classList.add('hidden');
-    bedState.isOpen = false;
+    const overlay = document.getElementById('bedroomOverlay');
+    if (overlay) overlay.classList.remove('open');
+    state.isOpen = false;
   }
 
+  // 掛載全域接口，供客廳「前往房間」按鈕與後續 yanyu.js 讀取狀態
   window.CabinBedroom = {
     open: openBedroom,
     close: closeBedroom,
-    isSleeping: () => bedState.isSleeping
+    getSleepState: () => ({
+      isSleeping: state.isSleeping,
+      sleepSince: state.sleepSince
+    }),
+    getJellyfishState: () => ({
+      isHungry: isJellyHungry(),
+      lastFedAt: state.jelly.lastFedAt,
+      feedCount: state.jelly.feedCount
+    })
   };
 })();
