@@ -1,5 +1,5 @@
 /* ============================================================================
- * phone.js — 霽初的淡粉色手機（訊息 ＋ 月曆前後兩月限制 ＋ 耳環雙向移動 ＋ 記帳 ＋ 深淺色 ＋ 桌布）
+ * phone.js — 霽初的淡粉色手機（滿版介面 ＋ 訊息 ＋ 月曆 ＋ 耳環雙向移動 ＋ 記帳 ＋ 深淺色 ＋ 桌布）
  * ============================================================================ */
 
 (function () {
@@ -128,14 +128,14 @@
     screen: 'home', // 'home' | 'messages' | 'calendar' | 'earrings' | 'accounting' | 'settings'
     themeMode: 'light', // 'light' | 'dark'
     // Messages (IM)
-    messages: [], // { id, sender: 'jichu'|'yanyu', text, imageData?, ts }
+    messages: [],
     chatDraftImage: '',
     chatIsTyping: false,
     chatUnread: false,
     chatClearConfirm: false,
     // Calendar & Presence
-    events: [], // { id, title, color, date, allDay, startTime, endTime, location, repeatWeekly, repeatDays: number[], createdAt }
-    presence: { mode: 'home', note: '', date: getTodayIsoDate() }, // mode: 'home' | 'out'
+    events: [],
+    presence: { mode: 'home', note: '', date: getTodayIsoDate() },
     calMonth: getCurrentMonthKey(),
     calSelectedDate: getTodayIsoDate(),
     calShowAddForm: false,
@@ -679,89 +679,39 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     5. STYLES & DOM INJECTION
+     5. STYLES & DOM INJECTION (FULL-SCREEN VIRTUAL PHONE OS)
      ========================================================================= */
   function injectPhoneStyles() {
     if (document.getElementById('jichu-pink-phone-styles')) return;
     const style = document.createElement('style');
     style.id = 'jichu-pink-phone-styles';
     style.textContent = `
-      .pink-phone-chassis {
+      .pink-phone-fullscreen {
         position: relative;
-        width: 334px;
-        max-width: 92vw;
-        height: 670px;
-        max-height: 88dvh;
-        border-radius: 46px;
-        padding: 10px;
-        background: linear-gradient(145deg, #fce7ec 0%, #f3cbd5 46%, #e4b1be 100%);
-        box-shadow:
-          0 28px 70px rgba(0, 0, 0, 0.78),
-          inset 0 2px 4px rgba(255, 255, 255, 0.85),
-          inset 0 -3px 6px rgba(173, 110, 126, 0.45),
-          0 0 0 1.5px #f7d7df;
-        display: flex;
-        flex-direction: column;
-      }
-      .pink-phone-chassis::before {
-        content: '';
-        position: absolute;
-        left: -4px;
-        top: 128px;
-        width: 3px;
-        height: 74px;
-        border-radius: 3px 0 0 3px;
-        background: linear-gradient(180deg, #f3c8d2, #dfa7b5);
-      }
-      .pink-phone-chassis::after {
-        content: '';
-        position: absolute;
-        right: -4px;
-        top: 148px;
-        width: 3px;
-        height: 52px;
-        border-radius: 0 3px 3px 0;
-        background: linear-gradient(180deg, #f3c8d2, #dfa7b5);
-      }
-      .pink-phone-bezel {
-        position: relative;
-        flex: 1;
-        border-radius: 37px;
-        background: #1b1517;
-        padding: 4px;
+        width: 100%;
+        height: 100%;
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        box-shadow: inset 0 0 0 1px rgba(255, 224, 232, 0.25);
-      }
-      .pink-phone-screen {
-        position: relative;
-        flex: 1;
-        border-radius: 33px;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
         background-size: cover;
         background-position: center;
         transition: background 0.35s ease;
       }
-      .pink-phone-island {
-        width: 88px;
-        height: 20px;
-        border-radius: 999px;
-        background: #120e10;
-        margin: 0 auto;
-        box-shadow: inset 0 0 2px rgba(255,255,255,0.12);
+      .pink-phone-safe-top {
+        padding-top: max(12px, env(safe-area-inset-top));
+      }
+      .pink-phone-safe-bottom {
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
       }
       .pink-app-icon {
         position: relative;
-        width: 60px;
-        height: 60px;
-        border-radius: 17px;
+        width: 64px;
+        height: 64px;
+        border-radius: 18px;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 10px 22px rgba(42, 24, 30, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+        box-shadow: 0 10px 24px rgba(42, 24, 30, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.65);
         transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
       }
       .pink-app-btn:active .pink-app-icon,
@@ -840,23 +790,22 @@ ${ctx.promptBlock}`;
     if (document.getElementById('jichuPhoneModal')) return;
     const modal = document.createElement('div');
     modal.id = 'jichuPhoneModal';
-    modal.className = 'fixed inset-0 z-[60] hidden items-center justify-center p-3 bg-black/68 backdrop-blur-[4px]';
+    modal.className = 'fixed inset-0 z-[60] hidden flex-col';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-label', '霽初的手機畫面');
     modal.innerHTML = `
-      <div class="pink-phone-chassis" role="dialog" aria-label="霽初的淡粉色手機">
-        <div class="pink-phone-bezel">
-          <div id="pinkPhoneScreen" class="pink-phone-screen">
-            <div class="pt-2.5 px-5 pb-1.5 flex items-center justify-between text-[11px] font-medium z-20 shrink-0 transition-colors" id="phoneStatusBar">
-              <span id="phoneClockText" class="tabular-nums">16:20</span>
-              <div class="pink-phone-island"></div>
-              <button id="btnClosePinkPhone" class="w-6 h-6 rounded-full bg-black/25 hover:bg-black/40 text-white flex items-center justify-center text-xs transition" title="放下手機" aria-label="放下手機">✕</button>
-            </div>
+      <div id="pinkPhoneScreen" class="pink-phone-fullscreen">
+        <div id="phoneStatusBar" class="pink-phone-safe-top px-5 pb-2 flex items-center justify-between text-xs font-medium z-20 shrink-0 transition-colors max-w-[480px] w-full mx-auto">
+          <span id="phoneClockText" class="tabular-nums font-semibold">16:20</span>
+          <button id="btnClosePinkPhone" class="px-3 py-1 rounded-full bg-black/28 hover:bg-black/45 text-white text-[11px] flex items-center gap-1 transition backdrop-blur-sm" title="放下手機" aria-label="放下手機">
+            <span>放下手機</span><span>✕</span>
+          </button>
+        </div>
 
-            <div id="pinkPhoneBody" class="flex-1 overflow-y-auto custom-scroll flex flex-col"></div>
+        <div id="pinkPhoneBody" class="flex-1 overflow-y-auto custom-scroll flex flex-col max-w-[480px] w-full mx-auto"></div>
 
-            <div class="py-2 flex justify-center shrink-0 z-20">
-              <button id="btnPhoneHomeBar" class="w-28 h-1.5 rounded-full transition" title="回到手機桌面" aria-label="回到手機桌面"></button>
-            </div>
-          </div>
+        <div class="pink-phone-safe-bottom pt-2 flex justify-center shrink-0 z-20 max-w-[480px] w-full mx-auto">
+          <button id="btnPhoneHomeBar" class="w-32 h-1.5 rounded-full transition" title="回到手機桌面" aria-label="回到手機桌面"></button>
         </div>
       </div>
 
@@ -864,10 +813,6 @@ ${ctx.promptBlock}`;
       <input id="phoneWallpaperFileInput" type="file" accept="image/*" class="hidden" />
       <input id="phoneChatFileInput" type="file" accept="image/*" class="hidden" />
     `;
-
-    modal.addEventListener('click', e => {
-      if (e.target.id === 'jichuPhoneModal') closePhoneModal();
-    });
 
     document.body.appendChild(modal);
 
@@ -898,7 +843,7 @@ ${ctx.promptBlock}`;
       e.target.value = '';
       if (!file) return;
       try {
-        const compressed = await compressImageFile(file, 960, 0.85);
+        const compressed = await compressImageFile(file, 1080, 0.86);
         phoneState.wallpaper = { type: 'custom', value: compressed };
         await saveWallpaper();
         applyPhoneWallpaper();
@@ -981,7 +926,7 @@ ${ctx.promptBlock}`;
         : '0 1px 4px rgba(255, 255, 255, 0.85)';
     }
     if (homeBar) {
-      homeBar.className = `w-28 h-1.5 rounded-full transition ${
+      homeBar.className = `w-32 h-1.5 rounded-full transition ${
         isDark ? 'bg-white/65 hover:bg-white' : 'bg-[#4b3139]/45 hover:bg-[#4b3139]/75'
       }`;
     }
@@ -1054,51 +999,51 @@ ${ctx.promptBlock}`;
     const lastMsg = phoneState.messages[phoneState.messages.length - 1];
 
     body.innerHTML = `
-      <div class="flex-1 flex flex-col justify-between px-5 pt-4 pb-2">
+      <div class="flex-1 flex flex-col justify-between px-6 pt-6 pb-4">
         <div class="text-center ${textTone}">
-          <p class="text-xs tracking-widest opacity-90 font-serif">${dateLine}</p>
-          <div id="phoneHomeBigClock" class="text-5xl font-light tracking-tight tabular-nums mt-1 font-serif">
+          <p class="text-sm tracking-widest opacity-90 font-serif">${dateLine}</p>
+          <div id="phoneHomeBigClock" class="text-6xl font-light tracking-tight tabular-nums mt-1.5 font-serif">
             ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}
           </div>
         </div>
 
-        <div class="${cardClass} rounded-2xl p-3 my-2 flex items-center justify-between gap-2">
+        <div class="${cardClass} rounded-2xl p-4 my-3 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full ${liveCtx.manualOut || liveCtx.activeNow.length > 0 ? 'bg-amber-400' : 'bg-emerald-400'} shrink-0"></span>
-              <p class="text-[11px] font-serif font-semibold ${titleTone} truncate">${escHtml(liveCtx.shortBadge)}</p>
+              <p class="text-xs font-serif font-semibold ${titleTone} truncate">${escHtml(liveCtx.shortBadge)}</p>
             </div>
-            <p class="text-[10px] ${subTone} mt-0.5 truncate">
+            <p class="text-[11px] ${subTone} mt-1 truncate">
               ${lastMsg ? `晏聿：${escHtml(lastMsg.text || '（傳了一張照片）')}` : '點開訊息可以隨時跟晏聿聊聊'}
             </p>
           </div>
-          <button id="btnWidgetQuickMsg" class="pink-btn-primary px-3 py-1.5 rounded-xl text-[11px] font-medium shrink-0">
+          <button id="btnWidgetQuickMsg" class="pink-btn-primary px-3.5 py-2 rounded-xl text-xs font-medium shrink-0">
             回訊息
           </button>
         </div>
 
-        <div class="grid grid-cols-3 gap-y-4 gap-x-3 pt-1 pb-2">
-          <button id="appIconMessages" class="pink-app-btn flex flex-col items-center gap-1.5">
+        <div class="grid grid-cols-3 gap-y-6 gap-x-4 pt-2 pb-4">
+          <button id="appIconMessages" class="pink-app-btn flex flex-col items-center gap-2">
             <div class="pink-app-icon" style="background: ${isDark ? 'linear-gradient(145deg, #274238, #192b24)' : 'linear-gradient(145deg, #eefcf5, #c8edd9)'};">
               ${phoneState.chatUnread ? `<span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-white"></span>` : ''}
-              <svg class="w-7 h-7 ${isDark ? 'text-[#7ce3b3]' : 'text-[#287a53]'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="w-8 h-8 ${isDark ? 'text-[#7ce3b3]' : 'text-[#287a53]'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
               </svg>
             </div>
-            <span class="text-[11px] font-medium ${textTone}">訊息</span>
+            <span class="text-xs font-medium ${textTone}">訊息</span>
           </button>
 
-          <button id="appIconCalendar" class="pink-app-btn flex flex-col items-center gap-1.5">
+          <button id="appIconCalendar" class="pink-app-btn flex flex-col items-center gap-2">
             <div class="pink-app-icon" style="background: ${isDark ? 'linear-gradient(145deg, #253652, #182336)' : 'linear-gradient(145deg, #f2f7ff, #d4e4fc)'};">
               <div class="flex flex-col items-center leading-none">
-                <span class="text-[9px] font-bold tracking-wider ${isDark ? 'text-[#93c5fd]' : 'text-[#3664b0]'}">${now.getMonth() + 1}月</span>
-                <span class="text-xl font-serif font-bold mt-0.5 ${isDark ? 'text-[#eef5ff]' : 'text-[#223c69]'}">${now.getDate()}</span>
+                <span class="text-[10px] font-bold tracking-wider ${isDark ? 'text-[#93c5fd]' : 'text-[#3664b0]'}">${now.getMonth() + 1}月</span>
+                <span class="text-2xl font-serif font-bold mt-0.5 ${isDark ? 'text-[#eef5ff]' : 'text-[#223c69]'}">${now.getDate()}</span>
               </div>
             </div>
-            <span class="text-[11px] font-medium ${textTone}">月曆</span>
+            <span class="text-xs font-medium ${textTone}">月曆</span>
           </button>
 
-          <button id="appIconEarrings" class="pink-app-btn flex flex-col items-center gap-1.5">
+          <button id="appIconEarrings" class="pink-app-btn flex flex-col items-center gap-2">
             <div class="pink-app-icon" style="background: ${isDark ? 'linear-gradient(145deg, #4a3139, #2f1f24)' : 'linear-gradient(145deg, #fff5f7, #f4c6d2)'};">
               <svg class="w-8 h-8 ${isDark ? 'text-[#f3a8bc]' : 'text-[#b85d75]'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 5a3 3 0 0 1 6 0c0 2-3 3-3 5" />
@@ -1106,29 +1051,29 @@ ${ctx.promptBlock}`;
                 <path d="M12 17.5V20" />
               </svg>
             </div>
-            <span class="text-[11px] font-medium ${textTone}">耳環輪值</span>
+            <span class="text-xs font-medium ${textTone}">耳環輪值</span>
           </button>
 
-          <button id="appIconAccounting" class="pink-app-btn flex flex-col items-center gap-1.5">
+          <button id="appIconAccounting" class="pink-app-btn flex flex-col items-center gap-2">
             <div class="pink-app-icon" style="background: ${isDark ? 'linear-gradient(145deg, #46342a, #2c2019)' : 'linear-gradient(145deg, #fff9f0, #f5dec0)'};">
-              <svg class="w-7 h-7 ${isDark ? 'text-[#f3c48d]' : 'text-[#9e6632]'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="w-8 h-8 ${isDark ? 'text-[#f3c48d]' : 'text-[#9e6632]'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="4" y="3" width="16" height="18" rx="3" />
                 <line x1="8" y1="8" x2="16" y2="8" />
                 <line x1="8" y1="12" x2="16" y2="12" />
                 <line x1="8" y1="16" x2="13" y2="16" />
               </svg>
             </div>
-            <span class="text-[11px] font-medium ${textTone}">隨手記帳</span>
+            <span class="text-xs font-medium ${textTone}">隨手記帳</span>
           </button>
 
-          <button id="appIconSettings" class="pink-app-btn flex flex-col items-center gap-1.5">
+          <button id="appIconSettings" class="pink-app-btn flex flex-col items-center gap-2">
             <div class="pink-app-icon" style="background: ${isDark ? 'linear-gradient(145deg, #3b2d32, #251c1f)' : 'linear-gradient(145deg, #f8f2f4, #dfd0d5)'};">
-              <svg class="w-7 h-7 ${isDark ? 'text-[#e3c8d0]' : 'text-[#6b525a]'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="w-8 h-8 ${isDark ? 'text-[#e3c8d0]' : 'text-[#6b525a]'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3" />
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
               </svg>
             </div>
-            <span class="text-[11px] font-medium ${textTone}">手機設定</span>
+            <span class="text-xs font-medium ${textTone}">手機設定</span>
           </button>
         </div>
       </div>
@@ -1169,8 +1114,8 @@ ${ctx.promptBlock}`;
   function renderMessagesApp(body) {
     phoneState.chatUnread = false;
     const isDark = phoneState.themeMode === 'dark';
-    const appBg = isDark ? 'bg-[#1e1418]/96 text-[#f8eaee]' : 'bg-[#fdf6f8]/95 text-[#36262b]';
-    const navBg = isDark ? 'bg-[#281b20]/95 border-[#4a313a]' : 'bg-white/85 border-[#edd2da]';
+    const appBg = isDark ? 'bg-[#1e1418]/94 text-[#f8eaee]' : 'bg-[#fdf6f8]/94 text-[#36262b]';
+    const navBg = isDark ? 'bg-[#281b20]/92 border-[#4a313a]' : 'bg-white/85 border-[#edd2da]';
     const backBtnTone = isDark ? 'text-[#f2a3b8]' : 'text-[#b85d75]';
     const headingTone = isDark ? 'text-[#f9ecef]' : 'text-[#472d35]';
     const subTone = isDark ? 'text-[#c4a6b0]' : 'text-[#84626c]';
@@ -1184,54 +1129,54 @@ ${ctx.promptBlock}`;
     const liveCtx = getJichuLiveContext();
 
     body.innerHTML = `
-      <div class="flex-1 flex flex-col ${appBg} backdrop-blur-md overflow-hidden">
-        <div class="px-3.5 py-2 border-b ${navBg} flex items-center justify-between shrink-0 gap-2">
+      <div class="flex-1 flex flex-col ${appBg} backdrop-blur-md overflow-hidden rounded-t-3xl">
+        <div class="px-4 py-2.5 border-b ${navBg} flex items-center justify-between shrink-0 gap-2">
           <button id="btnBackHomeFromMsg" class="text-xs ${backBtnTone} font-medium flex items-center gap-0.5 shrink-0">
             <span>‹</span><span>桌面</span>
           </button>
           <div class="text-center min-w-0 flex-1">
-            <h3 class="font-serif text-xs font-semibold ${headingTone}">晏聿</h3>
-            <p class="text-[9px] ${subTone} truncate">
+            <h3 class="font-serif text-sm font-semibold ${headingTone}">晏聿</h3>
+            <p class="text-[10px] ${subTone} truncate">
               ${phoneState.chatIsTyping ? '正在輸入中...' : `已同步月曆 · ${escHtml(liveCtx.shortBadge)}`}
             </p>
           </div>
-          <button id="btnClearChatHistory" class="text-[10px] ${phoneState.chatClearConfirm ? 'text-rose-400 font-semibold' : subTone} shrink-0">
+          <button id="btnClearChatHistory" class="text-[11px] ${phoneState.chatClearConfirm ? 'text-rose-400 font-semibold' : subTone} shrink-0">
             ${phoneState.chatClearConfirm ? '確認清空' : '清空'}
           </button>
         </div>
 
-        <div id="chatMessagesViewport" class="flex-1 overflow-y-auto custom-scroll px-3 py-3 space-y-3">
+        <div id="chatMessagesViewport" class="flex-1 overflow-y-auto custom-scroll px-4 py-3.5 space-y-3.5">
           ${phoneState.messages.length === 0 ? `
-            <div class="text-center py-8 px-4 space-y-1.5">
-              <p class="font-serif text-xs ${headingTone}">跟晏聿的私人對話框</p>
-              <p class="text-[11px] ${subTone} leading-relaxed">
+            <div class="text-center py-10 px-4 space-y-2">
+              <p class="font-serif text-sm ${headingTone}">跟晏聿的私人對話框</p>
+              <p class="text-xs ${subTone} leading-relaxed">
                 這裡會直接讀取妳在「月曆」寫下的作息與在不在窩裡，隨時傳句話或照片過來都行。
               </p>
             </div>
           ` : phoneState.messages.map(m => {
             if (m.sender === 'yanyu') {
               return `
-                <div class="flex items-end gap-2">
-                  <div class="w-7 h-7 rounded-full shrink-0 flex items-center justify-center font-serif text-xs font-semibold ${
+                <div class="flex items-end gap-2.5">
+                  <div class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center font-serif text-xs font-semibold ${
                     isDark ? 'bg-[#462d36] text-[#f7c6d4] border border-[#6e4654]' : 'bg-[#f7dce3] text-[#8f4258] border border-[#e6b8c5]'
                   }">晏</div>
-                  <div class="max-w-[76%] space-y-1">
-                    <div class="rounded-2xl rounded-bl-sm px-3 py-2 text-xs leading-relaxed ${yanyuBubbleCls}">
+                  <div class="max-w-[78%] space-y-1">
+                    <div class="rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-[13px] leading-relaxed ${yanyuBubbleCls}">
                       ${escHtml(m.text)}
                     </div>
-                    <div class="text-[9px] ${subTone} pl-1 tabular-nums">${formatMsgTime(m.ts)}</div>
+                    <div class="text-[10px] ${subTone} pl-1 tabular-nums">${formatMsgTime(m.ts)}</div>
                   </div>
                 </div>
               `;
             } else {
               return `
                 <div class="flex flex-col items-end">
-                  <div class="max-w-[76%] space-y-1">
-                    <div class="rounded-2xl rounded-br-sm px-3 py-2 text-xs leading-relaxed pink-btn-primary space-y-1.5">
-                      ${m.imageData ? `<img src="${m.imageData}" alt="傳送的照片" class="rounded-xl max-h-40 w-auto object-cover" />` : ''}
+                  <div class="max-w-[78%] space-y-1">
+                    <div class="rounded-2xl rounded-br-sm px-3.5 py-2.5 text-[13px] leading-relaxed pink-btn-primary space-y-1.5">
+                      ${m.imageData ? `<img src="${m.imageData}" alt="傳送的照片" class="rounded-xl max-h-48 w-auto object-cover" />` : ''}
                       ${m.text ? `<div>${escHtml(m.text)}</div>` : ''}
                     </div>
-                    <div class="text-[9px] ${subTone} text-right pr-1 tabular-nums">${formatMsgTime(m.ts)}</div>
+                    <div class="text-[10px] ${subTone} text-right pr-1 tabular-nums">${formatMsgTime(m.ts)}</div>
                   </div>
                 </div>
               `;
@@ -1239,11 +1184,11 @@ ${ctx.promptBlock}`;
           }).join('')}
 
           ${phoneState.chatIsTyping ? `
-            <div class="flex items-end gap-2">
-              <div class="w-7 h-7 rounded-full shrink-0 flex items-center justify-center font-serif text-xs font-semibold ${
+            <div class="flex items-end gap-2.5">
+              <div class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center font-serif text-xs font-semibold ${
                 isDark ? 'bg-[#462d36] text-[#f7c6d4]' : 'bg-[#f7dce3] text-[#8f4258]'
               }">晏</div>
-              <div class="rounded-2xl rounded-bl-sm px-3 py-2 text-[11px] ${yanyuBubbleCls} opacity-85">
+              <div class="rounded-2xl rounded-bl-sm px-3.5 py-2 text-xs ${yanyuBubbleCls} opacity-85">
                 正在看妳的訊息...
               </div>
             </div>
@@ -1251,17 +1196,17 @@ ${ctx.promptBlock}`;
         </div>
 
         ${phoneState.chatDraftImage ? `
-          <div class="px-3 py-1.5 border-t ${navBg} flex items-center justify-between shrink-0">
-            <div class="flex items-center gap-2">
-              <img src="${phoneState.chatDraftImage}" class="w-10 h-10 rounded-lg object-cover border border-[#dfa4b4]" alt="待傳照片" />
-              <span class="text-[11px] ${subTone}">已選取一張照片</span>
+          <div class="px-4 py-2 border-t ${navBg} flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2.5">
+              <img src="${phoneState.chatDraftImage}" class="w-11 h-11 rounded-lg object-cover border border-[#dfa4b4]" alt="待傳照片" />
+              <span class="text-xs ${subTone}">已選取一張照片</span>
             </div>
             <button id="btnRemoveChatDraftImg" type="button" class="text-xs ${backBtnTone} px-2">移除</button>
           </div>
         ` : ''}
 
-        <div class="px-3 py-2 border-t ${navBg} flex items-center gap-1.5 shrink-0">
-          <button id="btnAttachChatPhoto" type="button" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+        <div class="px-3.5 py-2.5 border-t ${navBg} flex items-center gap-2 shrink-0">
+          <button id="btnAttachChatPhoto" type="button" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
             isDark ? 'bg-[#362329] text-[#f2a3b8]' : 'bg-[#f7e4ea] text-[#a84d65]'
           }" title="傳送照片" aria-label="傳送照片">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -1270,8 +1215,8 @@ ${ctx.promptBlock}`;
               <polyline points="21 15 16 10 5 21" />
             </svg>
           </button>
-          <input id="chatMessageInput" type="text" placeholder="傳訊息給晏聿..." class="flex-1 min-w-0 px-3 py-1.5 rounded-full border text-xs focus:outline-none ${inputClass}" />
-          <button id="btnSendChatMessage" type="button" class="pink-btn-primary px-3 py-1.5 rounded-full text-xs font-medium shrink-0">
+          <input id="chatMessageInput" type="text" placeholder="傳訊息給晏聿..." class="flex-1 min-w-0 px-3.5 py-2 rounded-full border text-xs focus:outline-none ${inputClass}" />
+          <button id="btnSendChatMessage" type="button" class="pink-btn-primary px-4 py-2 rounded-full text-xs font-medium shrink-0">
             傳送
           </button>
         </div>
@@ -1377,7 +1322,7 @@ ${ctx.promptBlock}`;
 
   function renderCalendarApp(body) {
     const isDark = phoneState.themeMode === 'dark';
-    const appBg = isDark ? 'bg-[#1e1418]/96 text-[#f8eaee]' : 'bg-[#fdf6f8]/95 text-[#36262b]';
+    const appBg = isDark ? 'bg-[#1e1418]/94 text-[#f8eaee]' : 'bg-[#fdf6f8]/94 text-[#36262b]';
     const navBg = isDark ? 'bg-[#281b20]/90 border-[#4a313a]' : 'bg-white/80 border-[#edd2da]';
     const backBtnTone = isDark ? 'text-[#f2a3b8]' : 'text-[#b85d75]';
     const headingTone = isDark ? 'text-[#f9ecef]' : 'text-[#472d35]';
@@ -1417,34 +1362,34 @@ ${ctx.promptBlock}`;
     const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
 
     body.innerHTML = `
-      <div class="flex-1 flex flex-col ${appBg} backdrop-blur-md overflow-hidden">
+      <div class="flex-1 flex flex-col ${appBg} backdrop-blur-md overflow-hidden rounded-t-3xl">
         <div class="px-4 py-2.5 border-b ${navBg} flex items-center justify-between shrink-0">
           <button id="btnBackHomeFromCal" class="text-xs ${backBtnTone} font-medium flex items-center gap-1">
             <span>‹</span><span>桌面</span>
           </button>
-          <div class="flex items-center gap-2">
-            <button id="btnPrevCalMonth" ${canGoPrev ? '' : 'disabled'} class="w-6 h-6 rounded-full text-xs flex items-center justify-center ${
+          <div class="flex items-center gap-2.5">
+            <button id="btnPrevCalMonth" ${canGoPrev ? '' : 'disabled'} class="w-7 h-7 rounded-full text-xs flex items-center justify-center ${
               canGoPrev ? `hover:bg-black/10 ${subTone}` : 'opacity-25 cursor-not-allowed ' + subTone
             }">‹</button>
-            <span class="font-serif text-xs font-semibold ${headingTone} tabular-nums">${formatMonthLabel(phoneState.calMonth)}</span>
-            <button id="btnNextCalMonth" ${canGoNext ? '' : 'disabled'} class="w-6 h-6 rounded-full text-xs flex items-center justify-center ${
+            <span class="font-serif text-sm font-semibold ${headingTone} tabular-nums">${formatMonthLabel(phoneState.calMonth)}</span>
+            <button id="btnNextCalMonth" ${canGoNext ? '' : 'disabled'} class="w-7 h-7 rounded-full text-xs flex items-center justify-center ${
               canGoNext ? `hover:bg-black/10 ${subTone}` : 'opacity-25 cursor-not-allowed ' + subTone
             }">›</button>
           </div>
-          <button id="btnJumpCalToday" class="text-[11px] ${backBtnTone} font-medium">今天</button>
+          <button id="btnJumpCalToday" class="text-xs ${backBtnTone} font-medium">今天</button>
         </div>
 
-        <div class="flex-1 overflow-y-auto custom-scroll p-3 space-y-3">
-          <div class="${cardClass} rounded-2xl p-2.5 space-y-2">
+        <div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3.5">
+          <div class="${cardClass} rounded-2xl p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-serif font-semibold ${subTone}">此刻狀態（同步給晏聿）</span>
+              <span class="text-[11px] font-serif font-semibold ${subTone}">此刻狀態（同步給晏聿）</span>
               <div class="flex items-center gap-1.5">
-                <button type="button" data-pres="home" class="pres-toggle-btn px-2.5 py-1 rounded-full text-[11px] font-medium transition ${
+                <button type="button" data-pres="home" class="pres-toggle-btn px-3 py-1 rounded-full text-xs font-medium transition ${
                   !isOutNow
                     ? 'pink-btn-primary'
                     : (isDark ? 'bg-[#24181d] text-[#b899a3]' : 'bg-white/75 text-[#84626c]')
                 }">🏠 在窩裡</button>
-                <button type="button" data-pres="out" class="pres-toggle-btn px-2.5 py-1 rounded-full text-[11px] font-medium transition ${
+                <button type="button" data-pres="out" class="pres-toggle-btn px-3 py-1 rounded-full text-xs font-medium transition ${
                   isOutNow
                     ? 'bg-amber-500 text-white shadow-sm'
                     : (isDark ? 'bg-[#24181d] text-[#b899a3]' : 'bg-white/75 text-[#84626c]')
@@ -1453,17 +1398,17 @@ ${ctx.promptBlock}`;
             </div>
             ${isOutNow ? `
               <div class="flex items-center gap-1.5">
-                <input id="presenceOutNoteInput" type="text" value="${escHtml(phoneState.presence.note || '')}" placeholder="在外面幹嘛呢？（選填，例如：上課、打工、買東西）" class="flex-1 min-w-0 px-2.5 py-1 rounded-xl border text-[11px] focus:outline-none ${inputClass}" />
-                <button id="btnSavePresenceNote" type="button" class="px-2.5 py-1 rounded-xl pink-btn-primary text-[11px] font-medium shrink-0">更新</button>
+                <input id="presenceOutNoteInput" type="text" value="${escHtml(phoneState.presence.note || '')}" placeholder="在外面幹嘛呢？（選填，例如：上課、打工、買東西）" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border text-xs focus:outline-none ${inputClass}" />
+                <button id="btnSavePresenceNote" type="button" class="px-3 py-1.5 rounded-xl pink-btn-primary text-xs font-medium shrink-0">更新</button>
               </div>
             ` : ''}
           </div>
 
-          <div class="${cardClass} rounded-2xl p-2.5">
-            <div class="grid grid-cols-7 text-center text-[10px] ${subTone} pb-1.5">
+          <div class="${cardClass} rounded-2xl p-3">
+            <div class="grid grid-cols-7 text-center text-[11px] ${subTone} pb-2">
               ${weekNames.map(w => `<span>${w}</span>`).join('')}
             </div>
-            <div class="grid grid-cols-7 gap-y-1 text-center">
+            <div class="grid grid-cols-7 gap-y-1.5 text-center">
               ${cells.map(cell => {
                 if (!cell) return `<div></div>`;
                 const isSelected = cell.dateStr === phoneState.calSelectedDate;
@@ -1478,35 +1423,35 @@ ${ctx.promptBlock}`;
                   return `<span class="w-1.5 h-1.5 rounded-full" style="background:${isSelected ? '#ffffff' : col.dot};"></span>`;
                 }).join('');
                 return `
-                  <button type="button" data-date="${cell.dateStr}" class="cal-day-btn flex flex-col items-center justify-center py-1 rounded-xl transition ${cellTone}">
-                    <span class="text-[11px] tabular-nums leading-tight">${cell.day}</span>
+                  <button type="button" data-date="${cell.dateStr}" class="cal-day-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition ${cellTone}">
+                    <span class="text-xs tabular-nums leading-tight">${cell.day}</span>
                     <div class="h-2 flex items-center justify-center gap-0.5 mt-0.5">${dots}</div>
                   </button>
                 `;
               }).join('')}
             </div>
-            <p class="text-[9px] ${subTone} text-center pt-1.5 opacity-80">
+            <p class="text-[10px] ${subTone} text-center pt-2 opacity-80">
               顯示範圍：${parseInt(minMonth.slice(5), 10)}月 ～ ${parseInt(maxMonth.slice(5), 10)}月（前後各兩個月）
             </p>
           </div>
 
           <div class="flex items-center justify-between px-0.5">
-            <h4 class="font-serif text-xs font-semibold ${headingTone}">${selM}月${selD}日 ${selDowName}</h4>
-            <button id="btnToggleCalAdd" type="button" class="text-[11px] px-2.5 py-1 rounded-full pink-btn-primary font-medium">
+            <h4 class="font-serif text-sm font-semibold ${headingTone}">${selM}月${selD}日 ${selDowName}</h4>
+            <button id="btnToggleCalAdd" type="button" class="text-xs px-3 py-1 rounded-full pink-btn-primary font-medium">
               ${phoneState.calShowAddForm ? '收起' : '+ 新增行程'}
             </button>
           </div>
 
           ${phoneState.calShowAddForm ? `
-            <div class="${cardClass} rounded-2xl p-3 space-y-2.5">
+            <div class="${cardClass} rounded-2xl p-3.5 space-y-3">
               ${presets.length > 0 ? `
                 <div class="space-y-1">
-                  <span class="text-[10px] ${subTone}">點選用過的標題快速帶入：</span>
+                  <span class="text-[11px] ${subTone}">點選用過的標題快速帶入：</span>
                   <div class="flex flex-wrap gap-1.5">
                     ${presets.map(p => {
                       const col = EVENT_COLORS.find(c => c.id === p.color) || EVENT_COLORS[0];
                       return `
-                        <button type="button" data-preset-title="${escHtml(p.title)}" data-preset-color="${p.color}" class="cal-preset-pill px-2 py-0.5 rounded-full border text-[10px] font-medium flex items-center gap-1 ${isDark ? col.pillDark : col.pillLight}">
+                        <button type="button" data-preset-title="${escHtml(p.title)}" data-preset-color="${p.color}" class="cal-preset-pill px-2.5 py-0.5 rounded-full border text-[11px] font-medium flex items-center gap-1 ${isDark ? col.pillDark : col.pillLight}">
                           <span class="w-1.5 h-1.5 rounded-full" style="background:${col.dot};"></span>
                           <span>${escHtml(p.title)}</span>
                         </button>
@@ -1516,15 +1461,15 @@ ${ctx.promptBlock}`;
                 </div>
               ` : ''}
 
-              <input id="calTitleInput" type="text" value="${escHtml(phoneState.calDraftTitle)}" placeholder="輸入標題（例如：上課、打工、約會…）" class="w-full px-2.5 py-1.5 rounded-xl border text-xs focus:outline-none ${inputClass}" />
+              <input id="calTitleInput" type="text" value="${escHtml(phoneState.calDraftTitle)}" placeholder="輸入標題（例如：上課、打工、約會…）" class="w-full px-3 py-2 rounded-xl border text-xs focus:outline-none ${inputClass}" />
 
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] ${subTone}">標記顏色：</span>
-                <div class="flex items-center gap-2">
+                <span class="text-xs ${subTone}">標記顏色：</span>
+                <div class="flex items-center gap-2.5">
                   ${EVENT_COLORS.map(c => {
                     const active = phoneState.calDraftColor === c.id;
                     return `
-                      <button type="button" data-ev-color="${c.id}" title="${c.name}" class="cal-color-btn w-5 h-5 rounded-full transition flex items-center justify-center ${active ? 'ring-2 ring-offset-1 ring-[#cf7b91] scale-110' : 'opacity-80'}" style="background:${c.dot};">
+                      <button type="button" data-ev-color="${c.id}" title="${c.name}" class="cal-color-btn w-6 h-6 rounded-full transition flex items-center justify-center ${active ? 'ring-2 ring-offset-1 ring-[#cf7b91] scale-110' : 'opacity-80'}" style="background:${c.dot};">
                         ${active ? '<span class="w-1.5 h-1.5 rounded-full bg-white"></span>' : ''}
                       </button>
                     `;
@@ -1534,25 +1479,25 @@ ${ctx.promptBlock}`;
 
               <div class="space-y-1.5 pt-0.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-[11px] ${subTone}">時間段</span>
-                  <label class="flex items-center gap-1.5 text-[11px] ${headingTone} cursor-pointer">
+                  <span class="text-xs ${subTone}">時間段</span>
+                  <label class="flex items-center gap-1.5 text-xs ${headingTone} cursor-pointer">
                     <input id="calAllDayCheck" type="checkbox" ${phoneState.calDraftAllDay ? 'checked' : ''} class="accent-[#cf7b91]" />
                     <span>全天</span>
                   </label>
                 </div>
                 ${!phoneState.calDraftAllDay ? `
-                  <div class="flex items-center gap-1.5">
-                    <input id="calStartInput" type="time" value="${phoneState.calDraftStart}" class="flex-1 px-2 py-1 rounded-xl border text-xs tabular-nums focus:outline-none ${inputClass}" />
+                  <div class="flex items-center gap-2">
+                    <input id="calStartInput" type="time" value="${phoneState.calDraftStart}" class="flex-1 px-2.5 py-1.5 rounded-xl border text-xs tabular-nums focus:outline-none ${inputClass}" />
                     <span class="text-xs ${subTone}">～</span>
-                    <input id="calEndInput" type="time" value="${phoneState.calDraftEnd}" class="flex-1 px-2 py-1 rounded-xl border text-xs tabular-nums focus:outline-none ${inputClass}" />
+                    <input id="calEndInput" type="time" value="${phoneState.calDraftEnd}" class="flex-1 px-2.5 py-1.5 rounded-xl border text-xs tabular-nums focus:outline-none ${inputClass}" />
                   </div>
                 ` : ''}
               </div>
 
-              <input id="calLocInput" type="text" value="${escHtml(phoneState.calDraftLocation)}" placeholder="地點（選填，例如：文化大學、店裡）" class="w-full px-2.5 py-1.5 rounded-xl border text-xs focus:outline-none ${inputClass}" />
+              <input id="calLocInput" type="text" value="${escHtml(phoneState.calDraftLocation)}" placeholder="地點（選填，例如：文化大學、店裡）" class="w-full px-3 py-2 rounded-xl border text-xs focus:outline-none ${inputClass}" />
 
               <div class="space-y-1.5">
-                <label class="flex items-center gap-1.5 text-[11px] ${headingTone} cursor-pointer">
+                <label class="flex items-center gap-1.5 text-xs ${headingTone} cursor-pointer">
                   <input id="calRepeatCheck" type="checkbox" ${phoneState.calDraftRepeat ? 'checked' : ''} class="accent-[#cf7b91]" />
                   <span>每週固定重複（適合固定課表或班表）</span>
                 </label>
@@ -1561,7 +1506,7 @@ ${ctx.promptBlock}`;
                     ${weekNames.map((wn, idx) => {
                       const on = phoneState.calDraftRepeatDays.includes(idx);
                       return `
-                        <button type="button" data-dow="${idx}" class="cal-dow-btn py-1 rounded-lg text-[10px] font-medium transition ${
+                        <button type="button" data-dow="${idx}" class="cal-dow-btn py-1.5 rounded-lg text-[11px] font-medium transition ${
                           on ? 'pink-btn-primary' : (isDark ? 'bg-[#24181d] text-[#b899a3]' : 'bg-white/80 text-[#84626c]')
                         }">${wn}</button>
                       `;
@@ -1570,36 +1515,36 @@ ${ctx.promptBlock}`;
                 ` : ''}
               </div>
 
-              <button id="btnSaveCalEvent" type="button" class="w-full py-1.5 rounded-xl pink-btn-primary text-xs font-semibold">
+              <button id="btnSaveCalEvent" type="button" class="w-full py-2 rounded-xl pink-btn-primary text-xs font-semibold">
                 存進行事曆
               </button>
             </div>
           ` : ''}
 
           ${selectedEvents.length === 0 ? `
-            <div class="rounded-2xl border border-dashed ${isDark ? 'border-[#493039] text-[#b899a3]' : 'border-[#e4c1cb] text-[#84626c]'} py-5 px-4 text-center text-[11px]">
+            <div class="rounded-2xl border border-dashed ${isDark ? 'border-[#493039] text-[#b899a3]' : 'border-[#e4c1cb] text-[#84626c]'} py-6 px-4 text-center text-xs">
               這天沒有排定行程，可以安心窩在屋裡
             </div>
           ` : `
-            <div class="space-y-2">
+            <div class="space-y-2.5">
               ${selectedEvents.map(ev => {
                 const col = EVENT_COLORS.find(c => c.id === ev.color) || EVENT_COLORS[0];
                 const timeBadge = ev.allDay ? '全天' : `${ev.startTime} – ${ev.endTime}`;
                 return `
-                  <div class="${cardClass} rounded-2xl p-3 flex items-center justify-between gap-2.5">
+                  <div class="${cardClass} rounded-2xl p-3.5 flex items-center justify-between gap-2.5">
                     <div class="flex items-start gap-2.5 min-w-0">
-                      <span class="w-2.5 h-2.5 rounded-full mt-1 shrink-0" style="background:${col.dot};"></span>
+                      <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0" style="background:${col.dot};"></span>
                       <div class="min-w-0">
                         <div class="flex items-center gap-1.5 flex-wrap">
-                          <span class="font-serif text-xs font-semibold ${headingTone}">${escHtml(ev.title)}</span>
-                          ${ev.repeatWeekly ? `<span class="text-[9px] px-1.5 py-0.2 rounded ${isDark ? 'bg-[#362329] text-[#f2a3b8]' : 'bg-[#f7dce3] text-[#a84d65]'}">每週</span>` : ''}
+                          <span class="font-serif text-sm font-semibold ${headingTone}">${escHtml(ev.title)}</span>
+                          ${ev.repeatWeekly ? `<span class="text-[10px] px-1.5 py-0.5 rounded ${isDark ? 'bg-[#362329] text-[#f2a3b8]' : 'bg-[#f7dce3] text-[#a84d65]'}">每週</span>` : ''}
                         </div>
-                        <p class="text-[10px] ${subTone} mt-0.5 tabular-nums">
+                        <p class="text-xs ${subTone} mt-0.5 tabular-nums">
                           ${timeBadge}${ev.location ? ` · 📍${escHtml(ev.location)}` : ''}
                         </p>
                       </div>
                     </div>
-                    <button type="button" data-cal-del="${ev.id}" class="del-cal-btn w-5 h-5 rounded-full text-[10px] flex items-center justify-center shrink-0 ${subTone} hover:text-rose-400">
+                    <button type="button" data-cal-del="${ev.id}" class="del-cal-btn w-6 h-6 rounded-full text-xs flex items-center justify-center shrink-0 ${subTone} hover:text-rose-400">
                       ${phoneState.calDelConfirmId === ev.id ? '!' : '✕'}
                     </button>
                   </div>
@@ -1799,7 +1744,7 @@ ${ctx.promptBlock}`;
     const wornList = phoneState.earrings.filter(e => e.worn);
     const currentPick = phoneState.earrings.find(e => e.id === phoneState.currentPickId) || null;
 
-    const appBg = isDark ? 'bg-[#1e1418]/95 text-[#f8eaee]' : 'bg-[#fdf6f8]/94 text-[#36262b]';
+    const appBg = isDark ? 'bg-[#1e1418]/94 text-[#f8eaee]' : 'bg-[#fdf6f8]/94 text-[#36262b]';
     const navBg = isDark ? 'bg-[#281b20]/90 border-[#4a313a]' : 'bg-white/80 border-[#edd2da]';
     const backBtnTone = isDark ? 'text-[#f2a3b8]' : 'text-[#b85d75]';
     const headingTone = isDark ? 'text-[#f9ecef]' : 'text-[#472d35]';
@@ -1813,22 +1758,22 @@ ${ctx.promptBlock}`;
     const emptyBoxClass = isDark ? 'bg-[#26191e]/75 border-[#493039] text-[#b899a3]' : 'bg-white/55 border-[#e4c1cb] text-[#84626c]';
 
     body.innerHTML = `
-      <div class="flex-1 flex flex-col ${appBg} backdrop-blur-md overflow-hidden">
+      <div class="flex-1 flex flex-col ${appBg} backdrop-blur-md overflow-hidden rounded-t-3xl">
         <div class="px-4 py-2.5 border-b ${navBg} flex items-center justify-between shrink-0">
           <button id="btnBackHomeFromEarrings" class="text-xs ${backBtnTone} font-medium flex items-center gap-1">
             <span>‹</span><span>桌面</span>
           </button>
           <h3 class="font-serif text-sm font-semibold ${headingTone}">每週耳環輪值</h3>
-          <button id="btnToggleAddEarring" class="text-[11px] px-2.5 py-1 rounded-full pink-btn-primary font-medium">
+          <button id="btnToggleAddEarring" class="text-xs px-3 py-1 rounded-full pink-btn-primary font-medium">
             + 新增照片
           </button>
         </div>
 
-        <div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-4">
-          <div id="addEarringBox" class="${phoneState.draftPhotoData ? '' : 'hidden'} ${cardClass} rounded-2xl p-3 space-y-2.5">
+        <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
+          <div id="addEarringBox" class="${phoneState.draftPhotoData ? '' : 'hidden'} ${cardClass} rounded-2xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-serif font-semibold ${headingTone}">新增耳環照片</span>
-              <button id="btnCancelDraftEarring" class="text-[11px] ${subTone}">取消</button>
+              <button id="btnCancelDraftEarring" class="text-xs ${subTone}">取消</button>
             </div>
             <div class="flex items-center gap-3">
               <button id="btnPickDraftPhoto" type="button" class="w-20 h-20 rounded-xl border-2 border-dashed ${isDark ? 'border-[#7a505e] bg-[#181013]' : 'border-[#dfa4b4] bg-white/80'} flex flex-col items-center justify-center overflow-hidden shrink-0">
@@ -1838,50 +1783,50 @@ ${ctx.promptBlock}`;
                 }
               </button>
               <div class="flex-1 space-y-2">
-                <input id="draftEarringNote" type="text" placeholder="小備註（選填，不填也可以）" class="w-full px-2.5 py-1.5 rounded-xl border text-xs focus:outline-none ${inputClass}" />
-                <button id="btnConfirmSaveEarring" type="button" class="w-full py-1.5 rounded-xl pink-btn-primary text-xs font-medium">
+                <input id="draftEarringNote" type="text" placeholder="小備註（選填，不填也可以）" class="w-full px-3 py-1.5 rounded-xl border text-xs focus:outline-none ${inputClass}" />
+                <button id="btnConfirmSaveEarring" type="button" class="w-full py-2 rounded-xl pink-btn-primary text-xs font-medium">
                   放進待戴耳環盒
                 </button>
               </div>
             </div>
           </div>
 
-          <div class="${cardClass} rounded-2xl p-3.5 space-y-3">
+          <div class="${cardClass} rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <h4 class="font-serif text-xs font-semibold ${headingTone}">本週搭配挑選</h4>
-                <p class="text-[10px] ${subTone} mt-0.5">點照片左上角 ↓ / ↑ 可自由上下移動</p>
+                <h4 class="font-serif text-sm font-semibold ${headingTone}">本週搭配挑選</h4>
+                <p class="text-[11px] ${subTone} mt-0.5">點照片左上角 ↓ / ↑ 可自由上下移動</p>
               </div>
-              <button id="btnPickWeeklyEarring" class="pink-btn-primary px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">
+              <button id="btnPickWeeklyEarring" class="pink-btn-primary px-4 py-2 rounded-xl text-xs font-semibold shrink-0">
                 ✦ 本週搭配
               </button>
             </div>
 
             ${currentPick ? `
-              <div class="rounded-xl ${resultBoxClass} border p-3 space-y-2.5">
-                <div class="flex items-center gap-3">
-                  <img src="${currentPick.imageData}" alt="本週搭配耳環" class="w-20 h-20 rounded-xl object-cover border border-[#e6c5cf]/50 shrink-0 shadow-sm" />
+              <div class="rounded-xl ${resultBoxClass} border p-3.5 space-y-2.5">
+                <div class="flex items-center gap-3.5">
+                  <img src="${currentPick.imageData}" alt="本週搭配耳環" class="w-24 h-24 rounded-xl object-cover border border-[#e6c5cf]/50 shrink-0 shadow-sm" />
                   <div class="min-w-0 flex-1 space-y-1">
                     <span class="inline-block text-[10px] px-2 py-0.5 rounded-full ${isDark ? 'bg-[#5a3542] text-[#ffdce5]' : 'bg-[#f7dce3] text-[#a84d65]'} font-medium">本週選中</span>
-                    <p class="font-serif text-xs font-semibold ${headingTone} truncate">
+                    <p class="font-serif text-sm font-semibold ${headingTone} truncate">
                       ${escHtml(currentPick.note || '未命名耳飾')}
                     </p>
-                    <p class="text-[10px] ${subTone}">已自動移入下方「本輪已戴過」</p>
+                    <p class="text-[11px] ${subTone}">已自動移入下方「本輪已戴過」</p>
                   </div>
                 </div>
 
-                <div class="rounded-xl ${remarkBoxClass} border p-2.5 space-y-1">
+                <div class="rounded-xl ${remarkBoxClass} border p-3 space-y-1">
                   <div class="flex items-center justify-between">
-                    <span class="text-[10px] font-serif font-semibold ${isDark ? 'text-[#f2a3b8]' : 'text-[#9c4c62]'}">晏聿的小評價</span>
-                    <button id="btnReRollRemark" class="text-[10px] ${isDark ? 'text-[#f2a3b8]/85' : 'text-[#9c4c62]/80'} hover:underline">換一句</button>
+                    <span class="text-[11px] font-serif font-semibold ${isDark ? 'text-[#f2a3b8]' : 'text-[#9c4c62]'}">晏聿的小評價</span>
+                    <button id="btnReRollRemark" class="text-[11px] ${isDark ? 'text-[#f2a3b8]/85' : 'text-[#9c4c62]/80'} hover:underline">換一句</button>
                   </div>
-                  <p class="font-serif text-[11px] leading-relaxed ${isDark ? 'text-[#f5e3e8]' : 'text-[#462e35]'}">
+                  <p class="font-serif text-xs leading-relaxed ${isDark ? 'text-[#f5e3e8]' : 'text-[#462e35]'}">
                     ${phoneState.isGeneratingRemark ? '（晏聿正拿著照片端詳這副耳飾...）' : escHtml(phoneState.currentRemark || pickOfflineRemark(currentPick))}
                   </p>
                 </div>
               </div>
             ` : `
-              <div class="rounded-xl ${emptyBoxClass} border border-dashed py-4 px-3 text-center text-[11px]">
+              <div class="rounded-xl ${emptyBoxClass} border border-dashed py-5 px-3 text-center text-xs">
                 ${phoneState.earrings.length === 0
                   ? '先點右上角「+ 新增照片」把妳的耳環放進來吧'
                   : '按下「✦ 本週搭配」，從待戴區挑一副耳環'}
@@ -1889,25 +1834,25 @@ ${ctx.promptBlock}`;
             `}
           </div>
 
-          <div class="space-y-2">
+          <div class="space-y-2.5">
             <div class="flex items-center justify-between px-0.5">
               <h4 class="font-serif text-xs font-semibold ${headingTone}">本輪待戴（${unwornList.length} 副）</h4>
-              <span class="text-[10px] ${subTone}">↓ 移至已戴 · ✕ 移除</span>
+              <span class="text-[11px] ${subTone}">↓ 移至已戴 · ✕ 移除</span>
             </div>
             ${unwornList.length === 0 ? `
-              <div class="rounded-xl ${emptyBoxClass} border py-4 text-center text-[11px]">
+              <div class="rounded-xl ${emptyBoxClass} border py-5 text-center text-xs">
                 ${phoneState.earrings.length === 0 ? '目前還沒有耳環照片' : '這一輪全部都戴過囉！再按一次「本週搭配」就會全部回來'}
               </div>
             ` : `
-              <div class="grid grid-cols-3 gap-2">
+              <div class="grid grid-cols-3 gap-2.5">
                 ${unwornList.map(item => `
                   <div class="earring-thumb-card group bg-white" data-earring-id="${item.id}">
                     <img src="${item.imageData}" alt="${escHtml(item.note || '耳環')}" class="w-full h-full object-cover" />
-                    <button type="button" data-move-id="${item.id}" data-move-to="worn" title="手動移到已戴過" class="move-earring-btn absolute top-1 left-1 w-5 h-5 rounded-full bg-[#cf7b91]/90 hover:bg-[#b85d75] text-white text-[10px] font-bold flex items-center justify-center shadow">
+                    <button type="button" data-move-id="${item.id}" data-move-to="worn" title="手動移到已戴過" class="move-earring-btn absolute top-1.5 left-1.5 w-6 h-6 rounded-full bg-[#cf7b91]/90 hover:bg-[#b85d75] text-white text-xs font-bold flex items-center justify-center shadow">
                       ↓
                     </button>
-                    ${item.note ? `<span class="absolute bottom-0 inset-x-0 bg-black/55 text-white text-[9px] px-1.5 py-0.5 truncate">${escHtml(item.note)}</span>` : ''}
-                    <button type="button" data-del-id="${item.id}" class="del-earring-btn absolute top-1 right-1 w-5 h-5 rounded-full bg-black/55 text-white text-[10px] flex items-center justify-center">
+                    ${item.note ? `<span class="absolute bottom-0 inset-x-0 bg-black/55 text-white text-[10px] px-1.5 py-0.5 truncate">${escHtml(item.note)}</span>` : ''}
+                    <button type="button" data-del-id="${item.id}" class="del-earring-btn absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/55 text-white text-[11px] flex items-center justify-center">
                       ${phoneState.deleteConfirmId === item.id ? '!' : '✕'}
                     </button>
                   </div>
@@ -1916,25 +1861,25 @@ ${ctx.promptBlock}`;
             `}
           </div>
 
-          <div class="space-y-2 pt-1">
+          <div class="space-y-2.5 pt-1">
             <div class="flex items-center justify-between px-0.5">
               <h4 class="font-serif text-xs font-semibold ${subTone}">本輪已戴過（${wornList.length} 副）</h4>
-              ${wornList.length > 0 ? `<button id="btnResetCycleNow" class="text-[10px] ${backBtnTone} hover:underline">全部放回待戴區</button>` : ''}
+              ${wornList.length > 0 ? `<button id="btnResetCycleNow" class="text-[11px] ${backBtnTone} hover:underline">全部放回待戴區</button>` : ''}
             </div>
             ${wornList.length === 0 ? `
-              <div class="rounded-xl ${emptyBoxClass} border py-3 text-center text-[10px]">
+              <div class="rounded-xl ${emptyBoxClass} border py-4 text-center text-[11px]">
                 挑中或手動下移的耳環會暫時在這裡，點 ↑ 可隨時單獨放回待戴區
               </div>
             ` : `
-              <div class="grid grid-cols-3 gap-2">
+              <div class="grid grid-cols-3 gap-2.5">
                 ${wornList.map(item => `
-                  <div class="earring-thumb-card opacity-88 bg-white" data-earring-id="${item.id}">
+                  <div class="earring-thumb-card opacity-90 bg-white" data-earring-id="${item.id}">
                     <img src="${item.imageData}" alt="${escHtml(item.note || '已戴過耳環')}" class="w-full h-full object-cover" />
-                    <button type="button" data-move-id="${item.id}" data-move-to="unworn" title="放回待戴區" class="move-earring-btn absolute top-1 left-1 px-1.5 h-5 rounded-full bg-[#cf7b91]/90 hover:bg-[#b85d75] text-white text-[9px] font-medium flex items-center justify-center gap-0.5 shadow">
+                    <button type="button" data-move-id="${item.id}" data-move-to="unworn" title="放回待戴區" class="move-earring-btn absolute top-1.5 left-1.5 px-2 h-6 rounded-full bg-[#cf7b91]/90 hover:bg-[#b85d75] text-white text-[10px] font-semibold flex items-center justify-center gap-0.5 shadow">
                       <span>↑</span>${item.id === phoneState.currentPickId ? '<span>本週</span>' : ''}
                     </button>
-                    ${item.note ? `<span class="absolute bottom-0 inset-x-0 bg-black/55 text-white text-[9px] px-1.5 py-0.5 truncate">${escHtml(item.note)}</span>` : ''}
-                    <button type="button" data-del-id="${item.id}" class="del-earring-btn absolute top-1 right-1 w-5 h-5 rounded-full bg-black/55 text-white text-[10px] flex items-center justify-center">
+                    ${item.note ? `<span class="absolute bottom-0 inset-x-0 bg-black/55 text-white text-[10px] px-1.5 py-0.5 truncate">${escHtml(item.note)}</span>` : ''}
+                    <button type="button" data-del-id="${item.id}" class="del-earring-btn absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/55 text-white text-[11px] flex items-center justify-center">
                       ${phoneState.deleteConfirmId === item.id ? '!' : '✕'}
                     </button>
                   </div>
@@ -2122,7 +2067,7 @@ ${ctx.promptBlock}`;
 
   function renderAccountingApp(body) {
     const isDark = phoneState.themeMode === 'dark';
-    const appBg = isDark ? 'bg-[#1e1418]/95 text-[#f8eaee]' : 'bg-[#fdf6f8]/94 text-[#36262b]';
+    const appBg = isDark ? 'bg-[#1e1418]/94 text-[#f8eaee]' : 'bg-[#fdf6f8]/94 text-[#36262b]';
     const navBg = isDark ? 'bg-[#281b20]/90 border-[#4a313a]' : 'bg-white/80 border-[#edd2da]';
     const backBtnTone = isDark ? 'text-[#f2a3b8]' : 'text-[#b85d75]';
     const headingTone = isDark ? 'text-[#f9ecef]' : 'text-[#472d35]';
@@ -2176,20 +2121,20 @@ ${ctx.promptBlock}`;
     const avgDaily = activeDaysCount > 0 ? Math.round(monthTotal / activeDaysCount) : 0;
 
     body.innerHTML = `
-      <div class="flex-1 flex flex-col ${appBg} backdrop-blur-md overflow-hidden">
+      <div class="flex-1 flex flex-col ${appBg} backdrop-blur-md overflow-hidden rounded-t-3xl">
         <div class="px-4 py-2.5 border-b ${navBg} flex items-center justify-between shrink-0">
           <button id="btnBackHomeFromAcc" class="text-xs ${backBtnTone} font-medium flex items-center gap-1">
             <span>‹</span><span>桌面</span>
           </button>
-          <div class="flex items-center gap-2">
-            <button id="btnPrevAccMonth" class="w-6 h-6 rounded-full hover:bg-black/10 text-xs flex items-center justify-center ${subTone}">‹</button>
-            <span class="font-serif text-xs font-semibold ${headingTone} tabular-nums">${formatMonthLabel(phoneState.accMonth)}</span>
-            <button id="btnNextAccMonth" class="w-6 h-6 rounded-full hover:bg-black/10 text-xs flex items-center justify-center ${subTone}">›</button>
+          <div class="flex items-center gap-2.5">
+            <button id="btnPrevAccMonth" class="w-7 h-7 rounded-full hover:bg-black/10 text-xs flex items-center justify-center ${subTone}">‹</button>
+            <span class="font-serif text-sm font-semibold ${headingTone} tabular-nums">${formatMonthLabel(phoneState.accMonth)}</span>
+            <button id="btnNextAccMonth" class="w-7 h-7 rounded-full hover:bg-black/10 text-xs flex items-center justify-center ${subTone}">›</button>
           </div>
-          <span class="text-[11px] font-serif font-semibold ${backBtnTone} tabular-nums">${fmtMoney(monthTotal)}</span>
+          <span class="text-xs font-serif font-semibold ${backBtnTone} tabular-nums">${fmtMoney(monthTotal)}</span>
         </div>
 
-        <div class="px-3.5 pt-2.5 pb-1 shrink-0">
+        <div class="px-4 pt-3 pb-1 shrink-0">
           <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl ${isDark ? 'bg-[#170f12]' : 'bg-[#f4e4e9]'} text-xs">
             <button type="button" data-acc-tab="daily" class="acc-subtab-btn py-1.5 rounded-lg font-serif font-medium transition ${
               phoneState.accTab === 'daily' ? 'pink-btn-primary' : subTone
@@ -2200,77 +2145,77 @@ ${ctx.promptBlock}`;
           </div>
         </div>
 
-        <div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3.5">
+        <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
           ${phoneState.accTab === 'daily' ? `
-            <div class="${cardClass} rounded-2xl p-3 space-y-2.5">
+            <div class="${cardClass} rounded-2xl p-3.5 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-serif text-xs font-semibold ${headingTone}">新增花費</span>
-                <input id="accDateInput" type="date" value="${phoneState.accDraftDate}" class="px-2 py-0.5 rounded-lg border text-[11px] tabular-nums focus:outline-none ${inputClass}" />
+                <input id="accDateInput" type="date" value="${phoneState.accDraftDate}" class="px-2.5 py-1 rounded-lg border text-xs tabular-nums focus:outline-none ${inputClass}" />
               </div>
 
-              <div class="grid grid-cols-4 gap-1.5">
+              <div class="grid grid-cols-4 gap-2">
                 ${EXPENSE_CATEGORIES.map(cat => {
                   const active = phoneState.accDraftCat === cat;
                   const cls = active
                     ? 'pink-btn-primary font-semibold'
                     : (isDark ? 'bg-[#24181d] border border-[#4a313a] text-[#d6bcc4]' : 'bg-white/80 border border-[#e8cad3] text-[#5e414a]');
-                  return `<button type="button" data-cat="${cat}" class="acc-cat-btn py-1.5 rounded-xl text-[11px] transition ${cls}">${cat}</button>`;
+                  return `<button type="button" data-cat="${cat}" class="acc-cat-btn py-1.5 rounded-xl text-xs transition ${cls}">${cat}</button>`;
                 }).join('')}
               </div>
 
-              <div class="flex items-center gap-1.5">
-                <button type="button" data-pay="cash" class="acc-pay-btn px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold transition shrink-0 ${
+              <div class="flex items-center gap-2">
+                <button type="button" data-pay="cash" class="acc-pay-btn px-3 py-2 rounded-xl border text-xs font-semibold transition shrink-0 ${
                   phoneState.accDraftPay === 'cash'
                     ? (isDark ? 'border-[#5eead4] bg-[#133830] text-[#5eead4]' : 'border-[#197856] bg-[#e6f6ef] text-[#197856]')
                     : (isDark ? 'border-[#4a313a] bg-[#24181d] text-[#9c7d87]' : 'border-[#e8cad3] bg-white/70 text-[#9b7a84]')
                 }">● 現金</button>
 
-                <button type="button" data-pay="card" class="acc-pay-btn px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold transition shrink-0 ${
+                <button type="button" data-pay="card" class="acc-pay-btn px-3 py-2 rounded-xl border text-xs font-semibold transition shrink-0 ${
                   phoneState.accDraftPay === 'card'
                     ? (isDark ? 'border-[#93c5fd] bg-[#182c49] text-[#93c5fd]' : 'border-[#2f5fb3] bg-[#eaf1fc] text-[#2f5fb3]')
                     : (isDark ? 'border-[#4a313a] bg-[#24181d] text-[#9c7d87]' : 'border-[#e8cad3] bg-white/70 text-[#9b7a84]')
                 }">● 信用卡</button>
 
-                <input id="accAmountInput" type="number" inputmode="numeric" min="1" placeholder="金額" class="w-full min-w-0 px-2.5 py-1.5 rounded-xl border text-xs font-semibold tabular-nums focus:outline-none ${inputClass}" />
+                <input id="accAmountInput" type="number" inputmode="numeric" min="1" placeholder="金額" class="w-full min-w-0 px-3 py-2 rounded-xl border text-xs font-semibold tabular-nums focus:outline-none ${inputClass}" />
               </div>
 
-              <div class="flex items-center gap-1.5">
-                <input id="accNoteInput" type="text" placeholder="備註（例如：午餐、咖啡、車票…選填）" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border text-xs focus:outline-none ${inputClass}" />
-                <button id="btnAddExpense" type="button" class="pink-btn-primary px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0">記下來</button>
+              <div class="flex items-center gap-2">
+                <input id="accNoteInput" type="text" placeholder="備註（例如：午餐、咖啡、車票…選填）" class="flex-1 min-w-0 px-3 py-2 rounded-xl border text-xs focus:outline-none ${inputClass}" />
+                <button id="btnAddExpense" type="button" class="pink-btn-primary px-4 py-2 rounded-xl text-xs font-semibold shrink-0">記下來</button>
               </div>
             </div>
 
-            <div class="flex items-center justify-between px-1 text-[10px]">
+            <div class="flex items-center justify-between px-1 text-[11px]">
               <span class="${subTone}">每日明細（自動加總當日花費）</span>
-              <div class="flex items-center gap-2.5 font-medium">
+              <div class="flex items-center gap-3 font-medium">
                 <span class="${cashColorClass}">● 現金</span>
                 <span class="${cardColorClass}">● 信用卡</span>
               </div>
             </div>
 
             ${dayGroups.length === 0 ? `
-              <div class="rounded-2xl border border-dashed ${isDark ? 'border-[#493039] text-[#b899a3]' : 'border-[#e4c1cb] text-[#84626c]'} py-8 px-4 text-center text-xs">
+              <div class="rounded-2xl border border-dashed ${isDark ? 'border-[#493039] text-[#b899a3]' : 'border-[#e4c1cb] text-[#84626c]'} py-9 px-4 text-center text-xs">
                 ${formatMonthLabel(phoneState.accMonth)} 還沒有記帳紀錄，在上面填個金額就能開始記囉
               </div>
             ` : dayGroups.map(grp => `
-              <div class="${cardClass} rounded-2xl p-3 space-y-2">
-                <div class="flex items-center justify-between pb-1.5 border-b ${isDark ? 'border-[#4a313a]' : 'border-[#edd2da]'}">
+              <div class="${cardClass} rounded-2xl p-3.5 space-y-2">
+                <div class="flex items-center justify-between pb-2 border-b ${isDark ? 'border-[#4a313a]' : 'border-[#edd2da]'}">
                   <span class="font-serif text-xs font-semibold ${headingTone}">${formatDayHeader(grp.date)}</span>
                   <span class="text-xs font-serif font-bold ${backBtnTone} tabular-nums">日計 ${fmtMoney(grp.total)}</span>
                 </div>
-                <div class="space-y-1.5">
+                <div class="space-y-2">
                   ${grp.items.map(it => {
                     const payCls = it.payment === 'card' ? cardColorClass : cashColorClass;
                     const badgeCls = isDark ? 'bg-[#362329] text-[#f2c6d2]' : 'bg-[#f7e4ea] text-[#784956]';
                     return `
                       <div class="flex items-center justify-between gap-2 text-xs py-0.5">
-                        <div class="flex items-center gap-1.5 min-w-0">
-                          <span class="px-1.5 py-0.5 rounded-md text-[10px] font-medium shrink-0 ${badgeCls}">${escHtml(it.category)}</span>
-                          <span class="truncate text-[11px] ${it.note ? headingTone : subTone}">${escHtml(it.note || (it.payment === 'card' ? '信用卡消費' : '現金支出'))}</span>
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span class="px-2 py-0.5 rounded-md text-[11px] font-medium shrink-0 ${badgeCls}">${escHtml(it.category)}</span>
+                          <span class="truncate text-xs ${it.note ? headingTone : subTone}">${escHtml(it.note || (it.payment === 'card' ? '信用卡消費' : '現金支出'))}</span>
                         </div>
-                        <div class="flex items-center gap-2 shrink-0">
+                        <div class="flex items-center gap-2.5 shrink-0">
                           <span class="font-semibold tabular-nums ${payCls}">${fmtMoney(it.amount)}</span>
-                          <button type="button" data-exp-id="${it.id}" class="del-exp-btn w-4 h-4 rounded-full text-[10px] flex items-center justify-center ${subTone} hover:text-rose-400">
+                          <button type="button" data-exp-id="${it.id}" class="del-exp-btn w-5 h-5 rounded-full text-[11px] flex items-center justify-center ${subTone} hover:text-rose-400">
                             ${phoneState.accDelConfirmId === it.id ? '!' : '✕'}
                           </button>
                         </div>
@@ -2284,30 +2229,30 @@ ${ctx.promptBlock}`;
             <div class="${cardClass} rounded-2xl p-4 space-y-3">
               <div class="flex items-baseline justify-between">
                 <div>
-                  <p class="text-[11px] ${subTone}">${formatMonthLabel(phoneState.accMonth)} 總支出</p>
-                  <div class="font-serif text-2xl font-bold ${headingTone} tabular-nums mt-0.5">${fmtMoney(monthTotal)}</div>
+                  <p class="text-xs ${subTone}">${formatMonthLabel(phoneState.accMonth)} 總支出</p>
+                  <div class="font-serif text-3xl font-bold ${headingTone} tabular-nums mt-0.5">${fmtMoney(monthTotal)}</div>
                 </div>
-                <div class="text-right text-[10px] ${subTone}">
+                <div class="text-right text-[11px] ${subTone}">
                   <div>共記 ${monthItems.length} 筆</div>
                   <div class="mt-0.5">有記帳日均 ${fmtMoney(avgDaily)}</div>
                 </div>
               </div>
 
-              <div class="grid grid-cols-2 gap-2 pt-2 border-t ${isDark ? 'border-[#4a313a]' : 'border-[#edd2da]'}">
-                <div class="rounded-xl p-2.5 ${isDark ? 'bg-[#182925]/80 border border-[#2c4f46]' : 'bg-[#eef9f4] border border-[#cdeadd]'}">
-                  <div class="text-[10px] font-medium ${cashColorClass}">● 現金支付合計</div>
-                  <div class="font-serif text-sm font-bold tabular-nums mt-0.5 ${cashColorClass}">${fmtMoney(cashTotal)}</div>
+              <div class="grid grid-cols-2 gap-2.5 pt-2.5 border-t ${isDark ? 'border-[#4a313a]' : 'border-[#edd2da]'}">
+                <div class="rounded-xl p-3 ${isDark ? 'bg-[#182925]/80 border border-[#2c4f46]' : 'bg-[#eef9f4] border border-[#cdeadd]'}">
+                  <div class="text-[11px] font-medium ${cashColorClass}">● 現金支付合計</div>
+                  <div class="font-serif text-base font-bold tabular-nums mt-0.5 ${cashColorClass}">${fmtMoney(cashTotal)}</div>
                 </div>
-                <div class="rounded-xl p-2.5 ${isDark ? 'bg-[#192438]/80 border border-[#2d4369]' : 'bg-[#eff5fd] border border-[#cfe0fa]'}">
-                  <div class="text-[10px] font-medium ${cardColorClass}">● 信用卡支付合計</div>
-                  <div class="font-serif text-sm font-bold tabular-nums mt-0.5 ${cardColorClass}">${fmtMoney(cardTotal)}</div>
+                <div class="rounded-xl p-3 ${isDark ? 'bg-[#192438]/80 border border-[#2d4369]' : 'bg-[#eff5fd] border border-[#cfe0fa]'}">
+                  <div class="text-[11px] font-medium ${cardColorClass}">● 信用卡支付合計</div>
+                  <div class="font-serif text-base font-bold tabular-nums mt-0.5 ${cardColorClass}">${fmtMoney(cardTotal)}</div>
                 </div>
               </div>
             </div>
 
-            <div class="${cardClass} rounded-2xl p-3.5 space-y-3">
-              <h4 class="font-serif text-xs font-semibold ${headingTone}">四項分類總結</h4>
-              <div class="space-y-2.5">
+            <div class="${cardClass} rounded-2xl p-4 space-y-3">
+              <h4 class="font-serif text-sm font-semibold ${headingTone}">四項分類總結</h4>
+              <div class="space-y-3">
                 ${EXPENSE_CATEGORIES.map(cat => {
                   const val = byCat[cat] || 0;
                   const pct = monthTotal > 0 ? Math.round((val / monthTotal) * 100) : 0;
@@ -2319,7 +2264,7 @@ ${ctx.promptBlock}`;
                           <strong class="${headingTone}">${fmtMoney(val)}</strong> (${pct}%)
                         </span>
                       </div>
-                      <div class="w-full h-1.5 rounded-full overflow-hidden ${isDark ? 'bg-[#170f12]' : 'bg-[#f2dfe5]'}">
+                      <div class="w-full h-2 rounded-full overflow-hidden ${isDark ? 'bg-[#170f12]' : 'bg-[#f2dfe5]'}">
                         <div class="h-full rounded-full" style="width:${pct}%; background: linear-gradient(90deg, #e598ab, #cf7b91);"></div>
                       </div>
                     </div>
@@ -2328,14 +2273,14 @@ ${ctx.promptBlock}`;
               </div>
             </div>
 
-            <div class="${cardClass} rounded-2xl p-3.5 space-y-2">
+            <div class="${cardClass} rounded-2xl p-4 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-serif text-xs font-semibold ${headingTone}">晏聿的隨手備註</span>
-                <button id="btnAskYanYuLedger" type="button" class="text-[11px] px-2.5 py-1 rounded-full pink-btn-primary font-medium">
+                <button id="btnAskYanYuLedger" type="button" class="text-xs px-3 py-1 rounded-full pink-btn-primary font-medium">
                   讓晏聿瞄一眼
                 </button>
               </div>
-              <p class="font-serif text-[11px] leading-relaxed ${subTone}">
+              <p class="font-serif text-xs leading-relaxed ${subTone}">
                 ${phoneState.accLoadingRemark
                   ? '（晏聿正拿著細框眼鏡看妳這個月的數字...）'
                   : escHtml(phoneState.accYanYuNote || '平時只替妳安靜加總；想聽我說兩句的時候再按右上角按鈕就好。')}
@@ -2344,7 +2289,7 @@ ${ctx.promptBlock}`;
 
             ${monthItems.length > 0 ? `
               <div class="pt-1 flex justify-center">
-                <button id="btnDeleteAccMonth" type="button" class="px-3.5 py-2 rounded-xl border text-[11px] font-medium transition ${
+                <button id="btnDeleteAccMonth" type="button" class="px-4 py-2 rounded-xl border text-xs font-medium transition ${
                   phoneState.accDelMonthConfirm
                     ? 'border-rose-400 bg-rose-500/20 text-rose-400 font-semibold'
                     : (isDark ? 'border-[#4a313a] text-[#b899a3] hover:text-rose-300' : 'border-[#e4c1cb] text-[#84626c] hover:text-rose-600')
@@ -2519,7 +2464,7 @@ ${ctx.promptBlock}`;
      ========================================================================= */
   function renderSettingsApp(body) {
     const isDark = phoneState.themeMode === 'dark';
-    const appBg = isDark ? 'bg-[#1e1418]/95 text-[#f8eaee]' : 'bg-[#fdf6f8]/94 text-[#36262b]';
+    const appBg = isDark ? 'bg-[#1e1418]/94 text-[#f8eaee]' : 'bg-[#fdf6f8]/94 text-[#36262b]';
     const navBg = isDark ? 'bg-[#281b20]/90 border-[#4a313a]' : 'bg-white/80 border-[#edd2da]';
     const backBtnTone = isDark ? 'text-[#f2a3b8]' : 'text-[#b85d75]';
     const headingTone = isDark ? 'text-[#f9ecef]' : 'text-[#472d35]';
@@ -2527,7 +2472,7 @@ ${ctx.promptBlock}`;
     const cardClass = isDark ? 'pink-card-dark' : 'pink-card-glass';
 
     body.innerHTML = `
-      <div class="flex-1 flex flex-col ${appBg} backdrop-blur-md overflow-hidden">
+      <div class="flex-1 flex flex-col ${appBg} backdrop-blur-md overflow-hidden rounded-t-3xl">
         <div class="px-4 py-2.5 border-b ${navBg} flex items-center justify-between shrink-0">
           <button id="btnBackHomeFromSettings" class="text-xs ${backBtnTone} font-medium flex items-center gap-1">
             <span>‹</span><span>桌面</span>
@@ -2537,73 +2482,73 @@ ${ctx.promptBlock}`;
         </div>
 
         <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
-          <div class="${cardClass} rounded-2xl p-3.5 space-y-2.5">
+          <div class="${cardClass} rounded-2xl p-4 space-y-3">
             <div>
-              <h4 class="font-serif text-xs font-semibold ${headingTone}">外觀顯示模式</h4>
-              <p class="text-[10px] ${subTone} mt-0.5">依桌布明暗切換手機字體與介面底色</p>
+              <h4 class="font-serif text-sm font-semibold ${headingTone}">外觀顯示模式</h4>
+              <p class="text-[11px] ${subTone} mt-0.5">依桌布明暗切換手機字體與介面底色</p>
             </div>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" data-theme="light" class="theme-mode-btn rounded-xl p-2.5 border text-left transition flex items-center gap-2 ${
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" data-theme="light" class="theme-mode-btn rounded-xl p-3 border text-left transition flex items-center gap-2.5 ${
                 !isDark
                   ? 'border-[#cf7b91] bg-[#f9e6ec] text-[#472d35] shadow-sm'
                   : 'border-[#4a313a] bg-[#24181d] text-[#c4a6b0]'
               }">
-                <span class="w-5 h-5 rounded-full bg-[#fff5f8] border border-[#e3b8c5] flex items-center justify-center text-[11px] text-[#b85d75] shrink-0">☀</span>
+                <span class="w-6 h-6 rounded-full bg-[#fff5f8] border border-[#e3b8c5] flex items-center justify-center text-xs text-[#b85d75] shrink-0">☀</span>
                 <div>
-                  <div class="text-[11px] font-semibold">淺色模式</div>
-                  <div class="text-[9px] opacity-75">亮色桌布・深字</div>
+                  <div class="text-xs font-semibold">淺色模式</div>
+                  <div class="text-[10px] opacity-75">亮色桌布・深字</div>
                 </div>
               </button>
 
-              <button type="button" data-theme="dark" class="theme-mode-btn rounded-xl p-2.5 border text-left transition flex items-center gap-2 ${
+              <button type="button" data-theme="dark" class="theme-mode-btn rounded-xl p-3 border text-left transition flex items-center gap-2.5 ${
                 isDark
                   ? 'border-[#e598ab] bg-[#3d262f] text-[#fff5f7] shadow-sm'
                   : 'border-[#ecd0d8] bg-white/70 text-[#6e525b]'
               }">
-                <span class="w-5 h-5 rounded-full bg-[#24171c] border border-[#6e4956] flex items-center justify-center text-[10px] text-[#f3b5c6] shrink-0">☾</span>
+                <span class="w-6 h-6 rounded-full bg-[#24171c] border border-[#6e4956] flex items-center justify-center text-xs text-[#f3b5c6] shrink-0">☾</span>
                 <div>
-                  <div class="text-[11px] font-semibold">深色模式</div>
-                  <div class="text-[9px] opacity-75">深色桌布・淺字</div>
+                  <div class="text-xs font-semibold">深色模式</div>
+                  <div class="text-[10px] opacity-75">深色桌布・淺字</div>
                 </div>
               </button>
             </div>
           </div>
 
-          <div class="${cardClass} rounded-2xl p-3.5 space-y-3">
+          <div class="${cardClass} rounded-2xl p-4 space-y-3">
             <div>
-              <h4 class="font-serif text-xs font-semibold ${headingTone}">更改手機桌布</h4>
-              <p class="text-[10px] ${subTone} mt-0.5">可以上傳自己的照片，或挑選內建柔霧色調</p>
+              <h4 class="font-serif text-sm font-semibold ${headingTone}">更改手機桌布</h4>
+              <p class="text-[11px] ${subTone} mt-0.5">可以上傳自己的照片，或挑選內建柔霧色調</p>
             </div>
 
-            <button id="btnUploadCustomWp" type="button" class="w-full py-2 rounded-xl pink-btn-primary text-xs font-medium">
+            <button id="btnUploadCustomWp" type="button" class="w-full py-2.5 rounded-xl pink-btn-primary text-xs font-medium">
               從相簿選取桌布照片
             </button>
 
-            <div class="grid grid-cols-2 gap-2 pt-1">
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
               ${PRESET_WALLPAPERS.map(wp => {
                 const active = phoneState.wallpaper.type === 'preset' && phoneState.wallpaper.value === wp.id;
                 const btnTone = active
                   ? (isDark ? 'border-[#e598ab] bg-[#3d262f] text-[#fff5f7]' : 'border-[#cf7b91] bg-[#f9e6ec] text-[#472d35]')
                   : (isDark ? 'border-[#4a313a] bg-[#24181d] text-[#d6bcc4]' : 'border-[#ecd0d8] bg-white/70 text-[#472d35]');
                 return `
-                  <button type="button" data-wp-id="${wp.id}" class="preset-wp-btn rounded-xl p-2 border text-left flex items-center gap-2 transition ${btnTone}">
-                    <span class="w-6 h-6 rounded-lg shrink-0 border border-black/15" style="background:${wp.css};"></span>
-                    <span class="text-[11px] font-medium">${wp.name}</span>
+                  <button type="button" data-wp-id="${wp.id}" class="preset-wp-btn rounded-xl p-2.5 border text-left flex items-center gap-2.5 transition ${btnTone}">
+                    <span class="w-7 h-7 rounded-lg shrink-0 border border-black/15" style="background:${wp.css};"></span>
+                    <span class="text-xs font-medium">${wp.name}</span>
                   </button>
                 `;
               }).join('')}
             </div>
 
             ${phoneState.wallpaper.type === 'custom' ? `
-              <button id="btnResetDefaultWp" type="button" class="w-full py-1.5 rounded-xl border ${isDark ? 'border-[#5a3b46] text-[#d6bcc4] hover:bg-white/5' : 'border-[#dfb8c3] text-[#7c5a64] hover:bg-white/70'} text-[11px] transition">
+              <button id="btnResetDefaultWp" type="button" class="w-full py-2 rounded-xl border ${isDark ? 'border-[#5a3b46] text-[#d6bcc4] hover:bg-white/5' : 'border-[#dfb8c3] text-[#7c5a64] hover:bg-white/70'} text-xs transition">
                 恢復預設柔霧櫻粉桌布
               </button>
             ` : ''}
           </div>
 
-          <div class="${cardClass} rounded-2xl p-3.5 space-y-1.5">
-            <h4 class="font-serif text-xs font-semibold ${headingTone}">本機資料狀態</h4>
-            <p class="text-[11px] ${subTone}">
+          <div class="${cardClass} rounded-2xl p-4 space-y-1.5">
+            <h4 class="font-serif text-sm font-semibold ${headingTone}">本機資料狀態</h4>
+            <p class="text-xs ${subTone}">
               已登錄 <span class="font-semibold ${backBtnTone}">${phoneState.earrings.length}</span> 副耳飾、<span class="font-semibold ${backBtnTone}">${phoneState.events.length}</span> 項月曆行程、累積 <span class="font-semibold ${backBtnTone}">${phoneState.expenses.length}</span> 筆記帳紀錄，均保存在本機資料庫中。
             </p>
           </div>
