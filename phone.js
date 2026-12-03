@@ -1,5 +1,5 @@
 /* ============================================================================
- * phone.js — 霽初的淡粉色手機（耳環輪值 ＋ 隨手記帳含清空月份 ＋ 深淺色模式 ＋ 自訂桌布）
+ * phone.js — 霽初的淡粉色手機（訊息 ＋ 月曆連動 ＋ 耳環輪值 ＋ 隨手記帳 ＋ 深淺色 ＋ 桌布）
  * ============================================================================ */
 
 (function () {
@@ -12,9 +12,21 @@
   const KEY_WALLPAPER = 'phone_wallpaper_v1';
   const KEY_THEME = 'phone_theme_v1';
   const KEY_EXPENSES = 'expenses_list_v1';
+  const KEY_CHAT = 'chat_messages_v1';
+  const KEY_EVENTS = 'calendar_events_v1';
+  const KEY_PRESENCE = 'presence_status_v1';
   const API_CFG_KEY = 'jichu_cabin_api_cfg_v1';
 
   const EXPENSE_CATEGORIES = ['食費', '娛樂', '必須', '固定'];
+
+  const EVENT_COLORS = [
+    { id: 'blue',   name: '霧藍',   dot: '#5b8fd9', pillLight: 'bg-[#e8f0fc] text-[#2b589c] border-[#c4d8f7]', pillDark: 'bg-[#1d2c45] text-[#9ec2fa] border-[#334d78]' },
+    { id: 'amber',  name: '暖琥珀', dot: '#d99342', pillLight: 'bg-[#fcf2e3] text-[#945819] border-[#f5dab3]', pillDark: 'bg-[#3d2b18] text-[#f7c588] border-[#694927]' },
+    { id: 'sage',   name: '鼠尾草', dot: '#569e7a', pillLight: 'bg-[#e7f6ee] text-[#236947] border-[#bfe6d2]', pillDark: 'bg-[#193628] text-[#86e0b3] border-[#2c5e46]' },
+    { id: 'pink',   name: '柔櫻粉', dot: '#db7691', pillLight: 'bg-[#fcebf0] text-[#9e3e58] border-[#f5c6d3]', pillDark: 'bg-[#42222c] text-[#f7adc0] border-[#6e3849]' },
+    { id: 'purple', name: '薰衣草', dot: '#8e73cc', pillLight: 'bg-[#f1ecfc] text-[#573c96] border-[#d8ccf7]', pillDark: 'bg-[#2c2245] text-[#c7b3fa] border-[#4b3a75]' },
+    { id: 'coral',  name: '暖珊瑚', dot: '#d96b6b', pillLight: 'bg-[#fdeaea] text-[#9c3333] border-[#f7c6c6]', pillDark: 'bg-[#421f1f] text-[#faa5a5] border-[#6e3333]' }
+  ];
 
   const PRESET_WALLPAPERS = [
     {
@@ -61,14 +73,60 @@
     return `${y}-${m}-${day}`;
   }
 
+  function getTomorrowIsoDate() {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
   function getCurrentMonthKey() {
     return getTodayIsoDate().slice(0, 7);
   }
 
+  function getNowHHMM() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function formatMsgTime(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const today = getTodayIsoDate();
+    const msgDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    if (msgDate === today) return `${hh}:${mm}`;
+    return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`;
+  }
+
   const phoneState = {
     isOpen: false,
-    screen: 'home', // 'home' | 'earrings' | 'accounting' | 'settings'
+    screen: 'home', // 'home' | 'messages' | 'calendar' | 'earrings' | 'accounting' | 'settings'
     themeMode: 'light', // 'light' | 'dark'
+    // Messages (IM)
+    messages: [], // { id, sender: 'jichu'|'yanyu', text, imageData?, ts }
+    chatDraftImage: '',
+    chatIsTyping: false,
+    chatUnread: false,
+    chatClearConfirm: false,
+    // Calendar & Presence
+    events: [], // { id, title, color, date, allDay, startTime, endTime, location, repeatWeekly, repeatDays: number[], createdAt }
+    presence: { mode: 'home', note: '', date: getTodayIsoDate() }, // mode: 'home' | 'out'
+    calMonth: getCurrentMonthKey(),
+    calSelectedDate: getTodayIsoDate(),
+    calShowAddForm: false,
+    calDraftTitle: '',
+    calDraftColor: 'blue',
+    calDraftAllDay: false,
+    calDraftStart: '09:00',
+    calDraftEnd: '12:00',
+    calDraftLocation: '',
+    calDraftRepeat: false,
+    calDraftRepeatDays: [new Date().getDay()],
+    calDelConfirmId: null,
     // Earrings
     earrings: [],
     currentPickId: null,
@@ -77,12 +135,12 @@
     draftPhotoData: '',
     deleteConfirmId: null,
     // Accounting
-    expenses: [], // { id, date, category, payment: 'cash'|'card', amount, note, createdAt }
-    accTab: 'daily', // 'daily' | 'summary'
+    expenses: [],
+    accTab: 'daily',
     accMonth: getCurrentMonthKey(),
     accDraftDate: getTodayIsoDate(),
     accDraftCat: '食費',
-    accDraftPay: 'cash', // 'cash' | 'card'
+    accDraftPay: 'cash',
     accDelConfirmId: null,
     accDelMonthConfirm: false,
     accYanYuNote: '',
@@ -158,6 +216,22 @@
     if (Array.isArray(savedExpenses)) {
       phoneState.expenses = savedExpenses;
     }
+    const savedEvents = await phoneDB.get(KEY_EVENTS);
+    if (Array.isArray(savedEvents)) {
+      phoneState.events = savedEvents;
+    }
+    const savedPresence = await phoneDB.get(KEY_PRESENCE);
+    if (savedPresence && savedPresence.mode) {
+      if (savedPresence.date === getTodayIsoDate()) {
+        phoneState.presence = savedPresence;
+      } else {
+        phoneState.presence = { mode: 'home', note: '', date: getTodayIsoDate() };
+      }
+    }
+    const savedChat = await phoneDB.get(KEY_CHAT);
+    if (Array.isArray(savedChat)) {
+      phoneState.messages = savedChat;
+    }
     const savedWp = await phoneDB.get(KEY_WALLPAPER);
     if (savedWp && savedWp.type && savedWp.value) {
       phoneState.wallpaper = savedWp;
@@ -168,24 +242,127 @@
     }
   }
 
-  async function saveEarrings() {
-    await phoneDB.set(KEY_EARRINGS, phoneState.earrings);
+  async function saveEarrings() { await phoneDB.set(KEY_EARRINGS, phoneState.earrings); }
+  async function saveExpenses() { await phoneDB.set(KEY_EXPENSES, phoneState.expenses); }
+  async function saveEvents() { await phoneDB.set(KEY_EVENTS, phoneState.events); }
+  async function savePresence() { await phoneDB.set(KEY_PRESENCE, phoneState.presence); }
+  async function saveChatMessages() {
+    if (phoneState.messages.length > 80) {
+      phoneState.messages = phoneState.messages.slice(-80);
+    }
+    await phoneDB.set(KEY_CHAT, phoneState.messages);
+  }
+  async function saveWallpaper() { await phoneDB.set(KEY_WALLPAPER, phoneState.wallpaper); }
+  async function saveThemeMode() { await phoneDB.set(KEY_THEME, phoneState.themeMode); }
+
+  /* =========================================================================
+     2. CALENDAR QUERY & LIVE PRESENCE RESOLVER (SHARED WITH MESSAGING AI)
+     ========================================================================= */
+  function getEventsForDate(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    const dow = dt.getDay();
+
+    return phoneState.events
+      .filter(ev => {
+        if (ev.repeatWeekly && Array.isArray(ev.repeatDays)) {
+          if (ev.date && dateStr < ev.date) return false;
+          return ev.repeatDays.includes(dow);
+        }
+        return ev.date === dateStr;
+      })
+      .sort((a, b) => {
+        if (a.allDay && !b.allDay) return -1;
+        if (!a.allDay && b.allDay) return 1;
+        return (a.startTime || '00:00').localeCompare(b.startTime || '00:00');
+      });
   }
 
-  async function saveExpenses() {
-    await phoneDB.set(KEY_EXPENSES, phoneState.expenses);
+  function describeEventLine(ev) {
+    const timeStr = ev.allDay ? '全天' : `${ev.startTime || '00:00'}～${ev.endTime || '23:59'}`;
+    const locStr = ev.location ? `（地點：${ev.location}）` : '';
+    return `${timeStr} ${ev.title}${locStr}`;
   }
 
-  async function saveWallpaper() {
-    await phoneDB.set(KEY_WALLPAPER, phoneState.wallpaper);
-  }
+  function getJichuLiveContext() {
+    const todayStr = getTodayIsoDate();
+    const tomorrowStr = getTomorrowIsoDate();
+    const nowTime = getNowHHMM();
+    const weekDays = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+    const nowDow = weekDays[new Date().getDay()];
 
-  async function saveThemeMode() {
-    await phoneDB.set(KEY_THEME, phoneState.themeMode);
+    const todayEvents = getEventsForDate(todayStr);
+    const tomorrowEvents = getEventsForDate(tomorrowStr);
+
+    const activeNow = [];
+    const upcomingToday = [];
+    const finishedToday = [];
+
+    todayEvents.forEach(ev => {
+      if (ev.allDay) {
+        activeNow.push(ev);
+      } else {
+        const st = ev.startTime || '00:00';
+        const et = ev.endTime || '23:59';
+        if (nowTime >= st && nowTime <= et) {
+          activeNow.push(ev);
+        } else if (nowTime < st) {
+          upcomingToday.push(ev);
+        } else {
+          finishedToday.push(ev);
+        }
+      }
+    });
+
+    const manualOut = phoneState.presence.date === todayStr && phoneState.presence.mode === 'out';
+    const manualHome = phoneState.presence.date === todayStr && phoneState.presence.mode === 'home';
+
+    let shortBadge = '在窩裡';
+    if (manualOut) {
+      shortBadge = phoneState.presence.note ? `出門中 · ${phoneState.presence.note}` : '出門中';
+    } else if (activeNow.length > 0 && !manualHome) {
+      const first = activeNow[0];
+      shortBadge = first.allDay ? `今日：${first.title}` : `進行中：${first.title}（至 ${first.endTime}）`;
+    } else if (upcomingToday.length > 0) {
+      shortBadge = `在窩裡 · ${upcomingToday[0].startTime} ${upcomingToday[0].title}`;
+    } else if (finishedToday.length > 0) {
+      shortBadge = `已回窩裡 · 剛結束${finishedToday[finishedToday.length - 1].title}`;
+    }
+
+    const lines = [
+      `現在時間：${todayStr}（${nowDow}）${nowTime}`,
+      `手動狀態牌：${manualOut ? `出門中${phoneState.presence.note ? `（備註：${phoneState.presence.note}）` : ''}` : '在窩裡'}`
+    ];
+
+    if (activeNow.length > 0) {
+      lines.push(`此刻時段行程：${activeNow.map(describeEventLine).join('；')}`);
+    }
+    if (upcomingToday.length > 0) {
+      lines.push(`今天稍後行程：${upcomingToday.map(describeEventLine).join('；')}`);
+    }
+    if (finishedToday.length > 0) {
+      lines.push(`今天已結束行程：${finishedToday.map(describeEventLine).join('；')}`);
+    }
+    if (todayEvents.length === 0) {
+      lines.push('今天月曆：沒有排定外出或課表班表，整天自由時間。');
+    }
+    if (tomorrowEvents.length > 0) {
+      lines.push(`明天（${tomorrowStr}）行程預告：${tomorrowEvents.map(describeEventLine).join('；')}`);
+    }
+
+    return {
+      shortBadge,
+      promptBlock: lines.join('\n'),
+      activeNow,
+      upcomingToday,
+      finishedToday,
+      tomorrowEvents,
+      manualOut
+    };
   }
 
   /* =========================================================================
-     2. IMAGE COMPRESSION HELPERS
+     3. IMAGE COMPRESSION HELPERS
      ========================================================================= */
   function compressImageFile(file, maxSide = 520, quality = 0.84) {
     return new Promise((resolve, reject) => {
@@ -220,7 +397,7 @@
   }
 
   /* =========================================================================
-     3. YAN YU REMARKS (EARRINGS & MONTHLY LEDGER GLANCE)
+     4. YAN YU AI ENGINE (MESSAGES, PROACTIVE CHECK-IN, EARRINGS, LEDGER)
      ========================================================================= */
   function getSavedApiConfig() {
     try {
@@ -233,6 +410,165 @@
     } catch (e) {
       return { apiKey: '', model: 'gemini-3.5-flash-lite', privatePersona: '' };
     }
+  }
+
+  function getYanYuBasePrompt() {
+    const base = (window.YANYU_DATA && window.YANYU_DATA.persona && window.YANYU_DATA.persona.systemPrompt)
+      ? window.YANYU_DATA.persona.systemPrompt
+      : '你是晏聿，35歲，是霽初的年上伴侶。性格理性沉穩、溫和引導、重觀察，語氣自然有溫度，不說教、不用 Markdown 符號。';
+    const cfg = getSavedApiConfig();
+    const extra = cfg.privatePersona.trim() ? `\n【私密補充】\n${cfg.privatePersona.trim()}` : '';
+    return `${base}${extra}`;
+  }
+
+  function buildOfflineChatFallback(userText, hasImage) {
+    const ctx = getJichuLiveContext();
+    const txt = (userText || '').trim();
+
+    if (hasImage && !txt) {
+      return '照片收到了，剛忙完手邊的事就點開來看——這會兒在外面晃晃，還是已經準備回窩裡了？';
+    }
+    if (/累|困|睏|想睡|好累|疲/.test(txt)) {
+      return ctx.tomorrowEvents.length > 0
+        ? `今天也辛苦了，明天還有「${ctx.tomorrowEvents[0].title}」，今晚別再硬撐著滑手機，早點洗漱躺下。`
+        : '累了就先靠著歇一會兒，反正今天也沒有非趕不可的事，不用勉強自己撐著。';
+    }
+    if (/吃|餓|晚餐|午餐|早餐|宵夜|咖啡|奶茶/.test(txt)) {
+      if (ctx.activeNow.length > 0) {
+        return `這會兒還在「${ctx.activeNow[0].title}」吧？再忙也記得先墊墊肚子，別空著胃硬扛。`;
+      }
+      return '剛好看見妳問吃的——想吃點熱呼呼的，還是隨便買些順口的小點心？別餓過頭了。';
+    }
+    if (/下班|下課|回家|到家|回來/.test(txt)) {
+      return '到家就好，先把包放下換身舒服的衣服，喝口溫水喘口氣。';
+    }
+    if (/出門|去上課|上班|打工/.test(txt)) {
+      return '路上慢慢走別急，出門前檢查一下耳扣跟鑰匙都帶齊了沒。';
+    }
+    if (ctx.activeNow.length > 0) {
+      return `看月曆這會兒妳應該正在「${ctx.activeNow[0].title}」，趁空檔摸魚傳訊息過來？忙完記得跟我說一聲。`;
+    }
+    if (ctx.upcomingToday.length > 0) {
+      return `距離「${ctx.upcomingToday[0].title}」還有一點時間，先在窩裡安心待著，等時間快到我再提醒妳。`;
+    }
+    if (window.YANYU_DATA && typeof window.YANYU_DATA.pickOfflineReply === 'function') {
+      return window.YANYU_DATA.pickOfflineReply(txt);
+    }
+    return '訊息看見了，今天屋裡很安靜，妳那邊這會兒忙完沒？';
+  }
+
+  async function generateYanYuChatReply(userMsgObj) {
+    const cfg = getSavedApiConfig();
+    const ctx = getJichuLiveContext();
+
+    if (!cfg.apiKey || cfg.apiKey.length <= 10) {
+      return buildOfflineChatFallback(userMsgObj.text, Boolean(userMsgObj.imageData));
+    }
+
+    try {
+      const sysText = `${getYanYuBasePrompt()}
+
+【手機即時訊息規則】
+1. 這是你們在手機通訊軟體裡的私訊對話，請用自然、貼近、有呼吸感的口吻回覆（1～3句、約 25～85 字，像真人發私訊，不要加書信開頭結尾，也不要用任何 Markdown 符號）。
+2. 絕對禁止說教、禁止指責或強勢命令，語氣穩重溫柔、帶一點偏心與觀察力。
+3. 以下是霽初手機月曆與即時狀態（請自然融入對話背景，不要生硬背誦資料）：
+${ctx.promptBlock}`;
+
+      const recent = phoneState.messages.slice(-10);
+      const contents = recent.map(m => {
+        const parts = [];
+        if (m.text) parts.push({ text: m.text });
+        if (m.imageData) {
+          const match = m.imageData.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+          if (match) {
+            parts.push({ inlineData: { mimeType: match[1], data: match[2] } });
+          }
+        }
+        if (parts.length === 0) parts.push({ text: '（傳了一張照片）' });
+        return {
+          role: m.sender === 'jichu' ? 'user' : 'model',
+          parts
+        };
+      });
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sysText }] },
+          contents,
+          generationConfig: { temperature: 0.88, maxOutputTokens: 200 }
+        })
+      });
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+      const clean = rawText.replace(/[*#_`>]/g, '').trim();
+      return clean || buildOfflineChatFallback(userMsgObj.text, Boolean(userMsgObj.imageData));
+    } catch (err) {
+      return buildOfflineChatFallback(userMsgObj.text, Boolean(userMsgObj.imageData));
+    }
+  }
+
+  async function maybeSendProactiveMessage() {
+    const now = Date.now();
+    const lastMsg = phoneState.messages[phoneState.messages.length - 1];
+    const gapMs = lastMsg ? (now - (lastMsg.ts || 0)) : Infinity;
+    if (gapMs < 3 * 3600 * 1000) return;
+
+    const ctx = getJichuLiveContext();
+    const hour = new Date().getHours();
+
+    let offlineProactive = '';
+    if (ctx.activeNow.length > 0) {
+      offlineProactive = `看妳這會兒應該在「${ctx.activeNow[0].title}」，先不打擾妳忙，有空檔再回我就好。`;
+    } else if (ctx.upcomingToday.length > 0) {
+      offlineProactive = `等會兒 ${ctx.upcomingToday[0].startTime} 就要「${ctx.upcomingToday[0].title}」了吧？東西先順手收進包裡，別臨出門才急著找。`;
+    } else if (ctx.finishedToday.length > 0) {
+      offlineProactive = `今天「${ctx.finishedToday[ctx.finishedToday.length - 1].title}」應該結束了，人已經回到窩裡歇著了嗎？`;
+    } else if (hour >= 22 || hour < 5) {
+      offlineProactive = '夜深了，要是還窩在被窩裡滑手機，記得把燈調暗一點，早些休息。';
+    } else if (hour < 11) {
+      offlineProactive = '早安，看今天月曆挺清閒的，要是還沒醒透就在被窩裡多賴一會兒。';
+    } else {
+      offlineProactive = '剛泡了杯熱茶，看妳今天都在窩裡待著，這會兒在忙什麼呢？';
+    }
+
+    let finalText = offlineProactive;
+    const cfg = getSavedApiConfig();
+    if (cfg.apiKey && cfg.apiKey.length > 10) {
+      try {
+        const sysText = `${getYanYuBasePrompt()}\n\n規則：主動傳一則簡短自然的手機私訊關心霽初（20～45字，不加引號，不用 Markdown）。參考她此刻的月曆狀態：\n${ctx.promptBlock}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sysText }] },
+            contents: [{ role: 'user', parts: [{ text: '請根據現在時間與我的月曆狀態，主動傳一句簡短自然的私訊給我。' }] }],
+            generationConfig: { temperature: 0.85, maxOutputTokens: 110 }
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+          const clean = raw.replace(/[*#_`>「」]/g, '').trim();
+          if (clean) finalText = clean;
+        }
+      } catch (_) {}
+    }
+
+    phoneState.messages.push({
+      id: 'msg-' + Date.now(),
+      sender: 'yanyu',
+      text: finalText,
+      ts: Date.now()
+    });
+    phoneState.chatUnread = (phoneState.screen !== 'messages');
+    await saveChatMessages();
+    if (phoneState.isOpen) renderPhoneScreen();
   }
 
   function pickOfflineRemark(earring) {
@@ -251,12 +587,7 @@
     }
 
     try {
-      const basePersona = (window.YANYU_DATA && window.YANYU_DATA.persona && window.YANYU_DATA.persona.systemPrompt)
-        ? window.YANYU_DATA.persona.systemPrompt
-        : '你是晏聿，35歲，是霽初的年上伴侶。性格理性沉穩、溫和引導、重觀察，語氣自然有溫度，不說教、不用 Markdown 符號。';
-      const extra = cfg.privatePersona.trim() ? `\n【私密補充】\n${cfg.privatePersona.trim()}` : '';
-      const sysText = `${basePersona}${extra}\n\n嚴格規則：\n1. 只針對照片裡這「一副耳環」給出簡短具體的評價或陪伴感小提醒（25～55字，加引號）。\n2. 絕對禁止推薦任何衣服、服裝風格或穿搭組合，只談耳飾本身與襯托她的氣質。\n3. 不要使用任何 Markdown 符號或條列。`;
-
+      const sysText = `${getYanYuBasePrompt()}\n\n嚴格規則：\n1. 只針對照片裡這「一副耳環」給出簡短具體的評價或陪伴感小提醒（25～55字，加引號）。\n2. 絕對禁止推薦任何衣服、服裝風格或穿搭組合，只談耳飾本身與襯托她的氣質。\n3. 不要使用任何 Markdown 符號或條列。`;
       const match = earring.imageData.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
       const parts = [
         {
@@ -266,12 +597,7 @@
         }
       ];
       if (match) {
-        parts.push({
-          inlineData: {
-            mimeType: match[1],
-            data: match[2]
-          }
-        });
+        parts.push({ inlineData: { mimeType: match[1], data: match[2] } });
       }
 
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
@@ -306,12 +632,7 @@
     }
 
     try {
-      const basePersona = (window.YANYU_DATA && window.YANYU_DATA.persona && window.YANYU_DATA.persona.systemPrompt)
-        ? window.YANYU_DATA.persona.systemPrompt
-        : '你是晏聿，35歲，是霽初的年上伴侶。性格理性沉穩、溫和引導，絕不說教。';
-      const extra = cfg.privatePersona.trim() ? `\n【私密補充】\n${cfg.privatePersona.trim()}` : '';
-      const sysText = `${basePersona}${extra}\n\n嚴格規則：絕對禁止說教、禁止指責花錢或要求省錢，用溫和偏心帶一點輕鬆玩笑的口吻回應（30～60字，加引號，不用 Markdown 符號）。`;
-
+      const sysText = `${getYanYuBasePrompt()}\n\n嚴格規則：絕對禁止說教、禁止指責花錢或要求省錢，用溫和偏心帶一點輕鬆玩笑的口吻回應（30～60字，加引號，不用 Markdown 符號）。`;
       const catLine = EXPENSE_CATEGORIES.map(c => `${c} $${summaryObj.byCat[c] || 0}`).join('、');
       const prompt = `霽初點開手機帳本請你瞄一眼 ${summaryObj.monthLabel} 的月度總結：總計 $${summaryObj.total}（現金 $${summaryObj.cashTotal}、信用卡 $${summaryObj.cardTotal}），分類明細為 ${catLine}。請給一句自然簡短的回應。`;
 
@@ -337,7 +658,7 @@
   }
 
   /* =========================================================================
-     4. STYLES & DOM INJECTION
+     5. STYLES & DOM INJECTION
      ========================================================================= */
   function injectPhoneStyles() {
     if (document.getElementById('jichu-pink-phone-styles')) return;
@@ -412,6 +733,7 @@
         box-shadow: inset 0 0 2px rgba(255,255,255,0.12);
       }
       .pink-app-icon {
+        position: relative;
         width: 60px;
         height: 60px;
         border-radius: 17px;
@@ -519,6 +841,7 @@
 
       <input id="phoneEarringFileInput" type="file" accept="image/*" class="hidden" />
       <input id="phoneWallpaperFileInput" type="file" accept="image/*" class="hidden" />
+      <input id="phoneChatFileInput" type="file" accept="image/*" class="hidden" />
     `;
 
     modal.addEventListener('click', e => {
@@ -564,10 +887,22 @@
         notifyToast('桌布讀取失敗，請再試一次');
       }
     });
+
+    document.getElementById('phoneChatFileInput').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        phoneState.chatDraftImage = await compressImageFile(file, 520, 0.84);
+        renderPhoneScreen();
+      } catch (err) {
+        notifyToast('照片讀取失敗，換一張試試看');
+      }
+    });
   }
 
   /* =========================================================================
-     5. SCREEN ROUTER & SHARED HELPERS
+     6. SCREEN ROUTER & SHARED HELPERS
      ========================================================================= */
   function notifyToast(msg) {
     const t = document.getElementById('toast');
@@ -579,7 +914,7 @@
   }
 
   function escHtml(s) {
-    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(s ?? '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
   }
 
   function fmtMoney(n) {
@@ -634,10 +969,13 @@
     phoneState.deleteConfirmId = null;
     phoneState.accDelConfirmId = null;
     phoneState.accDelMonthConfirm = false;
+    phoneState.calDelConfirmId = null;
+    phoneState.chatClearConfirm = false;
     renderPhoneScreen();
     const m = document.getElementById('jichuPhoneModal');
     m.classList.remove('hidden');
     m.classList.add('flex');
+    maybeSendProactiveMessage();
   }
 
   function closePhoneModal() {
@@ -656,6 +994,10 @@
 
     if (phoneState.screen === 'home') {
       renderHomeScreen(body);
+    } else if (phoneState.screen === 'messages') {
+      renderMessagesApp(body);
+    } else if (phoneState.screen === 'calendar') {
+      renderCalendarApp(body);
     } else if (phoneState.screen === 'earrings') {
       renderEarringsApp(body);
     } else if (phoneState.screen === 'accounting') {
@@ -666,7 +1008,7 @@
   }
 
   /* =========================================================================
-     6. HOME SCREEN
+     7. HOME SCREEN
      ========================================================================= */
   function renderHomeScreen(body) {
     const now = new Date();
@@ -681,16 +1023,11 @@
     const titleTone = isDark ? 'text-[#f8eaee]' : 'text-[#5a3b44]';
     const subTone = isDark ? 'text-[#cbb0b8]' : 'text-[#7c5a64]';
 
-    const unwornCount = phoneState.earrings.filter(e => !e.worn).length;
-    const totalCount = phoneState.earrings.length;
-
-    const todayStr = getTodayIsoDate();
-    const todaySum = phoneState.expenses
-      .filter(x => x.date === todayStr)
-      .reduce((acc, x) => acc + (Number(x.amount) || 0), 0);
+    const liveCtx = getJichuLiveContext();
+    const lastMsg = phoneState.messages[phoneState.messages.length - 1];
 
     body.innerHTML = `
-      <div class="flex-1 flex flex-col justify-between px-5 pt-5 pb-3">
+      <div class="flex-1 flex flex-col justify-between px-5 pt-4 pb-2">
         <div class="text-center ${textTone}">
           <p class="text-xs tracking-widest opacity-90 font-serif">${dateLine}</p>
           <div id="phoneHomeBigClock" class="text-5xl font-light tracking-tight tabular-nums mt-1 font-serif">
@@ -698,19 +1035,42 @@
           </div>
         </div>
 
-        <div class="${cardClass} rounded-2xl p-3.5 my-3 flex items-center justify-between gap-2">
+        <div class="${cardClass} rounded-2xl p-3 my-2 flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <p class="text-[11px] font-serif font-semibold ${titleTone}">今日日常小記</p>
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full ${liveCtx.manualOut || liveCtx.activeNow.length > 0 ? 'bg-amber-400' : 'bg-emerald-400'} shrink-0"></span>
+              <p class="text-[11px] font-serif font-semibold ${titleTone} truncate">${escHtml(liveCtx.shortBadge)}</p>
+            </div>
             <p class="text-[10px] ${subTone} mt-0.5 truncate">
-              ${totalCount === 0 ? '耳環盒待新增' : `待戴耳環 ${unwornCount}/${totalCount} 副`} · 今日記帳 ${fmtMoney(todaySum)}
+              ${lastMsg ? `晏聿：${escHtml(lastMsg.text || '（傳了一張照片）')}` : '點開訊息可以隨時跟晏聿聊聊'}
             </p>
           </div>
-          <button id="btnWidgetQuickEarring" class="pink-btn-primary px-3 py-1.5 rounded-xl text-[11px] font-medium shrink-0">
-            挑耳環
+          <button id="btnWidgetQuickMsg" class="pink-btn-primary px-3 py-1.5 rounded-xl text-[11px] font-medium shrink-0">
+            回訊息
           </button>
         </div>
 
-        <div class="grid grid-cols-3 gap-y-5 gap-x-3 pt-2 pb-4">
+        <div class="grid grid-cols-3 gap-y-4 gap-x-3 pt-1 pb-2">
+          <button id="appIconMessages" class="pink-app-btn flex flex-col items-center gap-1.5">
+            <div class="pink-app-icon" style="background: ${isDark ? 'linear-gradient(145deg, #274238, #192b24)' : 'linear-gradient(145deg, #eefcf5, #c8edd9)'};">
+              ${phoneState.chatUnread ? `<span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-white"></span>` : ''}
+              <svg class="w-7 h-7 ${isDark ? 'text-[#7ce3b3]' : 'text-[#287a53]'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+              </svg>
+            </div>
+            <span class="text-[11px] font-medium ${textTone}">訊息</span>
+          </button>
+
+          <button id="appIconCalendar" class="pink-app-btn flex flex-col items-center gap-1.5">
+            <div class="pink-app-icon" style="background: ${isDark ? 'linear-gradient(145deg, #253652, #182336)' : 'linear-gradient(145deg, #f2f7ff, #d4e4fc)'};">
+              <div class="flex flex-col items-center leading-none">
+                <span class="text-[9px] font-bold tracking-wider ${isDark ? 'text-[#93c5fd]' : 'text-[#3664b0]'}">${now.getMonth() + 1}月</span>
+                <span class="text-xl font-serif font-bold mt-0.5 ${isDark ? 'text-[#eef5ff]' : 'text-[#223c69]'}">${now.getDate()}</span>
+              </div>
+            </div>
+            <span class="text-[11px] font-medium ${textTone}">月曆</span>
+          </button>
+
           <button id="appIconEarrings" class="pink-app-btn flex flex-col items-center gap-1.5">
             <div class="pink-app-icon" style="background: ${isDark ? 'linear-gradient(145deg, #4a3139, #2f1f24)' : 'linear-gradient(145deg, #fff5f7, #f4c6d2)'};">
               <svg class="w-8 h-8 ${isDark ? 'text-[#f3a8bc]' : 'text-[#b85d75]'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -747,8 +1107,18 @@
       </div>
     `;
 
-    document.getElementById('btnWidgetQuickEarring').onclick = () => {
-      phoneState.screen = 'earrings';
+    document.getElementById('btnWidgetQuickMsg').onclick = () => {
+      phoneState.screen = 'messages';
+      phoneState.chatUnread = false;
+      renderPhoneScreen();
+    };
+    document.getElementById('appIconMessages').onclick = () => {
+      phoneState.screen = 'messages';
+      phoneState.chatUnread = false;
+      renderPhoneScreen();
+    };
+    document.getElementById('appIconCalendar').onclick = () => {
+      phoneState.screen = 'calendar';
       renderPhoneScreen();
     };
     document.getElementById('appIconEarrings').onclick = () => {
@@ -766,7 +1136,632 @@
   }
 
   /* =========================================================================
-     7. APP 1: EARRINGS ROTATION
+     8. APP 1: INSTANT MESSAGING (訊息 · 連動月曆狀態)
+     ========================================================================= */
+  function renderMessagesApp(body) {
+    phoneState.chatUnread = false;
+    const isDark = phoneState.themeMode === 'dark';
+    const appBg = isDark ? 'bg-[#1e1418]/96 text-[#f8eaee]' : 'bg-[#fdf6f8]/95 text-[#36262b]';
+    const navBg = isDark ? 'bg-[#281b20]/95 border-[#4a313a]' : 'bg-white/85 border-[#edd2da]';
+    const backBtnTone = isDark ? 'text-[#f2a3b8]' : 'text-[#b85d75]';
+    const headingTone = isDark ? 'text-[#f9ecef]' : 'text-[#472d35]';
+    const subTone = isDark ? 'text-[#c4a6b0]' : 'text-[#84626c]';
+    const yanyuBubbleCls = isDark
+      ? 'bg-[#2e1e24] border border-[#4f343e] text-[#f7e6eb]'
+      : 'bg-white/92 border border-[#ebd0d8] text-[#3b262c] shadow-sm';
+    const inputClass = isDark
+      ? 'bg-[#170f12] border-[#4c333c] text-[#f8eaee] placeholder:text-[#9c7d87] focus:border-[#e598ab]'
+      : 'bg-white border-[#e6c7d0] text-[#36262b] placeholder:text-[#a3858e] focus:border-[#cf7b91]';
+
+    const liveCtx = getJichuLiveContext();
+
+    body.innerHTML = `
+      <div class="flex-1 flex flex-col ${appBg} backdrop-blur-md overflow-hidden">
+        <div class="px-3.5 py-2 border-b ${navBg} flex items-center justify-between shrink-0 gap-2">
+          <button id="btnBackHomeFromMsg" class="text-xs ${backBtnTone} font-medium flex items-center gap-0.5 shrink-0">
+            <span>‹</span><span>桌面</span>
+          </button>
+          <div class="text-center min-w-0 flex-1">
+            <h3 class="font-serif text-xs font-semibold ${headingTone}">晏聿</h3>
+            <p class="text-[9px] ${subTone} truncate">
+              ${phoneState.chatIsTyping ? '正在輸入中...' : `已同步月曆 · ${escHtml(liveCtx.shortBadge)}`}
+            </p>
+          </div>
+          <button id="btnClearChatHistory" class="text-[10px] ${phoneState.chatClearConfirm ? 'text-rose-400 font-semibold' : subTone} shrink-0">
+            ${phoneState.chatClearConfirm ? '確認清空' : '清空'}
+          </button>
+        </div>
+
+        <div id="chatMessagesViewport" class="flex-1 overflow-y-auto custom-scroll px-3 py-3 space-y-3">
+          ${phoneState.messages.length === 0 ? `
+            <div class="text-center py-8 px-4 space-y-1.5">
+              <p class="font-serif text-xs ${headingTone}">跟晏聿的私人對話框</p>
+              <p class="text-[11px] ${subTone} leading-relaxed">
+                這裡會直接讀取妳在「月曆」寫下的作息與在不在窩裡，隨時傳句話或照片過來都行。
+              </p>
+            </div>
+          ` : phoneState.messages.map(m => {
+            if (m.sender === 'yanyu') {
+              return `
+                <div class="flex items-end gap-2">
+                  <div class="w-7 h-7 rounded-full shrink-0 flex items-center justify-center font-serif text-xs font-semibold ${
+                    isDark ? 'bg-[#462d36] text-[#f7c6d4] border border-[#6e4654]' : 'bg-[#f7dce3] text-[#8f4258] border border-[#e6b8c5]'
+                  }">晏</div>
+                  <div class="max-w-[76%] space-y-1">
+                    <div class="rounded-2xl rounded-bl-sm px-3 py-2 text-xs leading-relaxed ${yanyuBubbleCls}">
+                      ${escHtml(m.text)}
+                    </div>
+                    <div class="text-[9px] ${subTone} pl-1 tabular-nums">${formatMsgTime(m.ts)}</div>
+                  </div>
+                </div>
+              `;
+            } else {
+              return `
+                <div class="flex flex-col items-end">
+                  <div class="max-w-[76%] space-y-1">
+                    <div class="rounded-2xl rounded-br-sm px-3 py-2 text-xs leading-relaxed pink-btn-primary space-y-1.5">
+                      ${m.imageData ? `<img src="${m.imageData}" alt="傳送的照片" class="rounded-xl max-h-40 w-auto object-cover" />` : ''}
+                      ${m.text ? `<div>${escHtml(m.text)}</div>` : ''}
+                    </div>
+                    <div class="text-[9px] ${subTone} text-right pr-1 tabular-nums">${formatMsgTime(m.ts)}</div>
+                  </div>
+                </div>
+              `;
+            }
+          }).join('')}
+
+          ${phoneState.chatIsTyping ? `
+            <div class="flex items-end gap-2">
+              <div class="w-7 h-7 rounded-full shrink-0 flex items-center justify-center font-serif text-xs font-semibold ${
+                isDark ? 'bg-[#462d36] text-[#f7c6d4]' : 'bg-[#f7dce3] text-[#8f4258]'
+              }">晏</div>
+              <div class="rounded-2xl rounded-bl-sm px-3 py-2 text-[11px] ${yanyuBubbleCls} opacity-85">
+                正在看妳的訊息...
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        ${phoneState.chatDraftImage ? `
+          <div class="px-3 py-1.5 border-t ${navBg} flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2">
+              <img src="${phoneState.chatDraftImage}" class="w-10 h-10 rounded-lg object-cover border border-[#dfa4b4]" alt="待傳照片" />
+              <span class="text-[11px] ${subTone}">已選取一張照片</span>
+            </div>
+            <button id="btnRemoveChatDraftImg" type="button" class="text-xs ${backBtnTone} px-2">移除</button>
+          </div>
+        ` : ''}
+
+        <div class="px-3 py-2 border-t ${navBg} flex items-center gap-1.5 shrink-0">
+          <button id="btnAttachChatPhoto" type="button" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+            isDark ? 'bg-[#362329] text-[#f2a3b8]' : 'bg-[#f7e4ea] text-[#a84d65]'
+          }" title="傳送照片" aria-label="傳送照片">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+          </button>
+          <input id="chatMessageInput" type="text" placeholder="傳訊息給晏聿..." class="flex-1 min-w-0 px-3 py-1.5 rounded-full border text-xs focus:outline-none ${inputClass}" />
+          <button id="btnSendChatMessage" type="button" class="pink-btn-primary px-3 py-1.5 rounded-full text-xs font-medium shrink-0">
+            傳送
+          </button>
+        </div>
+      </div>
+    `;
+
+    const vp = document.getElementById('chatMessagesViewport');
+    if (vp) vp.scrollTop = vp.scrollHeight;
+
+    document.getElementById('btnBackHomeFromMsg').onclick = () => {
+      phoneState.screen = 'home';
+      phoneState.chatClearConfirm = false;
+      renderPhoneScreen();
+    };
+
+    document.getElementById('btnClearChatHistory').onclick = async () => {
+      if (!phoneState.chatClearConfirm) {
+        phoneState.chatClearConfirm = true;
+        renderPhoneScreen();
+        notifyToast('再點一次「確認清空」就會清除對話紀錄');
+        return;
+      }
+      phoneState.messages = [];
+      phoneState.chatClearConfirm = false;
+      await saveChatMessages();
+      renderPhoneScreen();
+      notifyToast('已清空聊天紀錄');
+    };
+
+    document.getElementById('btnAttachChatPhoto').onclick = () => {
+      document.getElementById('phoneChatFileInput').click();
+    };
+
+    const rmDraftBtn = document.getElementById('btnRemoveChatDraftImg');
+    if (rmDraftBtn) {
+      rmDraftBtn.onclick = () => {
+        phoneState.chatDraftImage = '';
+        renderPhoneScreen();
+      };
+    }
+
+    const sendAction = async () => {
+      if (phoneState.chatIsTyping) return;
+      const inp = document.getElementById('chatMessageInput');
+      const txt = inp ? inp.value.trim() : '';
+      const img = phoneState.chatDraftImage;
+      if (!txt && !img) return;
+
+      const userMsg = {
+        id: 'msg-' + Date.now() + '-u',
+        sender: 'jichu',
+        text: txt,
+        imageData: img || '',
+        ts: Date.now()
+      };
+      phoneState.messages.push(userMsg);
+      phoneState.chatDraftImage = '';
+      phoneState.chatIsTyping = true;
+      phoneState.chatClearConfirm = false;
+      await saveChatMessages();
+      renderPhoneScreen();
+
+      const replyText = await generateYanYuChatReply(userMsg);
+      phoneState.messages.push({
+        id: 'msg-' + Date.now() + '-y',
+        sender: 'yanyu',
+        text: replyText,
+        ts: Date.now()
+      });
+      phoneState.chatIsTyping = false;
+      await saveChatMessages();
+      if (phoneState.isOpen && phoneState.screen === 'messages') {
+        renderPhoneScreen();
+      } else {
+        phoneState.chatUnread = true;
+      }
+    };
+
+    document.getElementById('btnSendChatMessage').onclick = sendAction;
+    const chatInp = document.getElementById('chatMessageInput');
+    if (chatInp) {
+      chatInp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          sendAction();
+        }
+      });
+    }
+  }
+
+  /* =========================================================================
+     9. APP 2: CALENDAR & PRESENCE (月曆 · 自由標題＋自選色點＋時段＋週循環)
+     ========================================================================= */
+  function shiftMonthKey(ym, delta) {
+    const [yStr, mStr] = ym.split('-');
+    const d = new Date(Number(yStr), Number(mStr) - 1 + delta, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function formatMonthLabel(ym) {
+    const [y, m] = ym.split('-');
+    return `${y}年${parseInt(m, 10)}月`;
+  }
+
+  function getSavedTitlePresets() {
+    const seen = new Map();
+    phoneState.events.forEach(ev => {
+      if (ev.title && !seen.has(ev.title)) {
+        seen.set(ev.title, ev.color || 'blue');
+      }
+    });
+    return Array.from(seen.entries()).slice(0, 8).map(([title, color]) => ({ title, color }));
+  }
+
+  function renderCalendarApp(body) {
+    const isDark = phoneState.themeMode === 'dark';
+    const appBg = isDark ? 'bg-[#1e1418]/96 text-[#f8eaee]' : 'bg-[#fdf6f8]/95 text-[#36262b]';
+    const navBg = isDark ? 'bg-[#281b20]/90 border-[#4a313a]' : 'bg-white/80 border-[#edd2da]';
+    const backBtnTone = isDark ? 'text-[#f2a3b8]' : 'text-[#b85d75]';
+    const headingTone = isDark ? 'text-[#f9ecef]' : 'text-[#472d35]';
+    const subTone = isDark ? 'text-[#c4a6b0]' : 'text-[#84626c]';
+    const cardClass = isDark ? 'pink-card-dark' : 'pink-card-glass';
+    const inputClass = isDark
+      ? 'bg-[#170f12] border-[#4c333c] text-[#f8eaee] placeholder:text-[#9c7d87] focus:border-[#e598ab]'
+      : 'bg-white border-[#e6c7d0] text-[#36262b] placeholder:text-[#a3858e] focus:border-[#cf7b91]';
+
+    const todayStr = getTodayIsoDate();
+    const isOutNow = phoneState.presence.date === todayStr && phoneState.presence.mode === 'out';
+
+    const [yStr, mStr] = phoneState.calMonth.split('-');
+    const year = Number(yStr);
+    const monthIdx = Number(mStr) - 1;
+    const firstDow = new Date(year, monthIdx, 1).getDay();
+    const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+
+    const cells = [];
+    for (let i = 0; i < firstDow; i++) cells.push(null);
+    for (let d = 1; d <= daysInMonth; d++) {
+      const ds = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      cells.push({ day: d, dateStr: ds, events: getEventsForDate(ds) });
+    }
+
+    const selectedEvents = getEventsForDate(phoneState.calSelectedDate);
+    const [, selM, selD] = phoneState.calSelectedDate.split('-').map(Number);
+    const selDowName = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'][
+      new Date(Number(phoneState.calSelectedDate.slice(0, 4)), selM - 1, selD).getDay()
+    ];
+    const presets = getSavedTitlePresets();
+    const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+
+    body.innerHTML = `
+      <div class="flex-1 flex flex-col ${appBg} backdrop-blur-md overflow-hidden">
+        <div class="px-4 py-2.5 border-b ${navBg} flex items-center justify-between shrink-0">
+          <button id="btnBackHomeFromCal" class="text-xs ${backBtnTone} font-medium flex items-center gap-1">
+            <span>‹</span><span>桌面</span>
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="btnPrevCalMonth" class="w-6 h-6 rounded-full hover:bg-black/10 text-xs flex items-center justify-center ${subTone}">‹</button>
+            <span class="font-serif text-xs font-semibold ${headingTone} tabular-nums">${formatMonthLabel(phoneState.calMonth)}</span>
+            <button id="btnNextCalMonth" class="w-6 h-6 rounded-full hover:bg-black/10 text-xs flex items-center justify-center ${subTone}">›</button>
+          </div>
+          <button id="btnJumpCalToday" class="text-[11px] ${backBtnTone} font-medium">今天</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto custom-scroll p-3 space-y-3">
+          <div class="${cardClass} rounded-2xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-serif font-semibold ${subTone}">此刻狀態（同步給晏聿）</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-pres="home" class="pres-toggle-btn px-2.5 py-1 rounded-full text-[11px] font-medium transition ${
+                  !isOutNow
+                    ? 'pink-btn-primary'
+                    : (isDark ? 'bg-[#24181d] text-[#b899a3]' : 'bg-white/75 text-[#84626c]')
+                }">🏠 在窩裡</button>
+                <button type="button" data-pres="out" class="pres-toggle-btn px-2.5 py-1 rounded-full text-[11px] font-medium transition ${
+                  isOutNow
+                    ? 'bg-amber-500 text-white shadow-sm'
+                    : (isDark ? 'bg-[#24181d] text-[#b899a3]' : 'bg-white/75 text-[#84626c]')
+                }">👟 出門中</button>
+              </div>
+            </div>
+            ${isOutNow ? `
+              <div class="flex items-center gap-1.5">
+                <input id="presenceOutNoteInput" type="text" value="${escHtml(phoneState.presence.note || '')}" placeholder="在外面幹嘛呢？（選填，例如：上課、打工、買東西）" class="flex-1 min-w-0 px-2.5 py-1 rounded-xl border text-[11px] focus:outline-none ${inputClass}" />
+                <button id="btnSavePresenceNote" type="button" class="px-2.5 py-1 rounded-xl pink-btn-primary text-[11px] font-medium shrink-0">更新</button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="${cardClass} rounded-2xl p-2.5">
+            <div class="grid grid-cols-7 text-center text-[10px] ${subTone} pb-1.5">
+              ${weekNames.map(w => `<span>${w}</span>`).join('')}
+            </div>
+            <div class="grid grid-cols-7 gap-y-1 text-center">
+              ${cells.map(cell => {
+                if (!cell) return `<div></div>`;
+                const isSelected = cell.dateStr === phoneState.calSelectedDate;
+                const isToday = cell.dateStr === todayStr;
+                const cellTone = isSelected
+                  ? 'pink-btn-primary font-bold'
+                  : isToday
+                    ? (isDark ? 'bg-[#3d262f] text-[#f7b5c6] font-bold' : 'bg-[#f9e1e8] text-[#a84d65] font-bold')
+                    : headingTone;
+                const dots = cell.events.slice(0, 3).map(ev => {
+                  const col = EVENT_COLORS.find(c => c.id === ev.color) || EVENT_COLORS[0];
+                  return `<span class="w-1.5 h-1.5 rounded-full" style="background:${isSelected ? '#ffffff' : col.dot};"></span>`;
+                }).join('');
+                return `
+                  <button type="button" data-date="${cell.dateStr}" class="cal-day-btn flex flex-col items-center justify-center py-1 rounded-xl transition ${cellTone}">
+                    <span class="text-[11px] tabular-nums leading-tight">${cell.day}</span>
+                    <div class="h-2 flex items-center justify-center gap-0.5 mt-0.5">${dots}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between px-0.5">
+            <h4 class="font-serif text-xs font-semibold ${headingTone}">${selM}月${selD}日 ${selDowName}</h4>
+            <button id="btnToggleCalAdd" type="button" class="text-[11px] px-2.5 py-1 rounded-full pink-btn-primary font-medium">
+              ${phoneState.calShowAddForm ? '收起' : '+ 新增行程'}
+            </button>
+          </div>
+
+          ${phoneState.calShowAddForm ? `
+            <div class="${cardClass} rounded-2xl p-3 space-y-2.5">
+              ${presets.length > 0 ? `
+                <div class="space-y-1">
+                  <span class="text-[10px] ${subTone}">點選用過的標題快速帶入：</span>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${presets.map(p => {
+                      const col = EVENT_COLORS.find(c => c.id === p.color) || EVENT_COLORS[0];
+                      return `
+                        <button type="button" data-preset-title="${escHtml(p.title)}" data-preset-color="${p.color}" class="cal-preset-pill px-2 py-0.5 rounded-full border text-[10px] font-medium flex items-center gap-1 ${isDark ? col.pillDark : col.pillLight}">
+                          <span class="w-1.5 h-1.5 rounded-full" style="background:${col.dot};"></span>
+                          <span>${escHtml(p.title)}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              <input id="calTitleInput" type="text" value="${escHtml(phoneState.calDraftTitle)}" placeholder="輸入標題（例如：上課、打工、約會…）" class="w-full px-2.5 py-1.5 rounded-xl border text-xs focus:outline-none ${inputClass}" />
+
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] ${subTone}">標記顏色：</span>
+                <div class="flex items-center gap-2">
+                  ${EVENT_COLORS.map(c => {
+                    const active = phoneState.calDraftColor === c.id;
+                    return `
+                      <button type="button" data-ev-color="${c.id}" title="${c.name}" class="cal-color-btn w-5 h-5 rounded-full transition flex items-center justify-center ${active ? 'ring-2 ring-offset-1 ring-[#cf7b91] scale-110' : 'opacity-80'}" style="background:${c.dot};">
+                        ${active ? '<span class="w-1.5 h-1.5 rounded-full bg-white"></span>' : ''}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="space-y-1.5 pt-0.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] ${subTone}">時間段</span>
+                  <label class="flex items-center gap-1.5 text-[11px] ${headingTone} cursor-pointer">
+                    <input id="calAllDayCheck" type="checkbox" ${phoneState.calDraftAllDay ? 'checked' : ''} class="accent-[#cf7b91]" />
+                    <span>全天</span>
+                  </label>
+                </div>
+                ${!phoneState.calDraftAllDay ? `
+                  <div class="flex items-center gap-1.5">
+                    <input id="calStartInput" type="time" value="${phoneState.calDraftStart}" class="flex-1 px-2 py-1 rounded-xl border text-xs tabular-nums focus:outline-none ${inputClass}" />
+                    <span class="text-xs ${subTone}">～</span>
+                    <input id="calEndInput" type="time" value="${phoneState.calDraftEnd}" class="flex-1 px-2 py-1 rounded-xl border text-xs tabular-nums focus:outline-none ${inputClass}" />
+                  </div>
+                ` : ''}
+              </div>
+
+              <input id="calLocInput" type="text" value="${escHtml(phoneState.calDraftLocation)}" placeholder="地點（選填，例如：文化大學、店裡）" class="w-full px-2.5 py-1.5 rounded-xl border text-xs focus:outline-none ${inputClass}" />
+
+              <div class="space-y-1.5">
+                <label class="flex items-center gap-1.5 text-[11px] ${headingTone} cursor-pointer">
+                  <input id="calRepeatCheck" type="checkbox" ${phoneState.calDraftRepeat ? 'checked' : ''} class="accent-[#cf7b91]" />
+                  <span>每週固定重複（適合固定課表或班表）</span>
+                </label>
+                ${phoneState.calDraftRepeat ? `
+                  <div class="grid grid-cols-7 gap-1 pt-0.5">
+                    ${weekNames.map((wn, idx) => {
+                      const on = phoneState.calDraftRepeatDays.includes(idx);
+                      return `
+                        <button type="button" data-dow="${idx}" class="cal-dow-btn py-1 rounded-lg text-[10px] font-medium transition ${
+                          on ? 'pink-btn-primary' : (isDark ? 'bg-[#24181d] text-[#b899a3]' : 'bg-white/80 text-[#84626c]')
+                        }">${wn}</button>
+                      `;
+                    }).join('')}
+                  </div>
+                ` : ''}
+              </div>
+
+              <button id="btnSaveCalEvent" type="button" class="w-full py-1.5 rounded-xl pink-btn-primary text-xs font-semibold">
+                存進行事曆
+              </button>
+            </div>
+          ` : ''}
+
+          ${selectedEvents.length === 0 ? `
+            <div class="rounded-2xl border border-dashed ${isDark ? 'border-[#493039] text-[#b899a3]' : 'border-[#e4c1cb] text-[#84626c]'} py-5 px-4 text-center text-[11px]">
+              這天沒有排定行程，可以安心窩在屋裡
+            </div>
+          ` : `
+            <div class="space-y-2">
+              ${selectedEvents.map(ev => {
+                const col = EVENT_COLORS.find(c => c.id === ev.color) || EVENT_COLORS[0];
+                const timeBadge = ev.allDay ? '全天' : `${ev.startTime} – ${ev.endTime}`;
+                return `
+                  <div class="${cardClass} rounded-2xl p-3 flex items-center justify-between gap-2.5">
+                    <div class="flex items-start gap-2.5 min-w-0">
+                      <span class="w-2.5 h-2.5 rounded-full mt-1 shrink-0" style="background:${col.dot};"></span>
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="font-serif text-xs font-semibold ${headingTone}">${escHtml(ev.title)}</span>
+                          ${ev.repeatWeekly ? `<span class="text-[9px] px-1.5 py-0.2 rounded ${isDark ? 'bg-[#362329] text-[#f2a3b8]' : 'bg-[#f7dce3] text-[#a84d65]'}">每週</span>` : ''}
+                        </div>
+                        <p class="text-[10px] ${subTone} mt-0.5 tabular-nums">
+                          ${timeBadge}${ev.location ? ` · 📍${escHtml(ev.location)}` : ''}
+                        </p>
+                      </div>
+                    </div>
+                    <button type="button" data-cal-del="${ev.id}" class="del-cal-btn w-5 h-5 rounded-full text-[10px] flex items-center justify-center shrink-0 ${subTone} hover:text-rose-400">
+                      ${phoneState.calDelConfirmId === ev.id ? '!' : '✕'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btnBackHomeFromCal').onclick = () => {
+      phoneState.screen = 'home';
+      renderPhoneScreen();
+    };
+
+    document.getElementById('btnPrevCalMonth').onclick = () => {
+      phoneState.calMonth = shiftMonthKey(phoneState.calMonth, -1);
+      renderPhoneScreen();
+    };
+
+    document.getElementById('btnNextCalMonth').onclick = () => {
+      phoneState.calMonth = shiftMonthKey(phoneState.calMonth, 1);
+      renderPhoneScreen();
+    };
+
+    document.getElementById('btnJumpCalToday').onclick = () => {
+      const td = getTodayIsoDate();
+      phoneState.calToday = td;
+      phoneState.calMonth = td.slice(0, 7);
+      phoneState.calSelectedDate = td;
+      renderPhoneScreen();
+    };
+
+    body.querySelectorAll('.pres-toggle-btn').forEach(btn => {
+      btn.onclick = async () => {
+        const mode = btn.dataset.pres;
+        phoneState.presence = {
+          mode,
+          note: mode === 'out' ? (phoneState.presence.note || '') : '',
+          date: getTodayIsoDate()
+        };
+        await savePresence();
+        renderPhoneScreen();
+        notifyToast(mode === 'out' ? '已切換為「出門中」，晏聿知道囉' : '已切換為「在窩裡」');
+      };
+    });
+
+    const savePresNoteBtn = document.getElementById('btnSavePresenceNote');
+    if (savePresNoteBtn) {
+      savePresNoteBtn.onclick = async () => {
+        const inp = document.getElementById('presenceOutNoteInput');
+        phoneState.presence = {
+          mode: 'out',
+          note: inp ? inp.value.trim() : '',
+          date: getTodayIsoDate()
+        };
+        await savePresence();
+        renderPhoneScreen();
+        notifyToast('已更新外出狀態備註');
+      };
+    }
+
+    body.querySelectorAll('.cal-day-btn').forEach(btn => {
+      btn.onclick = () => {
+        phoneState.calSelectedDate = btn.dataset.date;
+        const [yy, mm, dd] = btn.dataset.date.split('-').map(Number);
+        phoneState.calDraftRepeatDays = [new Date(yy, mm - 1, dd).getDay()];
+        phoneState.calDelConfirmId = null;
+        renderPhoneScreen();
+      };
+    });
+
+    document.getElementById('btnToggleCalAdd').onclick = () => {
+      phoneState.calShowAddForm = !phoneState.calShowAddForm;
+      renderPhoneScreen();
+    };
+
+    if (phoneState.calShowAddForm) {
+      const syncDraftFromInputs = () => {
+        const t = document.getElementById('calTitleInput');
+        const l = document.getElementById('calLocInput');
+        const s = document.getElementById('calStartInput');
+        const e = document.getElementById('calEndInput');
+        if (t) phoneState.calDraftTitle = t.value;
+        if (l) phoneState.calDraftLocation = l.value;
+        if (s) phoneState.calDraftStart = s.value;
+        if (e) phoneState.calDraftEnd = e.value;
+      };
+
+      body.querySelectorAll('.cal-preset-pill').forEach(btn => {
+        btn.onclick = () => {
+          syncDraftFromInputs();
+          phoneState.calDraftTitle = btn.dataset.presetTitle;
+          phoneState.calDraftColor = btn.dataset.presetColor;
+          renderPhoneScreen();
+        };
+      });
+
+      body.querySelectorAll('.cal-color-btn').forEach(btn => {
+        btn.onclick = () => {
+          syncDraftFromInputs();
+          phoneState.calDraftColor = btn.dataset.evColor;
+          renderPhoneScreen();
+        };
+      });
+
+      const allDayChk = document.getElementById('calAllDayCheck');
+      if (allDayChk) {
+        allDayChk.onchange = e => {
+          syncDraftFromInputs();
+          phoneState.calDraftAllDay = e.target.checked;
+          renderPhoneScreen();
+        };
+      }
+
+      const repChk = document.getElementById('calRepeatCheck');
+      if (repChk) {
+        repChk.onchange = e => {
+          syncDraftFromInputs();
+          phoneState.calDraftRepeat = e.target.checked;
+          renderPhoneScreen();
+        };
+      }
+
+      body.querySelectorAll('.cal-dow-btn').forEach(btn => {
+        btn.onclick = () => {
+          syncDraftFromInputs();
+          const d = Number(btn.dataset.dow);
+          if (phoneState.calDraftRepeatDays.includes(d)) {
+            if (phoneState.calDraftRepeatDays.length > 1) {
+              phoneState.calDraftRepeatDays = phoneState.calDraftRepeatDays.filter(x => x !== d);
+            }
+          } else {
+            phoneState.calDraftRepeatDays.push(d);
+          }
+          renderPhoneScreen();
+        };
+      });
+
+      document.getElementById('btnSaveCalEvent').onclick = async () => {
+        syncDraftFromInputs();
+        const title = phoneState.calDraftTitle.trim();
+        if (!title) {
+          notifyToast('請先輸入行程標題喔');
+          document.getElementById('calTitleInput')?.focus();
+          return;
+        }
+        const ev = {
+          id: 'cal-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+          title,
+          color: phoneState.calDraftColor,
+          date: phoneState.calSelectedDate,
+          allDay: phoneState.calDraftAllDay,
+          startTime: phoneState.calDraftStart || '09:00',
+          endTime: phoneState.calDraftEnd || '12:00',
+          location: phoneState.calDraftLocation.trim(),
+          repeatWeekly: phoneState.calDraftRepeat,
+          repeatDays: phoneState.calDraftRepeat ? [...phoneState.calDraftRepeatDays] : [],
+          createdAt: Date.now()
+        };
+        phoneState.events.push(ev);
+        phoneState.calDraftTitle = '';
+        phoneState.calDraftLocation = '';
+        phoneState.calShowAddForm = false;
+        await saveEvents();
+        renderPhoneScreen();
+        notifyToast(`已加入「${ev.title}」`);
+      };
+    }
+
+    body.querySelectorAll('.del-cal-btn').forEach(btn => {
+      btn.onclick = async () => {
+        const id = btn.dataset.calDel;
+        if (phoneState.calDelConfirmId !== id) {
+          phoneState.calDelConfirmId = id;
+          renderPhoneScreen();
+          notifyToast('再點一次紅色驚嘆號確認刪除行程');
+          return;
+        }
+        phoneState.events = phoneState.events.filter(x => x.id !== id);
+        phoneState.calDelConfirmId = null;
+        await saveEvents();
+        renderPhoneScreen();
+        notifyToast('已刪除該行程');
+      };
+    });
+  }
+
+  /* =========================================================================
+     10. APP 3: EARRINGS ROTATION (每週耳環輪值)
      ========================================================================= */
   function renderEarringsApp(body) {
     const isDark = phoneState.themeMode === 'dark';
@@ -1055,19 +2050,8 @@
   }
 
   /* =========================================================================
-     8. APP 2: POCKET EXPENSE TRACKER (隨手記帳 + 清空月份)
+     11. APP 4: POCKET EXPENSE TRACKER (隨手記帳 + 清空月份)
      ========================================================================= */
-  function shiftMonthKey(ym, delta) {
-    const [yStr, mStr] = ym.split('-');
-    const d = new Date(Number(yStr), Number(mStr) - 1 + delta, 1);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-  }
-
-  function formatMonthLabel(ym) {
-    const [y, m] = ym.split('-');
-    return `${y}年${parseInt(m, 10)}月`;
-  }
-
   function formatDayHeader(dateStr) {
     const [y, m, d] = dateStr.split('-').map(Number);
     const dt = new Date(y, m - 1, d);
@@ -1471,7 +2455,7 @@
   }
 
   /* =========================================================================
-     9. APP 3: PHONE SETTINGS (THEME MODE + WALLPAPER)
+     12. APP 5: PHONE SETTINGS (THEME MODE + WALLPAPER)
      ========================================================================= */
   function renderSettingsApp(body) {
     const isDark = phoneState.themeMode === 'dark';
@@ -1560,7 +2544,7 @@
           <div class="${cardClass} rounded-2xl p-3.5 space-y-1.5">
             <h4 class="font-serif text-xs font-semibold ${headingTone}">本機資料狀態</h4>
             <p class="text-[11px] ${subTone}">
-              已登錄 <span class="font-semibold ${backBtnTone}">${phoneState.earrings.length}</span> 副耳飾、累積 <span class="font-semibold ${backBtnTone}">${phoneState.expenses.length}</span> 筆記帳紀錄，均保存在本機資料庫中。
+              已登錄 <span class="font-semibold ${backBtnTone}">${phoneState.earrings.length}</span> 副耳飾、<span class="font-semibold ${backBtnTone}">${phoneState.events.length}</span> 項月曆行程、累積 <span class="font-semibold ${backBtnTone}">${phoneState.expenses.length}</span> 筆記帳紀錄，均保存在本機資料庫中。
             </p>
           </div>
         </div>
@@ -1618,7 +2602,7 @@
   }
 
   /* =========================================================================
-     10. BOOTSTRAP
+     13. BOOTSTRAP
      ========================================================================= */
   async function initPinkPhone() {
     injectPhoneStyles();
