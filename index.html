@@ -242,7 +242,7 @@
       animation: badgeGlow 2.4s ease-in-out infinite;
     }
 
-    /* Elevated Bottom Navigation Capsule (Never overlaps mobile bottom buttons) */
+    /* Elevated Bottom Navigation Capsule */
     #bottomNav {
       position: fixed;
       left: 50%;
@@ -278,7 +278,6 @@
         0 24px 60px rgba(0, 0, 0, 0.8);
     }
 
-    /* Deep Recessed Wooden Cubby with Under-Shelf Warm Amber Lighting */
     .vintage-cubby {
       position: relative;
       background:
@@ -297,7 +296,6 @@
         inset -10px 0 16px -6px rgba(0, 0, 0, 0.74);
     }
 
-    /* Warm Golden Under-Shelf LED/Candle Strip */
     .vintage-cubby::before {
       content: '';
       position: absolute;
@@ -310,7 +308,6 @@
       pointer-events: none;
     }
 
-    /* Thick Beveled Wooden Shelf Plank */
     .vintage-plank {
       position: relative;
       height: 18px;
@@ -328,7 +325,6 @@
       box-shadow: 0 10px 18px rgba(0, 0, 0, 0.72);
     }
 
-    /* Subtle flickering mini wax candle on top shelf */
     @keyframes candleFlame {
       0%, 100% { transform: scaleY(1) scaleX(1) rotate(-1deg); opacity: 0.92; }
       35% { transform: scaleY(1.12) scaleX(0.94) rotate(2deg); opacity: 1; }
@@ -362,7 +358,6 @@
         0 4px 6px rgba(0, 0, 0, 0.52);
     }
 
-    /* Cylindrical specular sheen + worn gold edge aging */
     .v-book::before {
       content: '';
       position: absolute;
@@ -381,7 +376,6 @@
       z-index: 2;
     }
 
-    /* Realistic recessed cream page-block edge at top of spine */
     .v-book::after {
       content: '';
       position: absolute;
@@ -407,7 +401,6 @@
       z-index: 8;
     }
 
-    /* Tactile Micro-Textures */
     .tex-leather {
       background-image:
         radial-gradient(rgba(0,0,0,0.16) 1px, transparent 0),
@@ -421,7 +414,6 @@
         repeating-linear-gradient(90deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 1px, transparent 1px, transparent 3px);
     }
 
-    /* Style 1: Gilded Leather Ribs (凸楞) & Double Gold Bands */
     .spine-rib {
       position: absolute;
       left: 0;
@@ -444,7 +436,6 @@
       z-index: 3;
     }
 
-    /* Style 2: Antique Linen Inlaid Parchment Title Plate */
     .linen-plate {
       position: relative;
       z-index: 3;
@@ -462,7 +453,6 @@
       justify-content: center;
     }
 
-    /* Style 3: Antique Quarter-Bound Dark Leather Caps */
     .quarter-cap-top,
     .quarter-cap-bottom {
       position: absolute;
@@ -484,7 +474,6 @@
       border-top: 1.5px solid rgba(217, 167, 96, 0.58);
     }
 
-    /* Style 4: Botanical Champagne-Silver Rules */
     .botanical-frame {
       position: absolute;
       inset: 7px 4px;
@@ -494,7 +483,6 @@
       z-index: 3;
     }
 
-    /* Vertical Serif Book Title */
     .v-book-title {
       writing-mode: vertical-rl;
       text-orientation: upright;
@@ -523,7 +511,6 @@
       font-weight: 600;
     }
 
-    /* Reading Silk Ribbon Peeking Below Spine */
     .silk-ribbon-bottom {
       position: absolute;
       bottom: -9px;
@@ -538,7 +525,6 @@
       pointer-events: none;
     }
 
-    /* Finished Embossed Antique Gold Seal */
     .finished-seal {
       position: absolute;
       bottom: 6px;
@@ -551,7 +537,6 @@
       pointer-events: none;
     }
 
-    /* Dashed Vintage Empty Book Slot (+ 放入新書) */
     .vintage-empty-slot {
       width: 46px;
       height: 144px;
@@ -583,7 +568,6 @@
       animation: bookSlideIn 0.48s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Cream Parchment Stationery & Quote Card */
     .parchment-card {
       background-color: #f4ead5;
       background-image:
@@ -594,7 +578,6 @@
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38), inset 0 0 24px rgba(170, 132, 86, 0.18);
     }
 
-    /* Range Sliders */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -613,8 +596,11 @@
       cursor: pointer;
       box-shadow: 0 0 8px rgba(217, 167, 96, 0.6);
     }
+    input[type="range"]:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
 
-    /* Custom Scrollbars */
     .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: rgba(217, 167, 96, 0.3); border-radius: 999px; }
@@ -630,10 +616,8 @@
        ======================================================================= -->
   <div id="cabinViewport" aria-label="霽初與晏聿的林間小木屋">
     <div id="cabinStage">
-      <!-- Persistent Uploaded Room Photo -->
       <img id="cabinBgImg" alt="霽初與晏聿的林間小木屋" draggable="false" />
 
-      <!-- Cozy Dark A-Frame Forest Cabin Silhouette Fallback -->
       <div id="fallbackScene" class="hidden absolute inset-0 w-full h-full pointer-events-none">
         <svg viewBox="0 0 1250 1000" preserveAspectRatio="xMidYMid slice" class="w-full h-full block">
           <defs>
@@ -663,17 +647,14 @@
             <line x1="0" y1="420" x2="625" y2="120" />
             <line x1="1250" y1="420" x2="625" y2="120" />
           </g>
-          <!-- A-Frame Window -->
           <polygon points="625,35 875,345 875,745 375,745 375,345" fill="url(#fbSky)" stroke="#17110d" stroke-width="14" />
           <path d="M395,745 L452,460 L508,745 Z M495,745 L560,365 L625,745 Z M600,745 L665,330 L730,745 Z M710,745 L775,430 L842,745 Z" fill="#32443a" opacity="0.82" />
           <path d="M375,745 L430,545 L485,745 Z M560,745 L625,495 L690,745 Z M750,745 L815,525 L875,745 Z" fill="#24332a" opacity="0.92" />
           <line x1="540" y1="140" x2="540" y2="745" stroke="#17110d" stroke-width="8" />
           <line x1="710" y1="140" x2="710" y2="745" stroke="#17110d" stroke-width="8" />
           <line x1="375" y1="355" x2="875" y2="355" stroke="#17110d" stroke-width="8" />
-          <!-- Wood Floor & Woven Rug -->
           <rect x="0" y="745" width="1250" height="255" fill="url(#fbFloor)" />
           <rect x="285" y="795" width="600" height="165" rx="14" fill="#82725c" opacity="0.72" />
-          <!-- Left Tall Wooden Bookshelf -->
           <rect x="26" y="170" width="265" height="590" rx="6" fill="#261910" stroke="#583c26" stroke-width="6" />
           <g fill="#47301f">
             <rect x="42" y="255" width="233" height="10" />
@@ -681,13 +662,11 @@
             <rect x="42" y="475" width="233" height="10" />
             <rect x="42" y="585" width="233" height="10" />
           </g>
-          <!-- Center-Left Angled Desk & Brass Lamp -->
           <rect x="330" y="650" width="265" height="24" rx="4" fill="#593d28" />
           <rect x="355" y="674" width="18" height="150" fill="#422c1b" />
           <rect x="556" y="674" width="18" height="150" fill="#422c1b" />
           <circle cx="425" cy="600" r="95" fill="url(#fbWarm)" />
           <path d="M405,606 Q425,576 445,606 Z" fill="#d9a760" />
-          <!-- Right Fireplace, Floor Lamp & Sofa -->
           <rect x="888" y="608" width="116" height="145" rx="8" fill="#171514" />
           <rect x="936" y="380" width="22" height="228" fill="#171514" />
           <ellipse cx="946" cy="688" rx="30" ry="22" fill="#e68438" opacity="0.9" />
@@ -699,19 +678,14 @@
         </svg>
       </div>
 
-      <!-- Dynamic Time-of-Day Color Grading -->
       <div id="atmosphereGrade"></div>
       <div id="atmosphereTint"></div>
-
-      <!-- Dynamic Weather Canvas -->
       <canvas id="weatherCanvas"></canvas>
 
-      <!-- Warm Interactive Glow Pools -->
       <div id="deskLampHalo" class="light-halo"></div>
       <div id="floorLampHalo" class="light-halo"></div>
       <div id="fireplaceHalo" class="light-halo"></div>
 
-      <!-- 6 Precisely Aligned Scene Hotspots -->
       <button id="hsBookshelf" class="hotspot-btn" style="left: 15%; top: 48%;" aria-label="開啟原木書櫃">
         <span class="hotspot-dot"></span>
         <span class="hotspot-label font-serif">原木書櫃</span>
@@ -751,7 +725,6 @@
        2. TOP HUD & FALLBACK IMAGE PROMPT PILL
        ======================================================================= -->
   <header class="fixed top-3 left-3 right-3 z-30 flex items-center justify-between gap-2 pointer-events-none">
-    <!-- Top-Left Live Status Pill -->
     <button id="btnTopAtmosphere" class="glass-pill pointer-events-auto rounded-full px-3.5 py-2 flex items-center gap-2 text-xs sm:text-sm text-parchment hover:bg-white/10 transition">
       <span class="w-2 h-2 rounded-full bg-brass inline-block"></span>
       <span id="topClock" class="tabular-nums font-medium">--:--</span>
@@ -759,7 +732,6 @@
       <span id="topAtmosText">午後 · 林間微霧</span>
     </button>
 
-    <!-- Top-Right 3 Circular Glass Buttons -->
     <div class="flex items-center gap-2 pointer-events-auto">
       <button id="btnTopAudio" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center hover:bg-white/10 transition" title="窗外環境音混音器" aria-label="環境音">
         <span id="topAudioGlyph" class="text-sm text-cedar transition-colors">♫</span>
@@ -778,7 +750,6 @@
     </div>
   </header>
 
-  <!-- Floating Top Prompt Pill when Room Image not yet uploaded -->
   <div id="loadPhotoBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-30 glass-pill rounded-full pl-3.5 pr-2 py-1.5 flex items-center gap-2 text-xs text-parchment max-w-[92vw]">
     <button id="btnBannerLoadPhoto" class="flex items-center gap-1.5 hover:text-brass transition truncate">
       <svg class="w-3.5 h-3.5 text-brass shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -793,7 +764,6 @@
     </button>
   </div>
 
-  <!-- Hidden File Inputs -->
   <input id="globalRoomImageInput" type="file" accept="image/*" class="hidden" />
   <input id="backupImportInput" type="file" accept="application/json,.json" class="hidden" />
 
@@ -812,8 +782,6 @@
        ======================================================================= -->
   <div id="bookcaseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-5 bg-black/72 backdrop-blur-[5px]">
     <div class="w-full max-w-[480px] max-h-[90dvh] flex flex-col glass-panel rounded-2xl overflow-hidden">
-
-      <!-- Bookcase Header -->
       <div class="px-4 sm:px-5 pt-4 pb-3 border-b border-brass/25 bg-espresso/75">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -830,7 +798,6 @@
           </div>
         </div>
 
-        <!-- Status Filter Bar -->
         <div class="flex items-center gap-1.5 mt-3 text-[11px]">
           <button data-filter="all" class="book-filter-btn px-2.5 py-1 rounded-full border transition">全部</button>
           <button data-filter="reading" class="book-filter-btn px-2.5 py-1 rounded-full border transition">閱讀中</button>
@@ -839,11 +806,8 @@
         </div>
       </div>
 
-      <!-- Vertically Scrolling Semi-Realistic Wooden Cabinet -->
       <div id="bookcaseScrollArea" class="flex-1 overflow-y-auto custom-scroll p-3 sm:p-4 bg-[#0f0a07]">
         <div class="vintage-cabinet-shell rounded-xl p-2.5 sm:p-3 overflow-hidden">
-
-          <!-- Subtle Inline SVG Wood Grain Overlay -->
           <svg class="absolute inset-0 w-full h-full opacity-[0.08] pointer-events-none" preserveAspectRatio="none">
             <filter id="woodNoise">
               <feTurbulence type="fractalNoise" baseFrequency="0.02 0.25" numOctaves="3" seed="7" />
@@ -852,7 +816,6 @@
             <rect width="100%" height="100%" filter="url(#woodNoise)" />
           </svg>
 
-          <!-- Antique Brass Corner Brackets (Inline SVG) -->
           <svg class="absolute top-1 left-1 w-5 h-5 text-brass/75 pointer-events-none z-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M2 16V4a2 2 0 0 1 2-2h12" /><circle cx="6.5" cy="6.5" r="1.3" fill="currentColor" />
           </svg>
@@ -866,7 +829,6 @@
             <path d="M22 8v12a2 2 0 0 1-2 2H8" /><circle cx="17.5" cy="17.5" r="1.3" fill="currentColor" />
           </svg>
 
-          <!-- Delicate Hanging Ivy Leaves along Upper Frame Edge -->
           <svg class="absolute top-0 left-3 w-36 h-14 pointer-events-none z-20 opacity-85" viewBox="0 0 160 64" fill="none">
             <path d="M4 0 C18 14, 24 28, 22 48" stroke="#3c543d" stroke-width="1.6" />
             <path d="M22 14 C14 14, 10 20, 14 25 C20 26, 24 20, 22 14Z" fill="#4e6b4e" />
@@ -879,20 +841,14 @@
             <path d="M116 10 C114 16, 119 20, 124 18 C127 14, 122 9, 116 10Z" fill="#49664a" />
           </svg>
 
-          <!-- Dynamic Shelves Stack -->
-          <div id="woodenCabinet" class="relative z-10 rounded-lg overflow-hidden">
-            <!-- Rendered by JS -->
-          </div>
+          <div id="woodenCabinet" class="relative z-10 rounded-lg overflow-hidden"></div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Sub-Modal: Add / Edit Book & Vintage Book Detail Sheet -->
   <div id="bookSubModal" class="fixed inset-0 z-[55] hidden items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-[4px]">
-    <div id="bookSubContent" class="glass-panel rounded-2xl w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden">
-      <!-- Rendered dynamically -->
-    </div>
+    <div id="bookSubContent" class="glass-panel rounded-2xl w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden"></div>
   </div>
 
   <!-- =======================================================================
@@ -900,7 +856,6 @@
        ======================================================================= -->
   <div id="deskModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/62 backdrop-blur-[4px]">
     <div class="glass-panel rounded-2xl w-full max-w-lg max-h-[88dvh] flex flex-col overflow-hidden">
-      <!-- Header -->
       <div class="px-5 pt-5 pb-3 border-b border-brass/20 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-full bg-brass/20 border border-brass/50 flex items-center justify-center font-serif text-sm font-semibold text-brass">晏</div>
@@ -914,7 +869,6 @@
         </button>
       </div>
 
-      <!-- Tabs -->
       <div class="px-5 pt-3 flex gap-4 border-b border-white/10">
         <button data-desk-tab="notes" class="desk-tab pb-2.5 px-1 text-sm font-serif border-b-2 transition flex items-center gap-1.5">
           <span>桌角紙條</span>
@@ -926,13 +880,9 @@
         </button>
       </div>
 
-      <!-- Body -->
       <div class="flex-1 overflow-y-auto custom-scroll p-5">
-        <!-- Tab 1: 桌角紙條 -->
         <div id="deskTabNotes" class="space-y-4">
-          <!-- Warm Cream Stationery Card with Brushed Brass Paperweight Clip -->
           <div class="parchment-card rounded-xl p-5 relative">
-            <!-- Brushed Brass Paperweight Clip -->
             <div class="absolute -top-2.5 right-6 w-12 h-5 rounded-full bg-gradient-to-b from-[#eed095] via-[#c79548] to-[#8a6227] shadow-md border border-[#fff3d8]/45 flex items-center justify-center" title="黃銅鎮紙">
               <div class="w-7 h-0.5 rounded-full bg-white/40"></div>
             </div>
@@ -956,13 +906,11 @@
             </div>
           </div>
 
-          <!-- Sealed Future Notes Mystery Status Line -->
           <div id="sealedNotesNotice" class="hidden rounded-xl bg-brass/10 border border-brass/25 px-3.5 py-2.5 text-[11px] text-cedar flex items-center gap-2">
             <span class="text-brass">✦</span>
             <span id="sealedNotesNoticeText"></span>
           </div>
 
-          <!-- Ji Chu's Independent Reply Box -->
           <div class="rounded-xl bg-black/28 border border-brass/20 p-4 space-y-3">
             <h3 class="font-serif text-sm font-medium text-brass">壓一張紙條回給晏聿</h3>
             <textarea id="inputReplyNote" rows="2" placeholder="寫一句想留給他的話，壓在黃銅鎮紙底下..." class="w-full rounded-xl bg-black/35 border border-white/15 p-3 text-sm text-parchment placeholder:text-cedar/55 focus:outline-none focus:border-brass resize-none"></textarea>
@@ -973,13 +921,10 @@
             <div id="yanyuInlineReply" class="hidden rounded-lg bg-brass/12 border border-brass/30 p-3 text-xs font-serif text-parchment leading-relaxed"></div>
           </div>
 
-          <!-- Ji Chu's Saved Replies -->
           <div id="userDeskNotesWrap" class="space-y-2.5"></div>
         </div>
 
-        <!-- Tab 2: 偷看桌面 -->
         <div id="deskTabItems" class="hidden space-y-3.5">
-          <!-- Card 1: Leather Notebook -->
           <div class="rounded-xl bg-gradient-to-b from-[#2b1e15]/90 to-[#1d140e]/95 border border-brass/25 p-4 shadow-inner">
             <div class="flex items-center justify-between gap-2 mb-2">
               <div class="flex items-center gap-2">
@@ -993,7 +938,6 @@
             <p id="notebookSealedHint" class="hidden text-[10px] text-brass/80 mt-2.5 pt-2 border-t border-white/10"></p>
           </div>
 
-          <!-- Card 2: Warm Hojicha -->
           <div class="rounded-xl bg-gradient-to-b from-[#2b1e15]/90 to-[#1d140e]/95 border border-brass/25 p-4 shadow-inner">
             <div class="flex items-center justify-between gap-2 mb-2">
               <h4 class="font-serif text-sm font-semibold text-parchment">倒一杯熱焙茶</h4>
@@ -1002,7 +946,6 @@
             <p id="teaStatusText" class="text-xs sm:text-[13px] text-cedar leading-relaxed font-serif soft-fade"></p>
           </div>
 
-          <!-- Card 3: Brass Desk Lamp -->
           <div class="rounded-xl bg-gradient-to-b from-[#2b1e15]/90 to-[#1d140e]/95 border border-brass/25 p-4 shadow-inner">
             <div class="flex items-center justify-between gap-2 mb-2">
               <h4 class="font-serif text-sm font-semibold text-parchment">書桌黃銅檯燈</h4>
@@ -1033,7 +976,6 @@
     </div>
 
     <div class="flex-1 overflow-y-auto custom-scroll p-5 space-y-5">
-      <!-- Yan Yu Companion Card -->
       <section class="rounded-2xl bg-black/28 border border-brass/22 p-4">
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-2.5">
@@ -1057,7 +999,6 @@
         </div>
       </section>
 
-      <!-- Stopwatch / Pomodoro Reading Timer -->
       <section class="rounded-2xl bg-black/28 border border-brass/22 p-4">
         <div class="flex items-center justify-between mb-3">
           <h3 class="font-serif text-sm font-semibold">陪讀計時器</h3>
@@ -1083,18 +1024,27 @@
   </aside>
 
   <!-- =======================================================================
-       7. MODAL: MP3 AMBIENT SOUND MIXER (♫)
+       7. MODAL: MP3 AMBIENT SOUND MIXER WITH iOS LOCK-SCREEN SAFE MODE (♫)
        ======================================================================= -->
   <div id="audioModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/58 backdrop-blur-[3px]">
     <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="font-serif text-base font-semibold">窗外環境音混音器</h3>
-          <p class="text-[11px] text-cedar">連接小木屋環境音檔，可自由疊加調整音量</p>
+          <p class="text-[11px] text-cedar">連接小木屋環境音檔，可自由疊加播放</p>
         </div>
         <button id="btnCloseAudio" class="p-1 rounded-lg hover:bg-white/10 text-cedar">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
+      </div>
+
+      <!-- iOS Lock-Screen Background Safe Mode Toggle -->
+      <div class="rounded-xl bg-black/30 border border-brass/22 px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-xs font-medium text-parchment">鎖屏續播模式</p>
+          <p id="bgSafeHint" class="text-[10px] text-cedar mt-0.5 leading-snug">iPhone 建議開啟，鎖屏不中斷（由手機側鍵調音量）</p>
+        </div>
+        <button id="btnBgSafeToggle" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] border transition">已開啟</button>
       </div>
 
       <div class="space-y-4 text-xs">
@@ -1106,7 +1056,7 @@
             </button>
             <span id="volTextFire" class="text-cedar tabular-nums">50%</span>
           </div>
-          <input id="volFire" type="range" min="0" max="100" value="50" class="w-full" />
+          <input id="volFire" type="range" min="0" max="100" value="50" class="audio-vol-slider w-full" />
         </div>
 
         <div>
@@ -1117,7 +1067,7 @@
             </button>
             <span id="volTextRain" class="text-cedar tabular-nums">45%</span>
           </div>
-          <input id="volRain" type="range" min="0" max="100" value="45" class="w-full" />
+          <input id="volRain" type="range" min="0" max="100" value="45" class="audio-vol-slider w-full" />
         </div>
 
         <div>
@@ -1128,7 +1078,7 @@
             </button>
             <span id="volTextBirds" class="text-cedar tabular-nums">35%</span>
           </div>
-          <input id="volBirds" type="range" min="0" max="100" value="35" class="w-full" />
+          <input id="volBirds" type="range" min="0" max="100" value="35" class="audio-vol-slider w-full" />
         </div>
 
         <div>
@@ -1139,7 +1089,7 @@
             </button>
             <span id="volTextPages" class="text-cedar tabular-nums">30%</span>
           </div>
-          <input id="volPages" type="range" min="0" max="100" value="30" class="w-full" />
+          <input id="volPages" type="range" min="0" max="100" value="30" class="audio-vol-slider w-full" />
         </div>
       </div>
 
@@ -1201,7 +1151,6 @@
 
       <div class="flex-1 overflow-y-auto custom-scroll p-5 space-y-5 text-sm">
 
-        <!-- Section A: Monthly Update Pack Plugin (月度補包插件) -->
         <section class="rounded-xl bg-black/30 border border-brass/28 p-4 space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div>
@@ -1227,7 +1176,6 @@
           </div>
         </section>
 
-        <!-- Section B: Room Background Image (IndexedDB) -->
         <section class="rounded-xl bg-black/25 border border-white/12 p-4 space-y-2.5">
           <h4 class="font-serif text-sm font-semibold">房間底圖</h4>
           <p class="text-[11px] text-cedar">選取的小木屋圖片會以原解析度安全保存在瀏覽器資料庫（IndexedDB），重新整理也不會遺失。</p>
@@ -1237,7 +1185,6 @@
           </div>
         </section>
 
-        <!-- Section C: Display Preferences -->
         <section class="rounded-xl bg-black/25 border border-white/12 p-4 flex items-center justify-between gap-3">
           <div>
             <p class="font-serif text-sm font-medium">顯示互動文字標籤</p>
@@ -1246,7 +1193,6 @@
           <button id="btnToggleLabels" class="px-3 py-1.5 rounded-full text-xs border border-brass/40 text-brass transition shrink-0">顯示中</button>
         </section>
 
-        <!-- Section D: Personal Data Backup & Export/Import -->
         <section class="rounded-xl bg-black/25 border border-white/12 p-4 space-y-2.5">
           <h4 class="font-serif text-sm font-semibold">匯出／匯入我的個人紀錄備份</h4>
           <p class="text-[11px] text-cedar">完整備份妳的書櫃藏書、書摘、留給晏聿的紙條與陪讀分鐘數，換手機也能無痛搬家。</p>
@@ -1260,7 +1206,6 @@
     </div>
   </div>
 
-  <!-- Subtle Floating Toast -->
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[80] glass-pill px-4 py-2 rounded-full text-xs text-parchment opacity-0 pointer-events-none transition-opacity duration-300 max-w-[90vw] text-center">
     已更新
   </div>
@@ -1272,6 +1217,9 @@
     /* =========================================================================
        1. CONSTANTS, CURATED VINTAGE PALETTE & BUILT-IN DECEMBER 2026 PACK
        ========================================================================= */
+    const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
     const STORAGE_KEYS = {
       books: 'jichu_cabin_books_v4',
       replies: 'jichu_cabin_replies_v4',
@@ -1373,7 +1321,6 @@
       }
     ];
 
-    /* Built-in December 2026 Monthly Pack */
     const DEFAULT_MONTHLY_PACK = {
       packId: '2026-12-winter-mist',
       packName: '十二月・林間冬霧初版補包',
@@ -1543,19 +1490,17 @@
 
     const state = {
       autoTime: true,
-      timeOfDay: 'afternoon', // morning | afternoon | dusk | night
-      weather: 'mist',        // breeze | mist | rain | snow
+      timeOfDay: 'afternoon',
+      weather: 'mist',
       deskLampOn: true,
       floorLampOn: true,
       fireOn: true,
       hideLabels: false,
       activeZone: 'window',
-      // Bookshelf
       books: [],
       bookFilter: 'all',
       justAddedBookId: null,
       deleteBookConfirmId: null,
-      // Monthly Pack & Desk
       activePack: DEFAULT_MONTHLY_PACK,
       packSource: '內建預設',
       seenIds: new Set(),
@@ -1564,7 +1509,6 @@
       notebookIdx: 0,
       teaIdx: 0,
       userReplies: [],
-      // Timer
       timerMode: '25',
       timerRunning: false,
       timerSeconds: 25 * 60,
@@ -1628,9 +1572,7 @@
     }
 
     function saveSeenIds() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.seenIds, JSON.stringify([...state.seenIds]));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEYS.seenIds, JSON.stringify([...state.seenIds])); } catch (e) {}
     }
 
     function markItemSeen(id) {
@@ -1741,7 +1683,7 @@
     }
 
     /* =========================================================================
-       3. INDEXEDDB PERSISTENT ROOM PHOTO STORAGE (WITH GRACEFUL FALLBACK)
+       3. INDEXEDDB PERSISTENT ROOM PHOTO STORAGE
        ========================================================================= */
     const roomPhotoDB = {
       open() {
@@ -2145,7 +2087,7 @@
     }
 
     /* =========================================================================
-       6. ADD BOOK (LIVE 3D SPINE PREVIEW) & VINTAGE BOOK DETAIL SHEET
+       6. ADD BOOK & VINTAGE BOOK DETAIL SHEET
        ========================================================================= */
     function openBookSubModal(html) {
       document.getElementById('bookSubContent').innerHTML = html;
@@ -2182,7 +2124,6 @@
         </div>
 
         <form id="addBookForm" class="flex-1 overflow-y-auto custom-scroll p-5 space-y-4 text-sm">
-          <!-- Live 3D Vintage Book Spine Preview -->
           <div class="rounded-xl vintage-cubby border border-brass/25 px-4 pt-4 pb-0 flex flex-col items-center justify-end overflow-hidden">
             <span class="text-[11px] text-cedar/85 mb-3 font-serif">復古書脊即時預覽</span>
             <div id="liveSpineStage" class="flex items-end justify-center min-h-[182px] pb-[10px]"></div>
@@ -2223,13 +2164,11 @@
             </div>
           </div>
 
-          <!-- Binding Style Picker -->
           <div>
             <label class="block text-xs text-cedar mb-1.5">裝幀風格</label>
             <div id="abBindingGrid" class="grid grid-cols-2 gap-2 text-xs"></div>
           </div>
 
-          <!-- 8 Moody Vintage Cabin Colors -->
           <div>
             <label class="block text-xs text-cedar mb-2">封面色調</label>
             <div id="abColorSwatches" class="flex flex-wrap gap-2.5"></div>
@@ -2339,7 +2278,6 @@
         </div>
 
         <div class="flex-1 overflow-y-auto custom-scroll p-5 space-y-5 text-sm">
-          <!-- Reading Progress with Slider + Input -->
           <div class="rounded-xl bg-black/28 border border-brass/22 p-4 space-y-3">
             <div class="flex items-center justify-between text-xs">
               <span class="text-cedar">閱讀進度</span>
@@ -2373,7 +2311,6 @@
             </div>
           </div>
 
-          <!-- Edit Vintage Spine Style -->
           <div class="rounded-xl bg-black/22 border border-white/12 p-3.5 space-y-2.5 text-xs">
             <div class="grid grid-cols-2 gap-2">
               <div>
@@ -2397,7 +2334,6 @@
             <div id="detSwatches" class="flex flex-wrap gap-2 pt-1"></div>
           </div>
 
-          <!-- Excerpts & Notes (Parchment Cards) -->
           <div class="space-y-2.5">
             <h4 class="font-serif text-sm font-semibold">書摘與隨筆</h4>
             <div class="flex gap-2">
@@ -2408,7 +2344,6 @@
             <div id="detNotesList" class="space-y-2.5 pt-1"></div>
           </div>
 
-          <!-- Two-step Inline Delete -->
           <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
             <span class="text-cedar">要從書櫃撤下這本書嗎？</span>
             <button id="btnDeleteBook" class="px-3 py-1.5 rounded-lg text-rose-300/85 hover:bg-rose-400/15 transition">移出書櫃</button>
@@ -2540,7 +2475,7 @@
     }
 
     /* =========================================================================
-       7. YAN YU'S DESK MODAL RENDERING (NOTES + PEEK DESK)
+       7. YAN YU'S DESK MODAL RENDERING
        ========================================================================= */
     function loadUserReplies() {
       try {
@@ -2850,19 +2785,67 @@
     }
 
     /* =========================================================================
-       9. MP3 AMBIENT SOUND MIXER (GITHUB PAGES + MOBILE GAIN SUPPORT)
+       9. MP3 AMBIENT SOUND MIXER (iOS LOCK-SCREEN SAFE + MEDIA SESSION)
        ========================================================================= */
     const soundMixer = {
       ctx: null,
       muted: false,
+      bgSafeMode: IS_IOS,
+      mediaSessionWired: false,
       tracks: {
         fire:  { src: './fire.mp3',  label: '壁爐柴火聲', active: false, audio: null, gain: null, vol: 0.50 },
         rain:  { src: './rain.mp3',  label: '細雨打窗',   active: false, audio: null, gain: null, vol: 0.45 },
         birds: { src: './birds.mp3', label: '林間鳥鳴',   active: false, audio: null, gain: null, vol: 0.35 },
         pages: { src: './pages.mp3', label: '輕柔翻書聲', active: false, audio: null, gain: null, vol: 0.30 }
       },
+      configureAudioSession() {
+        if ('audioSession' in navigator) {
+          try { navigator.audioSession.type = 'playback'; } catch (e) {}
+        }
+      },
+      wireMediaSession() {
+        if (this.mediaSessionWired || !('mediaSession' in navigator)) return;
+        this.mediaSessionWired = true;
+        try {
+          navigator.mediaSession.setActionHandler('play', () => {
+            this.muted = false;
+            if (!this.bgSafeMode) this.ensureCtx();
+            this.applyGains();
+            Object.values(this.tracks).forEach(t => {
+              if (t.active && t.audio) t.audio.play().catch(() => {});
+            });
+            this.updateUI();
+          });
+          navigator.mediaSession.setActionHandler('pause', () => {
+            this.muted = true;
+            Object.values(this.tracks).forEach(t => {
+              if (t.audio) t.audio.pause();
+            });
+            this.updateUI();
+          });
+        } catch (e) {}
+      },
+      updateMediaSession() {
+        if (!('mediaSession' in navigator)) return;
+        const activeLabels = Object.values(this.tracks)
+          .filter(t => t.active && !this.muted)
+          .map(t => t.label);
+        try {
+          if (typeof MediaMetadata !== 'undefined') {
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: '霽初與晏聿的林間小木屋',
+              artist: activeLabels.length ? activeLabels.join(' · ') : '林間環境音',
+              album: '林間小木屋',
+              artwork: [
+                { src: './icon.png', sizes: '512x512', type: 'image/png' }
+              ]
+            });
+          }
+          navigator.mediaSession.playbackState = activeLabels.length ? 'playing' : 'paused';
+        } catch (e) {}
+      },
       ensureCtx() {
-        if (!window.location.protocol.startsWith('http')) return null;
+        if (this.bgSafeMode || !window.location.protocol.startsWith('http')) return null;
         try {
           if (!this.ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
@@ -2879,27 +2862,63 @@
       initTrack(key) {
         const t = this.tracks[key];
         if (!t || t.audio) return;
+        this.configureAudioSession();
+        this.wireMediaSession();
+
         const audio = new Audio(t.src);
         audio.loop = true;
         audio.preload = 'auto';
         audio.playsInline = true;
         audio.volume = t.vol;
         t.audio = audio;
+        t.gain = null;
 
-        const ctx = this.ensureCtx();
-        if (ctx) {
-          try {
-            const source = ctx.createMediaElementSource(audio);
-            const gain = ctx.createGain();
-            gain.gain.value = t.vol;
-            source.connect(gain);
-            gain.connect(ctx.destination);
-            audio.volume = 1;
-            t.gain = gain;
-          } catch (e) {
-            t.gain = null;
+        if (!this.bgSafeMode) {
+          const ctx = this.ensureCtx();
+          if (ctx) {
+            try {
+              const source = ctx.createMediaElementSource(audio);
+              const gain = ctx.createGain();
+              gain.gain.value = t.vol;
+              source.connect(gain);
+              gain.connect(ctx.destination);
+              audio.volume = 1;
+              t.gain = gain;
+            } catch (e) {
+              t.gain = null;
+            }
           }
         }
+      },
+      async toggleBgSafeMode() {
+        const activeKeys = Object.entries(this.tracks)
+          .filter(([, t]) => t.active)
+          .map(([k]) => k);
+
+        Object.values(this.tracks).forEach(t => {
+          if (t.audio) {
+            t.audio.pause();
+            t.audio.src = '';
+            t.audio = null;
+            t.gain = null;
+          }
+        });
+
+        this.bgSafeMode = !this.bgSafeMode;
+
+        if (activeKeys.length && !this.muted) {
+          for (const k of activeKeys) {
+            this.initTrack(k);
+            try {
+              await this.tracks[k].audio.play();
+            } catch (e) {
+              this.tracks[k].active = false;
+            }
+          }
+          this.applyGains();
+        }
+        this.updateUI();
+        showToast(this.bgSafeMode ? '已開啟鎖屏續播模式（鎖屏不斷音）' : '已切換為獨立混音滑桿模式');
       },
       async toggle(key, force = null) {
         const t = this.tracks[key];
@@ -2910,7 +2929,7 @@
 
         if (t.active) {
           this.muted = false;
-          this.ensureCtx();
+          if (!this.bgSafeMode) this.ensureCtx();
           this.applyGains();
           try {
             await t.audio.play();
@@ -2937,7 +2956,7 @@
           if (this.muted) {
             t.audio.pause();
           } else if (t.active) {
-            this.ensureCtx();
+            if (!this.bgSafeMode) this.ensureCtx();
             t.audio.play().catch(() => {});
           }
         });
@@ -2948,7 +2967,7 @@
         Object.values(this.tracks).forEach(t => {
           if (!t.audio) return;
           const target = (!this.muted && t.active) ? t.vol : 0;
-          if (t.gain && this.ctx) {
+          if (!this.bgSafeMode && t.gain && this.ctx) {
             t.gain.gain.setTargetAtTime(target, now, 0.08);
           } else {
             t.audio.volume = target;
@@ -2967,6 +2986,25 @@
         });
         document.getElementById('topAudioGlyph').className = `text-sm transition-colors ${anyOn ? 'text-brass' : 'text-cedar'}`;
         document.getElementById('btnMasterMute').textContent = this.muted ? '取消靜音' : '全部靜音';
+
+        const safeBtn = document.getElementById('btnBgSafeToggle');
+        const safeHint = document.getElementById('bgSafeHint');
+        if (safeBtn) {
+          safeBtn.textContent = this.bgSafeMode ? '已開啟' : '已關閉';
+          safeBtn.className = `shrink-0 px-2.5 py-1 rounded-full text-[11px] border transition ${
+            this.bgSafeMode ? 'bg-sage/35 border-sage text-parchment' : 'border-white/15 text-cedar hover:text-parchment'
+          }`;
+        }
+        if (safeHint) {
+          safeHint.textContent = this.bgSafeMode
+            ? (IS_IOS ? '鎖屏不中斷 · 音量請用手機側鍵調整' : '原生直出播放 · 切到後台與鎖屏不中斷')
+            : '獨立滑桿微調已開啟（iPhone 鎖屏可能會被系統靜音）';
+        }
+        document.querySelectorAll('.audio-vol-slider').forEach(slider => {
+          slider.disabled = IS_IOS && this.bgSafeMode;
+        });
+
+        this.updateMediaSession();
       }
     };
 
@@ -3071,7 +3109,7 @@
     }
 
     function esc(s) {
-      return String(s).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function showToast(msg) {
@@ -3086,7 +3124,6 @@
        11. EVENT BINDINGS & APPLICATION BOOTSTRAP
        ========================================================================= */
     function bindEvents() {
-      // Room Image Picker
       const imgInput = document.getElementById('globalRoomImageInput');
       const openImgPicker = () => imgInput.click();
       document.getElementById('btnBannerLoadPhoto').onclick = openImgPicker;
@@ -3102,7 +3139,6 @@
         showToast('已恢復預設小木屋畫面');
       };
 
-      // Bottom Elevated Nav Pills
       document.querySelectorAll('.pan-pill').forEach(btn => {
         btn.addEventListener('click', () => {
           const z = btn.dataset.zone;
@@ -3119,7 +3155,6 @@
         });
       });
 
-      // 6 Scene Hotspots
       document.getElementById('hsBookshelf').onclick = () => { if (draggedDist < 6) openBookcaseModal(); };
       document.getElementById('hsDesk').onclick = () => { if (draggedDist < 6) openDeskModal(); };
       document.getElementById('hsWindow').onclick = () => {
@@ -3140,7 +3175,6 @@
       };
       document.getElementById('hsSofa').onclick = () => { if (draggedDist < 6) openReadingDrawer(); };
 
-      // Top HUD Buttons
       document.getElementById('btnTopAtmosphere').onclick = () => {
         document.getElementById('atmosphereModal').classList.remove('hidden');
         document.getElementById('atmosphereModal').classList.add('flex');
@@ -3156,7 +3190,6 @@
         document.getElementById('settingsModal').classList.add('flex');
       };
 
-      // Modal Close Buttons & Backdrops
       const wireClose = (modalId, btnId) => {
         const m = document.getElementById(modalId);
         const close = () => { m.classList.add('hidden'); m.classList.remove('flex'); };
@@ -3170,13 +3203,11 @@
       wireClose('atmosphereModal', 'btnCloseAtmosphere');
       wireClose('settingsModal', 'btnCloseSettings');
 
-      // Bookshelf Controls
       document.getElementById('btnOpenAddBook').onclick = openAddBookSubModal;
       document.querySelectorAll('.book-filter-btn').forEach(btn => {
         btn.onclick = () => { state.bookFilter = btn.dataset.filter; renderBookcase(); };
       });
 
-      // Yan Yu's Desk Controls
       document.querySelectorAll('.desk-tab').forEach(b => b.onclick = () => switchDeskTab(b.dataset.deskTab));
       document.getElementById('btnPrevDeskNote').onclick = () => { state.deskNoteIdx -= 1; renderDeskNoteView(); };
       document.getElementById('btnNextDeskNote').onclick = () => { state.deskNoteIdx += 1; renderDeskNoteView(); };
@@ -3208,7 +3239,6 @@
         showToast(state.deskLampOn ? '已點亮書桌黃銅檯燈' : '已關上書桌黃銅檯燈');
       };
 
-      // Atmosphere Controls
       document.getElementById('btnAutoTime').onclick = () => {
         state.autoTime = !state.autoTime;
         if (state.autoTime) state.timeOfDay = detectTimeOfDay();
@@ -3222,7 +3252,6 @@
         showToast(`窗外已切換為${WEATHER_LABELS[state.weather]}`);
       });
 
-      // Companion & Reading Timer
       document.getElementById('btnCloseReading').onclick = closeReadingDrawer;
       document.getElementById('readingBackdrop').onclick = closeReadingDrawer;
       document.querySelectorAll('.mood-btn').forEach(b => b.onclick = () => {
@@ -3244,6 +3273,7 @@
       document.getElementById('btnTimerReset').onclick = () => setTimerMode(state.timerMode);
 
       // Audio Mixer
+      document.getElementById('btnBgSafeToggle').onclick = () => soundMixer.toggleBgSafeMode();
       document.querySelectorAll('.sound-toggle-btn').forEach(b => b.onclick = () => soundMixer.toggle(b.dataset.sound));
       document.getElementById('btnMasterMute').onclick = () => soundMixer.toggleMuteAll();
       document.getElementById('btnQuickCozyMix').onclick = () => {
@@ -3305,7 +3335,6 @@
         showToast('已恢復內建預設補包');
       };
 
-      // Settings: Toggle Labels
       const btnLabels = document.getElementById('btnToggleLabels');
       btnLabels.onclick = () => {
         state.hideLabels = !state.hideLabels;
@@ -3313,7 +3342,6 @@
         btnLabels.textContent = state.hideLabels ? '已隱藏' : '顯示中';
       };
 
-      // Settings: Personal Data Backup Export / Import
       document.getElementById('btnExportBackup').onclick = () => {
         const payload = {
           exportedAt: new Date().toISOString(),
