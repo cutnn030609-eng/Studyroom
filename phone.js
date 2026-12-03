@@ -62,7 +62,7 @@
   }
 
   function getCurrentMonthKey() {
-    return getTodayIsoDate().slice(0, 7); // YYYY-MM
+    return getTodayIsoDate().slice(0, 7);
   }
 
   const phoneState = {
@@ -77,7 +77,7 @@
     draftPhotoData: '',
     deleteConfirmId: null,
     // Accounting
-    expenses: [], // { id, date: 'YYYY-MM-DD', category, payment: 'cash'|'card', amount, note, createdAt }
+    expenses: [], // { id, date, category, payment: 'cash'|'card', amount, note, createdAt }
     accTab: 'daily', // 'daily' | 'summary'
     accMonth: getCurrentMonthKey(),
     accDraftDate: getTodayIsoDate(),
@@ -219,7 +219,7 @@
   }
 
   /* =========================================================================
-     3. YAN YU REMARKS (EARRINGS & OPTIONAL MONTHLY LEDGER GLANCE)
+     3. YAN YU REMARKS (EARRINGS & MONTHLY LEDGER GLANCE)
      ========================================================================= */
   function getSavedApiConfig() {
     try {
@@ -265,7 +265,12 @@
         }
       ];
       if (match) {
-        parts.push({ inlineData: { mimeType: match[1], data: match[2] } });
+        parts.push({
+          inlineData: {
+            mimeType: match[1],
+            data: match[2]
+          }
+        });
       }
 
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
@@ -454,7 +459,6 @@
       .earring-thumb-card:active {
         transform: scale(0.96);
       }
-      /* Distinct Payment Ink Colors (Cash vs Credit Card) */
       .pay-cash-light { color: #197856; }
       .pay-card-light { color: #2f5fb3; }
       .pay-cash-dark  { color: #5eead4; }
@@ -705,7 +709,6 @@
         </div>
 
         <div class="grid grid-cols-3 gap-y-5 gap-x-3 pt-2 pb-4">
-          <!-- App 1: 耳環輪值 -->
           <button id="appIconEarrings" class="pink-app-btn flex flex-col items-center gap-1.5">
             <div class="pink-app-icon" style="background: ${isDark ? 'linear-gradient(145deg, #4a3139, #2f1f24)' : 'linear-gradient(145deg, #fff5f7, #f4c6d2)'};">
               <svg class="w-8 h-8 ${isDark ? 'text-[#f3a8bc]' : 'text-[#b85d75]'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -717,7 +720,6 @@
             <span class="text-[11px] font-medium ${textTone}">耳環輪值</span>
           </button>
 
-          <!-- App 2: 隨手記帳 -->
           <button id="appIconAccounting" class="pink-app-btn flex flex-col items-center gap-1.5">
             <div class="pink-app-icon" style="background: ${isDark ? 'linear-gradient(145deg, #46342a, #2c2019)' : 'linear-gradient(145deg, #fff9f0, #f5dec0)'};">
               <svg class="w-7 h-7 ${isDark ? 'text-[#f3c48d]' : 'text-[#9e6632]'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -730,7 +732,6 @@
             <span class="text-[11px] font-medium ${textTone}">隨手記帳</span>
           </button>
 
-          <!-- App 3: 手機設定 -->
           <button id="appIconSettings" class="pink-app-btn flex flex-col items-center gap-1.5">
             <div class="pink-app-icon" style="background: ${isDark ? 'linear-gradient(145deg, #3b2d32, #251c1f)' : 'linear-gradient(145deg, #f8f2f4, #dfd0d5)'};">
               <svg class="w-7 h-7 ${isDark ? 'text-[#e3c8d0]' : 'text-[#6b525a]'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -1088,7 +1089,6 @@
     const cashColorClass = isDark ? 'pay-cash-dark' : 'pay-cash-light';
     const cardColorClass = isDark ? 'pay-card-dark' : 'pay-card-light';
 
-    // Filter expenses for selected month
     const monthItems = phoneState.expenses
       .filter(x => (x.date || '').startsWith(phoneState.accMonth))
       .sort((a, b) => {
@@ -1096,7 +1096,6 @@
         return (b.createdAt || 0) - (a.createdAt || 0);
       });
 
-    // Monthly totals
     let monthTotal = 0;
     let cashTotal = 0;
     let cardTotal = 0;
@@ -1114,7 +1113,6 @@
       }
     });
 
-    // Group by date for Daily view
     const dayGroups = [];
     const dayMap = new Map();
     monthItems.forEach(item => {
@@ -1133,7 +1131,6 @@
 
     body.innerHTML = `
       <div class="flex-1 flex flex-col ${appBg} backdrop-blur-md overflow-hidden">
-        <!-- Top Bar -->
         <div class="px-4 py-2.5 border-b ${navBg} flex items-center justify-between shrink-0">
           <button id="btnBackHomeFromAcc" class="text-xs ${backBtnTone} font-medium flex items-center gap-1">
             <span>‹</span><span>桌面</span>
@@ -1146,33 +1143,25 @@
           <span class="text-[11px] font-serif font-semibold ${backBtnTone} tabular-nums">${fmtMoney(monthTotal)}</span>
         </div>
 
-        <!-- Sub-Tab Switcher -->
         <div class="px-3.5 pt-2.5 pb-1 shrink-0">
           <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl ${isDark ? 'bg-[#170f12]' : 'bg-[#f4e4e9]'} text-xs">
             <button type="button" data-acc-tab="daily" class="acc-subtab-btn py-1.5 rounded-lg font-serif font-medium transition ${
-              phoneState.accTab === 'daily'
-                ? 'pink-btn-primary'
-                : subTone
+              phoneState.accTab === 'daily' ? 'pink-btn-primary' : subTone
             }">記一筆＆日計</button>
             <button type="button" data-acc-tab="summary" class="acc-subtab-btn py-1.5 rounded-lg font-serif font-medium transition ${
-              phoneState.accTab === 'summary'
-                ? 'pink-btn-primary'
-                : subTone
+              phoneState.accTab === 'summary' ? 'pink-btn-primary' : subTone
             }">月度總結</button>
           </div>
         </div>
 
-        <!-- Scrollable Body -->
         <div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3.5">
           ${phoneState.accTab === 'daily' ? `
-            <!-- Quick Add Expense Card -->
             <div class="${cardClass} rounded-2xl p-3 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-serif text-xs font-semibold ${headingTone}">新增花費</span>
                 <input id="accDateInput" type="date" value="${phoneState.accDraftDate}" class="px-2 py-0.5 rounded-lg border text-[11px] tabular-nums focus:outline-none ${inputClass}" />
               </div>
 
-              <!-- 4 Categories -->
               <div class="grid grid-cols-4 gap-1.5">
                 ${EXPENSE_CATEGORIES.map(cat => {
                   const active = phoneState.accDraftCat === cat;
@@ -1183,7 +1172,6 @@
                 }).join('')}
               </div>
 
-              <!-- Payment Method (Color-Coded) + Amount -->
               <div class="flex items-center gap-1.5">
                 <button type="button" data-pay="cash" class="acc-pay-btn px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold transition shrink-0 ${
                   phoneState.accDraftPay === 'cash'
@@ -1200,14 +1188,12 @@
                 <input id="accAmountInput" type="number" inputmode="numeric" min="1" placeholder="金額" class="w-full min-w-0 px-2.5 py-1.5 rounded-xl border text-xs font-semibold tabular-nums focus:outline-none ${inputClass}" />
               </div>
 
-              <!-- Note + Save -->
               <div class="flex items-center gap-1.5">
                 <input id="accNoteInput" type="text" placeholder="備註（例如：午餐、咖啡、車票…選填）" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border text-xs focus:outline-none ${inputClass}" />
                 <button id="btnAddExpense" type="button" class="pink-btn-primary px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0">記下來</button>
               </div>
             </div>
 
-            <!-- Color Legend -->
             <div class="flex items-center justify-between px-1 text-[10px]">
               <span class="${subTone}">每日明細（自動加總當日花費）</span>
               <div class="flex items-center gap-2.5 font-medium">
@@ -1216,7 +1202,6 @@
               </div>
             </div>
 
-            <!-- Daily Grouped List -->
             ${dayGroups.length === 0 ? `
               <div class="rounded-2xl border border-dashed ${isDark ? 'border-[#493039] text-[#b899a3]' : 'border-[#e4c1cb] text-[#84626c]'} py-8 px-4 text-center text-xs">
                 ${formatMonthLabel(phoneState.accMonth)} 還沒有記帳紀錄，在上面填個金額就能開始記囉
@@ -1250,7 +1235,6 @@
               </div>
             `).join('')}
           ` : `
-            <!-- MONTHLY SUMMARY TAB -->
             <div class="${cardClass} rounded-2xl p-4 space-y-3">
               <div class="flex items-baseline justify-between">
                 <div>
@@ -1263,7 +1247,6 @@
                 </div>
               </div>
 
-              <!-- Cash vs Credit Card Totals -->
               <div class="grid grid-cols-2 gap-2 pt-2 border-t ${isDark ? 'border-[#4a313a]' : 'border-[#edd2da]'}">
                 <div class="rounded-xl p-2.5 ${isDark ? 'bg-[#182925]/80 border border-[#2c4f46]' : 'bg-[#eef9f4] border border-[#cdeadd]'}">
                   <div class="text-[10px] font-medium ${cashColorClass}">● 現金支付合計</div>
@@ -1276,7 +1259,6 @@
               </div>
             </div>
 
-            <!-- 4 Categories Breakdown -->
             <div class="${cardClass} rounded-2xl p-3.5 space-y-3">
               <h4 class="font-serif text-xs font-semibold ${headingTone}">四項分類總結</h4>
               <div class="space-y-2.5">
@@ -1300,7 +1282,6 @@
               </div>
             </div>
 
-            <!-- Optional Yan Yu Glance -->
             <div class="${cardClass} rounded-2xl p-3.5 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-serif text-xs font-semibold ${headingTone}">晏聿的隨手備註</span>
@@ -1319,7 +1300,6 @@
       </div>
     `;
 
-    // Bind Accounting Events
     document.getElementById('btnBackHomeFromAcc').onclick = () => {
       phoneState.screen = 'home';
       renderPhoneScreen();
@@ -1474,7 +1454,6 @@
         </div>
 
         <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
-          <!-- Theme Mode Switcher -->
           <div class="${cardClass} rounded-2xl p-3.5 space-y-2.5">
             <div>
               <h4 class="font-serif text-xs font-semibold ${headingTone}">外觀顯示模式</h4>
@@ -1507,7 +1486,6 @@
             </div>
           </div>
 
-          <!-- Wallpaper Section -->
           <div class="${cardClass} rounded-2xl p-3.5 space-y-3">
             <div>
               <h4 class="font-serif text-xs font-semibold ${headingTone}">更改手機桌布</h4>
@@ -1540,10 +1518,9 @@
             ` : ''}
           </div>
 
-          <!-- Collection Info -->
           <div class="${cardClass} rounded-2xl p-3.5 space-y-1.5">
             <h4 class="font-serif text-xs font-semibold ${headingTone}">本機資料狀態</h4>
-            <p class="text-[11px] ${subTone]">
+            <p class="text-[11px] ${subTone}">
               已登錄 <span class="font-semibold ${backBtnTone}">${phoneState.earrings.length}</span> 副耳飾、累積 <span class="font-semibold ${backBtnTone}">${phoneState.expenses.length}</span> 筆記帳紀錄，均保存在本機資料庫中。
             </p>
           </div>
