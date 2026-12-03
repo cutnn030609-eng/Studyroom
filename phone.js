@@ -1,5 +1,5 @@
 /* ============================================================================
- * phone.js — 霽初的淡粉色手機（訊息 ＋ 月曆連動 ＋ 耳環輪值 ＋ 隨手記帳 ＋ 深淺色 ＋ 桌布）
+ * phone.js — 霽初的淡粉色手機（訊息 ＋ 月曆前後兩月限制 ＋ 耳環雙向移動 ＋ 記帳 ＋ 深淺色 ＋ 桌布）
  * ============================================================================ */
 
 (function () {
@@ -84,6 +84,27 @@
 
   function getCurrentMonthKey() {
     return getTodayIsoDate().slice(0, 7);
+  }
+
+  function shiftMonthKey(ym, delta) {
+    const [yStr, mStr] = ym.split('-');
+    const d = new Date(Number(yStr), Number(mStr) - 1 + delta, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function getCalendarMonthBounds() {
+    const base = getCurrentMonthKey();
+    return {
+      minMonth: shiftMonthKey(base, -2),
+      maxMonth: shiftMonthKey(base, 2)
+    };
+  }
+
+  function clampCalendarMonth(ym) {
+    const { minMonth, maxMonth } = getCalendarMonthBounds();
+    if (ym < minMonth) return minMonth;
+    if (ym > maxMonth) return maxMonth;
+    return ym;
   }
 
   function getNowHHMM() {
@@ -922,6 +943,11 @@ ${ctx.promptBlock}`;
     return '$' + val.toLocaleString('zh-TW');
   }
 
+  function formatMonthLabel(ym) {
+    const [y, m] = ym.split('-');
+    return `${y}年${parseInt(m, 10)}月`;
+  }
+
   function updatePhoneClock() {
     const now = new Date();
     const hh = String(now.getHours()).padStart(2, '0');
@@ -966,6 +992,7 @@ ${ctx.promptBlock}`;
     applyPhoneWallpaper();
     updatePhoneClock();
     phoneState.isOpen = true;
+    phoneState.calMonth = clampCalendarMonth(phoneState.calMonth);
     phoneState.deleteConfirmId = null;
     phoneState.accDelConfirmId = null;
     phoneState.accDelMonthConfirm = false;
@@ -1118,6 +1145,7 @@ ${ctx.promptBlock}`;
       renderPhoneScreen();
     };
     document.getElementById('appIconCalendar').onclick = () => {
+      phoneState.calMonth = clampCalendarMonth(phoneState.calMonth);
       phoneState.screen = 'calendar';
       renderPhoneScreen();
     };
@@ -1335,19 +1363,8 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     9. APP 2: CALENDAR & PRESENCE (月曆 · 自由標題＋自選色點＋時段＋週循環)
+     9. APP 2: CALENDAR & PRESENCE (月曆 · 限前後兩個月＋自由標題＋色點)
      ========================================================================= */
-  function shiftMonthKey(ym, delta) {
-    const [yStr, mStr] = ym.split('-');
-    const d = new Date(Number(yStr), Number(mStr) - 1 + delta, 1);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-  }
-
-  function formatMonthLabel(ym) {
-    const [y, m] = ym.split('-');
-    return `${y}年${parseInt(m, 10)}月`;
-  }
-
   function getSavedTitlePresets() {
     const seen = new Map();
     phoneState.events.forEach(ev => {
@@ -1369,6 +1386,11 @@ ${ctx.promptBlock}`;
     const inputClass = isDark
       ? 'bg-[#170f12] border-[#4c333c] text-[#f8eaee] placeholder:text-[#9c7d87] focus:border-[#e598ab]'
       : 'bg-white border-[#e6c7d0] text-[#36262b] placeholder:text-[#a3858e] focus:border-[#cf7b91]';
+
+    const { minMonth, maxMonth } = getCalendarMonthBounds();
+    phoneState.calMonth = clampCalendarMonth(phoneState.calMonth);
+    const canGoPrev = phoneState.calMonth > minMonth;
+    const canGoNext = phoneState.calMonth < maxMonth;
 
     const todayStr = getTodayIsoDate();
     const isOutNow = phoneState.presence.date === todayStr && phoneState.presence.mode === 'out';
@@ -1401,9 +1423,13 @@ ${ctx.promptBlock}`;
             <span>‹</span><span>桌面</span>
           </button>
           <div class="flex items-center gap-2">
-            <button id="btnPrevCalMonth" class="w-6 h-6 rounded-full hover:bg-black/10 text-xs flex items-center justify-center ${subTone}">‹</button>
+            <button id="btnPrevCalMonth" ${canGoPrev ? '' : 'disabled'} class="w-6 h-6 rounded-full text-xs flex items-center justify-center ${
+              canGoPrev ? `hover:bg-black/10 ${subTone}` : 'opacity-25 cursor-not-allowed ' + subTone
+            }">‹</button>
             <span class="font-serif text-xs font-semibold ${headingTone} tabular-nums">${formatMonthLabel(phoneState.calMonth)}</span>
-            <button id="btnNextCalMonth" class="w-6 h-6 rounded-full hover:bg-black/10 text-xs flex items-center justify-center ${subTone}">›</button>
+            <button id="btnNextCalMonth" ${canGoNext ? '' : 'disabled'} class="w-6 h-6 rounded-full text-xs flex items-center justify-center ${
+              canGoNext ? `hover:bg-black/10 ${subTone}` : 'opacity-25 cursor-not-allowed ' + subTone
+            }">›</button>
           </div>
           <button id="btnJumpCalToday" class="text-[11px] ${backBtnTone} font-medium">今天</button>
         </div>
@@ -1459,6 +1485,9 @@ ${ctx.promptBlock}`;
                 `;
               }).join('')}
             </div>
+            <p class="text-[9px] ${subTone} text-center pt-1.5 opacity-80">
+              顯示範圍：${parseInt(minMonth.slice(5), 10)}月 ～ ${parseInt(maxMonth.slice(5), 10)}月（前後各兩個月）
+            </p>
           </div>
 
           <div class="flex items-center justify-between px-0.5">
@@ -1588,19 +1617,20 @@ ${ctx.promptBlock}`;
     };
 
     document.getElementById('btnPrevCalMonth').onclick = () => {
-      phoneState.calMonth = shiftMonthKey(phoneState.calMonth, -1);
+      if (!canGoPrev) return;
+      phoneState.calMonth = clampCalendarMonth(shiftMonthKey(phoneState.calMonth, -1));
       renderPhoneScreen();
     };
 
     document.getElementById('btnNextCalMonth').onclick = () => {
-      phoneState.calMonth = shiftMonthKey(phoneState.calMonth, 1);
+      if (!canGoNext) return;
+      phoneState.calMonth = clampCalendarMonth(shiftMonthKey(phoneState.calMonth, 1));
       renderPhoneScreen();
     };
 
     document.getElementById('btnJumpCalToday').onclick = () => {
       const td = getTodayIsoDate();
-      phoneState.calToday = td;
-      phoneState.calMonth = td.slice(0, 7);
+      phoneState.calMonth = clampCalendarMonth(td.slice(0, 7));
       phoneState.calSelectedDate = td;
       renderPhoneScreen();
     };
@@ -1761,7 +1791,7 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     10. APP 3: EARRINGS ROTATION (每週耳環輪值)
+     10. APP 3: EARRINGS ROTATION (每週耳環輪值 · 支援單副雙向自由移動)
      ========================================================================= */
   function renderEarringsApp(body) {
     const isDark = phoneState.themeMode === 'dark';
@@ -1820,7 +1850,7 @@ ${ctx.promptBlock}`;
             <div class="flex items-center justify-between gap-2">
               <div>
                 <h4 class="font-serif text-xs font-semibold ${headingTone}">本週搭配挑選</h4>
-                <p class="text-[10px] ${subTone} mt-0.5">只挑一副耳飾 · 整盒輪完才重新洗牌</p>
+                <p class="text-[10px] ${subTone} mt-0.5">點照片左上角 ↓ / ↑ 可自由上下移動</p>
               </div>
               <button id="btnPickWeeklyEarring" class="pink-btn-primary px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">
                 ✦ 本週搭配
@@ -1862,7 +1892,7 @@ ${ctx.promptBlock}`;
           <div class="space-y-2">
             <div class="flex items-center justify-between px-0.5">
               <h4 class="font-serif text-xs font-semibold ${headingTone}">本輪待戴（${unwornList.length} 副）</h4>
-              <span class="text-[10px] ${subTone}">點右上 ✕ 可移除</span>
+              <span class="text-[10px] ${subTone}">↓ 移至已戴 · ✕ 移除</span>
             </div>
             ${unwornList.length === 0 ? `
               <div class="rounded-xl ${emptyBoxClass} border py-4 text-center text-[11px]">
@@ -1873,6 +1903,9 @@ ${ctx.promptBlock}`;
                 ${unwornList.map(item => `
                   <div class="earring-thumb-card group bg-white" data-earring-id="${item.id}">
                     <img src="${item.imageData}" alt="${escHtml(item.note || '耳環')}" class="w-full h-full object-cover" />
+                    <button type="button" data-move-id="${item.id}" data-move-to="worn" title="手動移到已戴過" class="move-earring-btn absolute top-1 left-1 w-5 h-5 rounded-full bg-[#cf7b91]/90 hover:bg-[#b85d75] text-white text-[10px] font-bold flex items-center justify-center shadow">
+                      ↓
+                    </button>
                     ${item.note ? `<span class="absolute bottom-0 inset-x-0 bg-black/55 text-white text-[9px] px-1.5 py-0.5 truncate">${escHtml(item.note)}</span>` : ''}
                     <button type="button" data-del-id="${item.id}" class="del-earring-btn absolute top-1 right-1 w-5 h-5 rounded-full bg-black/55 text-white text-[10px] flex items-center justify-center">
                       ${phoneState.deleteConfirmId === item.id ? '!' : '✕'}
@@ -1890,16 +1923,17 @@ ${ctx.promptBlock}`;
             </div>
             ${wornList.length === 0 ? `
               <div class="rounded-xl ${emptyBoxClass} border py-3 text-center text-[10px]">
-                挑中的耳環會暫時移到這裡休息，等整輪戴完才會一起回去
+                挑中或手動下移的耳環會暫時在這裡，點 ↑ 可隨時單獨放回待戴區
               </div>
             ` : `
               <div class="grid grid-cols-3 gap-2">
                 ${wornList.map(item => `
-                  <div class="earring-thumb-card opacity-85 bg-white" data-earring-id="${item.id}">
+                  <div class="earring-thumb-card opacity-88 bg-white" data-earring-id="${item.id}">
                     <img src="${item.imageData}" alt="${escHtml(item.note || '已戴過耳環')}" class="w-full h-full object-cover" />
-                    <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#472d35]/85 text-[#fce9ee] text-[8px]">
-                      ${item.id === phoneState.currentPickId ? '本週' : '已戴過'}
-                    </span>
+                    <button type="button" data-move-id="${item.id}" data-move-to="unworn" title="放回待戴區" class="move-earring-btn absolute top-1 left-1 px-1.5 h-5 rounded-full bg-[#472d35]/88 hover:bg-[#cf7b91] text-[#fce9ee] text-[9px] font-medium flex items-center justify-center gap-0.5 shadow">
+                      <span>↑</span>${item.id === phoneState.currentPickId ? '<span>本週</span>' : ''}
+                    </button>
+                    ${item.note ? `<span class="absolute bottom-0 inset-x-0 bg-black/55 text-white text-[9px] px-1.5 py-0.5 truncate">${escHtml(item.note)}</span>` : ''}
                     <button type="button" data-del-id="${item.id}" class="del-earring-btn absolute top-1 right-1 w-5 h-5 rounded-full bg-black/55 text-white text-[10px] flex items-center justify-center">
                       ${phoneState.deleteConfirmId === item.id ? '!' : '✕'}
                     </button>
@@ -2025,6 +2059,32 @@ ${ctx.promptBlock}`;
         notifyToast('已把所有耳環放回待戴區');
       };
     }
+
+    body.querySelectorAll('.move-earring-btn').forEach(btn => {
+      btn.onclick = async e => {
+        e.stopPropagation();
+        const id = btn.dataset.moveId;
+        const target = btn.dataset.moveTo;
+        const item = phoneState.earrings.find(x => x.id === id);
+        if (!item) return;
+
+        if (target === 'worn') {
+          item.worn = true;
+          notifyToast('已手動移到「本輪已戴過」');
+        } else {
+          item.worn = false;
+          item.isCurrentPick = false;
+          if (phoneState.currentPickId === id) {
+            phoneState.currentPickId = null;
+            phoneState.currentRemark = '';
+          }
+          notifyToast('已放回「本輪待戴」');
+        }
+        phoneState.deleteConfirmId = null;
+        await saveEarrings();
+        renderPhoneScreen();
+      };
+    });
 
     body.querySelectorAll('.del-earring-btn').forEach(btn => {
       btn.onclick = async e => {
