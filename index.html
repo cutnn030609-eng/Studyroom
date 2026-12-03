@@ -251,25 +251,12 @@
       z-index: 30;
     }
 
-    /* =========================================================================
-       EXQUISITE VINTAGE SEMI-REALISTIC BOOKSHELF ARCHITECTURE
-       ========================================================================= */
+    /* Vintage Semi-Realistic Bookshelf */
     .vintage-cabinet-shell {
       position: relative;
       background:
-        repeating-linear-gradient(
-          90deg,
-          rgba(255, 222, 175, 0.025) 0px,
-          rgba(255, 222, 175, 0.025) 1px,
-          transparent 1px,
-          transparent 7px
-        ),
-        repeating-linear-gradient(
-          0deg,
-          rgba(0, 0, 0, 0.14) 0px,
-          transparent 2px,
-          transparent 14px
-        ),
+        repeating-linear-gradient(90deg, rgba(255, 222, 175, 0.025) 0px, rgba(255, 222, 175, 0.025) 1px, transparent 1px, transparent 7px),
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.14) 0px, transparent 2px, transparent 14px),
         linear-gradient(145deg, #4b3220 0%, #342114 48%, #22150d 100%);
       border: 4px solid #593c26;
       box-shadow:
@@ -282,13 +269,7 @@
       position: relative;
       background:
         radial-gradient(ellipse 84% 48% at 50% 0%, rgba(246, 198, 122, 0.22) 0%, rgba(235, 175, 92, 0.06) 52%, transparent 100%),
-        repeating-linear-gradient(
-          90deg,
-          rgba(255, 225, 180, 0.015) 0px,
-          rgba(255, 225, 180, 0.015) 2px,
-          transparent 2px,
-          transparent 18px
-        ),
+        repeating-linear-gradient(90deg, rgba(255, 225, 180, 0.015) 0px, rgba(255, 225, 180, 0.015) 2px, transparent 2px, transparent 18px),
         linear-gradient(180deg, #160e09 0%, #21150d 46%, #180f0a 100%);
       box-shadow:
         inset 0 16px 26px rgba(0, 0, 0, 0.78),
@@ -312,13 +293,7 @@
       position: relative;
       height: 18px;
       background:
-        repeating-linear-gradient(
-          0deg,
-          rgba(255, 226, 184, 0.03) 0px,
-          rgba(255, 226, 184, 0.03) 1px,
-          transparent 1px,
-          transparent 4px
-        ),
+        repeating-linear-gradient(0deg, rgba(255, 226, 184, 0.03) 0px, rgba(255, 226, 184, 0.03) 1px, transparent 1px, transparent 4px),
         linear-gradient(180deg, #745136 0%, #583b25 28%, #3c2717 80%, #27180d 100%);
       border-top: 1px solid rgba(250, 218, 170, 0.34);
       border-bottom: 2px solid #120b06;
@@ -335,9 +310,7 @@
       animation: candleFlame 2.2s ease-in-out infinite;
     }
 
-    /* =========================================================================
-       3D SEMI-REALISTIC VINTAGE HARDCOVER BOOK SPINES
-       ========================================================================= */
+    /* 3D Vintage Book Spines */
     .v-book {
       position: relative;
       display: flex;
@@ -364,15 +337,7 @@
       inset: 0;
       border-radius: inherit;
       pointer-events: none;
-      background:
-        linear-gradient(
-          90deg,
-          rgba(0, 0, 0, 0.28) 0%,
-          rgba(255, 245, 225, 0.22) 14%,
-          rgba(255, 245, 225, 0.05) 38%,
-          rgba(0, 0, 0, 0.04) 64%,
-          rgba(0, 0, 0, 0.42) 100%
-        );
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0%, rgba(255, 245, 225, 0.22) 14%, rgba(255, 245, 225, 0.05) 38%, rgba(0, 0, 0, 0.04) 64%, rgba(0, 0, 0, 0.42) 100%);
       z-index: 2;
     }
 
@@ -611,9 +576,7 @@
 </head>
 <body>
 
-  <!-- =======================================================================
-       1. PANORAMIC 5:4 FOREST CABIN STAGE
-       ======================================================================= -->
+  <!-- 1. PANORAMIC 5:4 FOREST CABIN STAGE -->
   <div id="cabinViewport" aria-label="霽初與晏聿的林間小木屋">
     <div id="cabinStage">
       <img id="cabinBgImg" alt="霽初與晏聿的林間小木屋" draggable="false" />
@@ -721,9 +684,7 @@
     </div>
   </div>
 
-  <!-- =======================================================================
-       2. TOP HUD & FALLBACK IMAGE PROMPT PILL
-       ======================================================================= -->
+  <!-- 2. TOP HUD -->
   <header class="fixed top-3 left-3 right-3 z-30 flex items-center justify-between gap-2 pointer-events-none">
     <button id="btnTopAtmosphere" class="glass-pill pointer-events-auto rounded-full px-3.5 py-2 flex items-center gap-2 text-xs sm:text-sm text-parchment hover:bg-white/10 transition">
       <span class="w-2 h-2 rounded-full bg-brass inline-block"></span>
@@ -739,9 +700,10 @@
 
       <button id="btnTopCompanion" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center font-serif text-sm font-semibold text-brass hover:bg-brass/15 transition relative" title="晏聿的陪讀角落與計時器" aria-label="晏聿陪讀">
         <span>晏</span>
+        <span id="topPresenceDot" class="absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full bg-emerald-400 border border-espresso"></span>
       </button>
 
-      <button id="btnTopSettings" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center text-parchment hover:bg-white/10 transition" title="小木屋設定與月度補包" aria-label="設定">
+      <button id="btnTopSettings" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center text-parchment hover:bg-white/10 transition" title="小木屋設定與連線" aria-label="設定">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3" />
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
@@ -767,9 +729,7 @@
   <input id="globalRoomImageInput" type="file" accept="image/*" class="hidden" />
   <input id="backupImportInput" type="file" accept="application/json,.json" class="hidden" />
 
-  <!-- =======================================================================
-       3. ELEVATED BOTTOM QUICK-NAVIGATION CAPSULE BAR
-       ======================================================================= -->
+  <!-- 3. ELEVATED BOTTOM NAV -->
   <nav id="bottomNav" class="glass-pill rounded-full p-1 flex items-center gap-1 text-xs" aria-label="視角快速切換">
     <button data-zone="bookshelf" data-pan="0" class="pan-pill px-3 py-1.5 rounded-full transition font-serif">書櫃</button>
     <button data-zone="desk" data-pan="0.30" class="pan-pill px-3 py-1.5 rounded-full transition font-serif">書桌</button>
@@ -777,9 +737,7 @@
     <button data-zone="reading" data-pan="1" class="pan-pill px-3 py-1.5 rounded-full transition font-serif">閱讀區</button>
   </nav>
 
-  <!-- =======================================================================
-       4. MODAL: EXQUISITE VINTAGE SEMI-REALISTIC BOOKSHELF (原木大書櫃)
-       ======================================================================= -->
+  <!-- 4. MODAL: 原木大書櫃 -->
   <div id="bookcaseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-5 bg-black/72 backdrop-blur-[5px]">
     <div class="w-full max-w-[480px] max-h-[90dvh] flex flex-col glass-panel rounded-2xl overflow-hidden">
       <div class="px-4 sm:px-5 pt-4 pb-3 border-b border-brass/25 bg-espresso/75">
@@ -851,20 +809,21 @@
     <div id="bookSubContent" class="glass-panel rounded-2xl w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden"></div>
   </div>
 
-  <!-- =======================================================================
-       5. MODAL: 晏聿的書桌 (桌角紙條 + 偷看桌面)
-       ======================================================================= -->
+  <!-- 5. MODAL: 晏聿的書桌 (桌角紙條 + 偷看桌面) -->
   <div id="deskModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/62 backdrop-blur-[4px]">
     <div class="glass-panel rounded-2xl w-full max-w-lg max-h-[88dvh] flex flex-col overflow-hidden">
       <div class="px-5 pt-5 pb-3 border-b border-brass/20 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-full bg-brass/20 border border-brass/50 flex items-center justify-center font-serif text-sm font-semibold text-brass">晏</div>
-          <div>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-full bg-brass/20 border border-brass/50 flex items-center justify-center font-serif text-sm font-semibold text-brass shrink-0 relative">
+            <span>晏</span>
+            <span id="deskPresenceDot" class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-espresso"></span>
+          </div>
+          <div class="min-w-0">
             <h2 class="font-serif text-base sm:text-lg font-semibold tracking-wide">晏聿的書桌</h2>
-            <p id="deskPackSubtitle" class="text-[11px] text-cedar">窗邊舊原木桌 · 黃銅檯燈留著餘溫</p>
+            <p id="deskLiveSubtitle" class="text-[11px] text-cedar truncate">窗邊舊原木桌 · 黃銅檯燈留著餘溫</p>
           </div>
         </div>
-        <button id="btnCloseDesk" class="p-1.5 rounded-lg hover:bg-white/10 text-cedar hover:text-parchment transition" aria-label="關閉書桌">
+        <button id="btnCloseDesk" class="p-1.5 rounded-lg hover:bg-white/10 text-cedar hover:text-parchment transition shrink-0" aria-label="關閉書桌">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
@@ -881,6 +840,7 @@
       </div>
 
       <div class="flex-1 overflow-y-auto custom-scroll p-5">
+        <!-- Tab 1: 桌角紙條 -->
         <div id="deskTabNotes" class="space-y-4">
           <div class="parchment-card rounded-xl p-5 relative">
             <div class="absolute -top-2.5 right-6 w-12 h-5 rounded-full bg-gradient-to-b from-[#eed095] via-[#c79548] to-[#8a6227] shadow-md border border-[#fff3d8]/45 flex items-center justify-center" title="黃銅鎮紙">
@@ -889,16 +849,18 @@
 
             <div class="flex items-center justify-between text-[11px] text-[#786147] mb-3">
               <div class="flex items-center gap-2">
-                <span id="deskNoteDateStamp" class="font-serif">12月2日 留字</span>
+                <span id="deskNoteDateStamp" class="font-serif">今日留字</span>
                 <span id="deskNoteNewTag" class="hidden px-1.5 py-0.5 rounded text-[9px] font-bold tracking-wider bg-[#8f382e] text-[#f9efe0]">NEW</span>
               </div>
-              <span id="deskNoteCounter" class="tabular-nums">1 / 6</span>
+              <span id="deskNoteCounter" class="tabular-nums">1 / 1</span>
             </div>
 
             <p id="deskNoteText" class="font-serif text-[15px] leading-relaxed min-h-[84px] soft-fade"></p>
 
-            <div class="mt-4 pt-3 border-t border-[#d8c7ab] flex items-center justify-between gap-2">
-              <span class="font-serif text-xs text-[#786147] italic">—— 晏聿</span>
+            <div class="mt-4 pt-3 border-t border-[#d8c7ab] flex items-center justify-between gap-2 flex-wrap">
+              <button id="btnCheckNewNote" class="font-serif text-xs text-[#786147] hover:text-[#2a2018] underline decoration-dotted underline-offset-4 transition">
+                看看有沒有新紙條
+              </button>
               <div class="flex items-center gap-1.5">
                 <button id="btnPrevDeskNote" class="px-3 py-1.5 rounded-lg border border-[#b9a384] text-[#453525] text-xs hover:bg-black/5 transition">上一張</button>
                 <button id="btnNextDeskNote" class="px-3.5 py-1.5 rounded-lg bg-[#2a2018] text-[#f4ead5] text-xs font-medium hover:opacity-90 transition">下一張</button>
@@ -906,17 +868,15 @@
             </div>
           </div>
 
-          <div id="sealedNotesNotice" class="hidden rounded-xl bg-brass/10 border border-brass/25 px-3.5 py-2.5 text-[11px] text-cedar flex items-center gap-2">
-            <span class="text-brass">✦</span>
-            <span id="sealedNotesNoticeText"></span>
-          </div>
-
           <div class="rounded-xl bg-black/28 border border-brass/20 p-4 space-y-3">
-            <h3 class="font-serif text-sm font-medium text-brass">壓一張紙條回給晏聿</h3>
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-serif text-sm font-medium text-brass">壓一張紙條回給晏聿</h3>
+              <span id="replyEngineBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-cedar">離線腦庫</span>
+            </div>
             <textarea id="inputReplyNote" rows="2" placeholder="寫一句想留給他的話，壓在黃銅鎮紙底下..." class="w-full rounded-xl bg-black/35 border border-white/15 p-3 text-sm text-parchment placeholder:text-cedar/55 focus:outline-none focus:border-brass resize-none"></textarea>
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] text-cedar">獨立保存在本機，更換補包也不會遺失</span>
-              <button id="btnSaveReplyNote" class="px-4 py-1.5 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition">壓在桌角</button>
+              <span id="replyPresenceHint" class="text-[11px] text-cedar">他就在屋裡，壓下紙條很快就會看到</span>
+              <button id="btnSaveReplyNote" class="px-4 py-1.5 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition shrink-0">壓在桌角</button>
             </div>
             <div id="yanyuInlineReply" class="hidden rounded-lg bg-brass/12 border border-brass/30 p-3 text-xs font-serif text-parchment leading-relaxed"></div>
           </div>
@@ -924,18 +884,32 @@
           <div id="userDeskNotesWrap" class="space-y-2.5"></div>
         </div>
 
+        <!-- Tab 2: 偷看桌面 -->
         <div id="deskTabItems" class="hidden space-y-3.5">
+          <div class="rounded-xl bg-gradient-to-b from-[#2b1e15]/90 to-[#1d140e]/95 border border-brass/25 p-4 shadow-inner space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h4 class="font-serif text-sm font-semibold text-parchment">今天桌上放了什麼</h4>
+                <p id="deskItemsMoodHint" class="text-[10px] text-cedar mt-0.5">順手瞄一眼他剛才留下的生活痕跡</p>
+              </div>
+              <button id="btnRefreshDeskItems" class="text-[11px] px-2.5 py-1 rounded-lg bg-white/10 hover:bg-brass/20 text-cedar hover:text-brass transition">再瞄一眼</button>
+            </div>
+            <div id="todayDeskItemsList" class="space-y-2.5"></div>
+          </div>
+
           <div class="rounded-xl bg-gradient-to-b from-[#2b1e15]/90 to-[#1d140e]/95 border border-brass/25 p-4 shadow-inner">
             <div class="flex items-center justify-between gap-2 mb-2">
-              <div class="flex items-center gap-2">
-                <h4 class="font-serif text-sm font-semibold text-parchment">翻開皮革筆記本</h4>
+              <div class="flex items-center gap-2 min-w-0">
+                <h4 class="font-serif text-sm font-semibold text-parchment truncate">翻開皮革手帳</h4>
                 <span id="nbNewTag" class="hidden px-1.5 py-0.5 rounded text-[9px] font-bold bg-brass text-espresso">NEW</span>
               </div>
-              <button id="btnFlipNotebook" class="text-[11px] px-3 py-1 rounded-lg bg-brass/20 text-brass hover:bg-brass/30 transition">再翻一頁</button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="btnCheckNewNotebook" class="text-[11px] px-2.5 py-1 rounded-lg border border-white/15 text-cedar hover:text-brass hover:border-brass/40 transition">看新頁</button>
+                <button id="btnFlipNotebook" class="text-[11px] px-3 py-1 rounded-lg bg-brass/20 text-brass hover:bg-brass/30 transition">再翻一頁</button>
+              </div>
             </div>
-            <p id="notebookMeta" class="text-[10px] text-cedar/80 mb-1.5"></p>
+            <p id="notebookMeta" class="text-[10px] text-cedar/85 mb-1.5"></p>
             <p id="notebookEntryText" class="text-xs sm:text-[13px] text-parchment/90 leading-relaxed font-serif soft-fade"></p>
-            <p id="notebookSealedHint" class="hidden text-[10px] text-brass/80 mt-2.5 pt-2 border-t border-white/10"></p>
           </div>
 
           <div class="rounded-xl bg-gradient-to-b from-[#2b1e15]/90 to-[#1d140e]/95 border border-brass/25 p-4 shadow-inner">
@@ -960,9 +934,7 @@
     </div>
   </div>
 
-  <!-- =======================================================================
-       6. SLIDE-OVER DRAWER: 沙發閱讀區 · 晏聿陪讀與計時器
-       ======================================================================= -->
+  <!-- 6. SLIDE-OVER DRAWER: 沙發閱讀區 · 晏聿陪讀 -->
   <div id="readingBackdrop" class="fixed inset-0 bg-black/55 backdrop-blur-[2px] z-40 hidden opacity-0 transition-opacity duration-300"></div>
   <aside id="readingDrawer" class="fixed top-0 right-0 h-full w-full max-w-md glass-panel z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
     <div class="p-5 border-b border-brass/20 flex items-center justify-between">
@@ -976,23 +948,35 @@
     </div>
 
     <div class="flex-1 overflow-y-auto custom-scroll p-5 space-y-5">
-      <section class="rounded-2xl bg-black/28 border border-brass/22 p-4">
-        <div class="flex items-center justify-between mb-3">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-full bg-brass/20 border border-brass/50 flex items-center justify-center font-serif text-sm text-brass">晏</div>
-            <div>
-              <h3 class="font-serif text-sm font-semibold">晏聿的陪讀角落</h3>
-              <p id="companionStatusText" class="text-[11px] text-cedar">正靠在書桌邊翻書，偶爾抬眼看妳</p>
+      <section class="rounded-2xl bg-black/28 border border-brass/22 p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-brass/20 border border-brass/50 flex items-center justify-center font-serif text-sm text-brass shrink-0 relative">
+              <span>晏</span>
+              <span id="companionPresenceDot" class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-espresso"></span>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h3 class="font-serif text-sm font-semibold">晏聿的陪讀角落</h3>
+                <span id="companionPresenceBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-sage/35 border border-sage/70 text-parchment">在屋裡</span>
+              </div>
+              <p id="companionStatusText" class="text-[11px] text-cedar mt-0.5 leading-snug">正靠在書桌邊翻書，偶爾抬眼看妳</p>
             </div>
           </div>
-          <button data-mood="call" class="mood-btn text-[11px] px-2.5 py-1 rounded-full bg-brass/20 text-brass hover:bg-brass/30 transition">喚一下晏聿</button>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btnRefreshActivity" class="w-7 h-7 rounded-full border border-white/15 hover:bg-white/10 text-cedar hover:text-brass flex items-center justify-center transition text-xs" title="看看他此刻在做什麼" aria-label="刷新近況">↻</button>
+            <button data-mood="call" class="mood-btn text-[11px] px-2.5 py-1 rounded-full bg-brass/20 text-brass hover:bg-brass/30 transition">喚一下晏聿</button>
+          </div>
         </div>
+
+        <p id="companionActivityDetail" class="text-[11px] text-cedar/90 bg-white/[0.03] border border-white/10 rounded-xl px-3 py-2 leading-relaxed"></p>
 
         <p id="companionWhisper" class="font-serif text-sm leading-relaxed text-parchment min-h-[68px] soft-fade">
           「毛毯搭在沙發扶手上，壁爐剛添過乾柴。不急著馬上翻頁，先靠著抱枕喘口氣也行。」
         </p>
 
-        <div class="flex flex-wrap gap-1.5 mt-3.5">
+        <div class="flex flex-wrap gap-1.5 pt-0.5">
           <button data-mood="daydream" class="mood-btn text-[11px] px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-brass/20 border border-white/10 transition">有點想發呆</button>
           <button data-mood="tired" class="mood-btn text-[11px] px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-brass/20 border border-white/10 transition">看累了</button>
           <button data-mood="lazy" class="mood-btn text-[11px] px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-brass/20 border border-white/10 transition">今天不想動</button>
@@ -1023,9 +1007,7 @@
     </div>
   </aside>
 
-  <!-- =======================================================================
-       7. MODAL: MP3 AMBIENT SOUND MIXER WITH iOS LOCK-SCREEN SAFE MODE (♫)
-       ======================================================================= -->
+  <!-- 7. MODAL: MP3 AMBIENT SOUND MIXER (♫) -->
   <div id="audioModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/58 backdrop-blur-[3px]">
     <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -1038,7 +1020,6 @@
         </button>
       </div>
 
-      <!-- iOS Lock-Screen Background Safe Mode Toggle -->
       <div class="rounded-xl bg-black/30 border border-brass/22 px-3.5 py-2.5 flex items-center justify-between gap-2">
         <div class="min-w-0">
           <p class="text-xs font-medium text-parchment">鎖屏續播模式</p>
@@ -1100,9 +1081,7 @@
     </div>
   </div>
 
-  <!-- =======================================================================
-       8. MODAL: TIME & WEATHER (落地窗)
-       ======================================================================= -->
+  <!-- 8. MODAL: TIME & WEATHER (落地窗) -->
   <div id="atmosphereModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-[3px]">
     <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -1137,9 +1116,7 @@
     </div>
   </div>
 
-  <!-- =======================================================================
-       9. MODAL: SETTINGS + MONTHLY UPDATE PACK PLUGIN + PERSONAL BACKUP (⚙️)
-       ======================================================================= -->
+  <!-- 9. MODAL: SETTINGS + YANYU BRAIN & OPTIONAL GEMINI API (⚙️) -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/65 backdrop-blur-[4px]">
     <div class="glass-panel rounded-2xl w-full max-w-lg max-h-[88dvh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-brass/20 flex items-center justify-between">
@@ -1154,25 +1131,41 @@
         <section class="rounded-xl bg-black/30 border border-brass/28 p-4 space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <h4 class="font-serif text-sm font-semibold text-brass flex items-center gap-1.5">
-                <span>✦ 月度補包插件</span>
-              </h4>
-              <p id="packStatusTitle" class="text-xs text-parchment mt-1 font-medium">十二月・林間冬霧初版補包</p>
-              <p id="packStatusDetail" class="text-[11px] text-cedar mt-0.5 leading-relaxed"></p>
+              <h4 class="font-serif text-sm font-semibold text-brass">✦ 晏聿的思考引擎與 API 連線</h4>
+              <p id="brainStatusDetail" class="text-[11px] text-cedar mt-1 leading-relaxed"></p>
             </div>
-            <span id="packSourceTag" class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-cedar shrink-0">內建預設</span>
+            <span id="apiModeBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-cedar shrink-0">離線腦庫</span>
           </div>
 
-          <div class="space-y-2 pt-1">
-            <label for="packPasteInput" class="block text-xs text-cedar">將晏聿寫好的本月補包貼在這裡，就會依日期悄悄解鎖：</label>
-            <textarea id="packPasteInput" rows="3" placeholder='貼上整段補包內容（以 { 開頭、} 結尾）...' class="w-full rounded-xl bg-black/40 border border-white/15 p-2.5 text-xs font-mono text-parchment placeholder:text-cedar/50 focus:outline-none focus:border-brass resize-none"></textarea>
-            <div id="packValidationMsg" class="hidden text-xs rounded-lg px-3 py-2"></div>
-            <div class="flex flex-wrap gap-2">
-              <button id="btnApplyPack" class="px-4 py-1.5 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition">放入本月補包</button>
-              <button id="btnCopyPackTemplate" class="px-3 py-1.5 rounded-xl border border-white/15 hover:bg-white/10 text-xs transition">複製空白補包範本</button>
-              <button id="btnRestoreDefaultPack" class="px-3 py-1.5 rounded-xl border border-white/15 hover:bg-white/10 text-xs text-cedar hover:text-parchment transition">恢復內建預設補包</button>
+          <div class="space-y-2.5 pt-1 text-xs">
+            <div>
+              <label for="apiKeyInput" class="block text-cedar mb-1">Gemini API 金鑰（選填 · 僅保存在妳的手機）</label>
+              <input id="apiKeyInput" type="password" autocomplete="off" placeholder="沒填也能用 yanyu.js 離線運作；填入即啟用即時回信與寫紙條" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-xs font-mono text-parchment placeholder:text-cedar/50 focus:outline-none focus:border-brass" />
             </div>
-            <p class="text-[10px] text-cedar/75">若日後架上 GitHub Pages，同資料夾放入 <code class="text-brass/90">yanyu_pack.json</code> 也會自動讀取。</p>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="apiModelInput" class="text-cedar">模型名稱</label>
+                <div class="flex gap-1">
+                  <button type="button" data-model="gemini-2.5-flash" class="model-preset-btn px-2 py-0.5 rounded bg-white/10 hover:bg-brass/20 text-[10px] text-cedar hover:text-brass transition">2.5 Flash</button>
+                  <button type="button" data-model="gemini-2.5-flash-lite" class="model-preset-btn px-2 py-0.5 rounded bg-white/10 hover:bg-brass/20 text-[10px] text-cedar hover:text-brass transition">2.5 Flash-Lite</button>
+                </div>
+              </div>
+              <input id="apiModelInput" type="text" value="gemini-2.5-flash" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-1.5 text-xs font-mono text-parchment focus:outline-none focus:border-brass" />
+            </div>
+
+            <div>
+              <label for="privatePersonaInput" class="block text-cedar mb-1">私密人設與相處補充（選填 · 只存本機、不上傳 GitHub）</label>
+              <textarea id="privatePersonaInput" rows="2" placeholder="例如：想讓他記住的私密暱稱、妳最近的近況或特別想聽他說的口氣..." class="w-full rounded-xl bg-black/40 border border-white/15 p-2.5 text-xs text-parchment placeholder:text-cedar/50 focus:outline-none focus:border-brass resize-none"></textarea>
+            </div>
+
+            <div id="apiStatusMsg" class="hidden text-xs rounded-lg px-3 py-2"></div>
+
+            <div class="flex flex-wrap gap-2 pt-0.5">
+              <button id="btnSaveApiConfig" class="px-4 py-1.5 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition">儲存設定</button>
+              <button id="btnTestApi" class="px-3 py-1.5 rounded-xl border border-brass/40 text-brass hover:bg-brass/15 text-xs transition">測試連線</button>
+              <button id="btnClearApiKey" class="px-3 py-1.5 rounded-xl border border-white/15 hover:bg-white/10 text-xs text-cedar hover:text-parchment transition">清除金鑰</button>
+            </div>
           </div>
         </section>
 
@@ -1195,7 +1188,7 @@
 
         <section class="rounded-xl bg-black/25 border border-white/12 p-4 space-y-2.5">
           <h4 class="font-serif text-sm font-semibold">匯出／匯入我的個人紀錄備份</h4>
-          <p class="text-[11px] text-cedar">完整備份妳的書櫃藏書、書摘、留給晏聿的紙條與陪讀分鐘數，換手機也能無痛搬家。</p>
+          <p class="text-[11px] text-cedar">完整備份妳的書櫃藏書、書摘、往來紙條、手帳與陪讀分鐘數（為保安全，API 金鑰不會寫進備份檔）。</p>
           <div class="flex flex-wrap gap-2 pt-1">
             <button id="btnExportBackup" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs transition">下載備份檔 (.json)</button>
             <button id="btnImportBackup" class="px-3.5 py-1.5 rounded-xl border border-white/15 hover:bg-white/10 text-xs transition">從備份檔還原</button>
@@ -1210,12 +1203,12 @@
     已更新
   </div>
 
-  <!-- =======================================================================
-       JAVASCRIPT ENGINE
-       ======================================================================= -->
+  <!-- External Persona & Routine Brain -->
+  <script src="./yanyu.js"></script>
+
   <script>
     /* =========================================================================
-       1. CONSTANTS, CURATED VINTAGE PALETTE & BUILT-IN DECEMBER 2026 PACK
+       1. CONSTANTS, FALLBACK BRAIN & STATE
        ========================================================================= */
     const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1224,10 +1217,70 @@
       books: 'jichu_cabin_books_v4',
       replies: 'jichu_cabin_replies_v4',
       readingLog: 'jichu_cabin_reading_v4',
-      customPack: 'jichu_cabin_pack_v4',
       seenIds: 'jichu_cabin_seen_v4',
-      fallbackImg: 'jichu_cabin_img_fb_v4'
+      fallbackImg: 'jichu_cabin_img_fb_v4',
+      deskNotes: 'jichu_cabin_live_notes_v1',
+      notebook: 'jichu_cabin_live_notebook_v1',
+      lifeState: 'jichu_cabin_life_state_v1',
+      apiConfig: 'jichu_cabin_api_cfg_v1'
     };
+
+    const FALLBACK_BRAIN = {
+      persona: {
+        name: '晏聿',
+        partnerName: '霽初',
+        systemPrompt: '你是晏聿，35歲，是霽初的年上伴侶，此刻與她在林間小木屋裡。性格理性沉穩、溫和引導、不說教。請用自然簡短的口語繁體中文回覆，不使用 Markdown 符號。'
+      },
+      schedules: {
+        morning: [{ id: 'fb-m', present: true, statusText: '正在窗邊慢慢溫著焙茶', activityDetail: '清晨天光透進來，他替鑄鐵壺換上新茶葉。', whispers: ['「早安，焙茶剛好不燙口，先歇一會兒吧。」'] }],
+        afternoon: [{ id: 'fb-a', present: true, statusText: '靠在原木書桌邊翻書，偶爾抬眼看妳', activityDetail: '午後天光柔和，他正安靜地翻著舊書。', whispers: ['「毛毯就在扶手上，不急著翻頁，先喘口氣也行。」'] }],
+        dusk: [{ id: 'fb-d', present: true, statusText: '剛替妳點亮沙發旁的暖黃立燈', activityDetail: '天色沉下來了，屋裡亮起暖黃的光。', whispers: ['「天色暗了，把立燈開著眼睛比較舒服。」'] }],
+        night: [{ id: 'fb-n', present: true, statusText: '開著黃銅檯燈看書，替妳守著這一屋安穩', activityDetail: '深夜的木屋很安靜，只剩壁爐與檯燈亮著。', whispers: ['「夜深了，看累了就早點歇著，我都在這兒。」'] }]
+      },
+      deskItems: [
+        { id: 'fb-i1', name: '隨手擱著的細框眼鏡', tag: '桌角小物', timeHint: 'any', desc: '鏡腳半摺著放在書頁旁，鏡片映著一點暖光。' },
+        { id: 'fb-i2', name: '半包烤燕麥餅乾', tag: '順手買的', timeHint: 'any', desc: '牛皮紙袋整齊反摺著，看書看餓了正好墊胃。' }
+      ],
+      dailyNotes: {
+        morning: ['「早安。茶壺溫在桌邊，不用急著馬上醒透。」'],
+        afternoon: ['「午後光線正好，翻兩頁書或靠著沙發發呆都算數。」'],
+        dusk: ['「傍晚降溫快，我把壁爐點暖了，記得蓋好毛毯。」'],
+        night: ['「夜深了別硬撐，眼睛酸了就把書合上歇一會兒。」'],
+        rain: ['「下雨天最適合躲在木屋裡聽雨發呆。」'],
+        snow: ['「外頭飄雪了，挑杯熱茶配壁爐火光吧。」'],
+        mist: ['「窗外松林起霧了，我多添了兩塊乾松木。」'],
+        breeze: ['「今天山裡難得放晴，窗邊的陽光很暖。」'],
+        away: ['「出門走半圈散步，茶溫在壺裡，很快回來。」']
+      },
+      notebookEntries: [
+        { id: 'fb-nb1', title: '關於屋裡的燈光', text: '工整的鋼筆字寫著：「以後屋裡只留落地窗的天光，入夜便點起壁爐和暖黃立燈。」' }
+      ],
+      teaNotes: ['微熱的焙茶順著鑄鐵壺口流進粗陶杯裡，炒茶焦香慢慢散開。'],
+      moodWhispers: {
+        present: {
+          daydream: ['「想發呆就發呆吧，我就在桌邊陪妳。」'],
+          tired: ['「看累了就閉眼歇一會兒，燈我替妳留著。」'],
+          lazy: ['「今天不想動就不動，待在這裡本身就夠了。」'],
+          call: ['「嗯？我在，怎麼了？」']
+        },
+        away: {
+          daydream: ['（他這會兒暫時不在屋裡，一個人聽著柴火發呆也挺自在。）'],
+          tired: ['（毛毯已經替妳搭在扶手上了，先閉眼歇一會兒吧。）'],
+          lazy: ['（沒人在旁邊看著，理直氣壯地把整張沙發佔滿也行。）'],
+          call: ['（他剛才出門去了，書桌角留著紙條，很快就會回來。）']
+        }
+      },
+      replyRules: [],
+      replyFallbacks: ['「收到了，我替妳把這張壓在黃銅鎮紙底下。」'],
+      awayReplyHints: ['（他這會兒還沒回屋，妳的紙條先妥妥壓在黃銅鎮紙底下了。）']
+    };
+
+    function getBrain() {
+      return (window.YANYU_DATA && typeof window.YANYU_DATA === 'object') ? window.YANYU_DATA : FALLBACK_BRAIN;
+    }
+    function hasExternalBrain() {
+      return Boolean(window.YANYU_DATA && typeof window.YANYU_DATA === 'object');
+    }
 
     const VINTAGE_COLORS = [
       { name: '勃艮第酒紅', hex: '#6e262c', light: false },
@@ -1253,11 +1306,9 @@
       thick:    { label: '厚精裝', width: 56 }
     };
 
-    const STATUS_LABELS = {
-      reading:  '閱讀中',
-      finished: '已讀完',
-      wishlist: '想讀'
-    };
+    const STATUS_LABELS = { reading: '閱讀中', finished: '已讀完', wishlist: '想讀' };
+    const TIME_LABELS = { morning: '清晨', afternoon: '午後', dusk: '黃昏', night: '深夜' };
+    const WEATHER_LABELS = { breeze: '晴朗微風', mist: '林間微霧', rain: '細雨打窗', snow: '靜夜小雪' };
 
     const STARTER_BOOKS = [
       {
@@ -1321,173 +1372,6 @@
       }
     ];
 
-    const DEFAULT_MONTHLY_PACK = {
-      packId: '2026-12-winter-mist',
-      packName: '十二月・林間冬霧初版補包',
-      notes: [
-        {
-          id: 'n-1201-a',
-          unlockDate: '2026-12-01',
-          text: '「小木屋剛整理妥當，壺裡溫著剛泡好的焙茶，剛好不燙口。不急著馬上翻書，先窩進毛毯裡喘口氣吧。」'
-        },
-        {
-          id: 'n-1201-b',
-          unlockDate: '2026-12-01',
-          text: '「挑這個靠窗的角度放書桌確實沒選錯——寫字寫累了一抬頭，穿過地毯就能看見縮在沙發裡發呆的妳。」'
-        },
-        {
-          id: 'n-1201-c',
-          unlockDate: '2026-12-01',
-          text: '「頭頂刺眼的燈我一盞都沒留，傍晚天色沉下來時點亮沙發旁的暖黃立燈就好，眼睛舒服些。」'
-        },
-        {
-          id: 'n-1202-a',
-          unlockDate: '2026-12-02',
-          text: '「又跑來翻我桌角壓著的紙條了？這回記得先瞄一眼手機電量，別再剩下 3% 還蹲在書桌邊跟紙條較勁。」'
-        },
-        {
-          id: 'n-1202-b',
-          unlockDate: '2026-12-02',
-          text: '「新換上的原木大書櫃挺襯這間屋子的，每多讀完一本就多添一道復古燙金書脊，慢慢擺滿也不遲。」'
-        },
-        {
-          id: 'n-1202-c',
-          unlockDate: '2026-12-02',
-          text: '「今天窗外的松林霧氣重，我往小黑壁爐裡多添了兩塊乾松木。要是什麼都不想做，聽著柴火響放空也算數。」'
-        },
-        {
-          id: 'n-1204',
-          unlockDate: '2026-12-04',
-          text: '「剛去林子邊走了半圈，風開始帶點十二月的冷意了。回屋順手把毛毯烘暖了些，進來記得蓋好膝頭。」'
-        },
-        {
-          id: 'n-1207',
-          unlockDate: '2026-12-07',
-          text: '「茶杯旁壓著兩塊微甜的烤燕麥餅乾，看書看餓了順手拿去墊墊胃，別又一發呆就忘了吃東西。」'
-        },
-        {
-          id: 'n-1210',
-          unlockDate: '2026-12-10',
-          text: '「這幾天若是提不起勁翻厚書，就挑書架上最薄的那本看個三頁。進書房是為了放鬆，不是來交作業的。」'
-        },
-        {
-          id: 'n-1214',
-          unlockDate: '2026-12-14',
-          text: '「半夜如果又睡不著，點開黃銅檯燈跟細雨聲陪自己待一會兒吧。不用急著數羊，我都在這兒。」'
-        },
-        {
-          id: 'n-1218',
-          unlockDate: '2026-12-18',
-          text: '「把妳前陣子提到想看的書記在筆記本裡了，等妳哪天逛進書櫃，隨時可以替它留一格位置。」'
-        },
-        {
-          id: 'n-1225',
-          unlockDate: '2026-12-25',
-          text: '「十二月下旬的雪落得特別安靜。今天窗外切去小雪配壁爐吧，給自己放個什麼都不用管的小假。」'
-        }
-      ],
-      notebook: [
-        {
-          id: 'nb-1201-a',
-          unlockDate: '2026-12-01',
-          text: '工整的鋼筆字寫著：「她偏愛溫厚不刺眼的木頭與大片窗景，不喜歡頭頂開大燈。以後屋裡只留落地窗的天光，入夜便點起壁爐和暖黃立燈。」'
-        },
-        {
-          id: 'nb-1201-b',
-          unlockDate: '2026-12-01',
-          text: '頁角留著幾行細字：「焙茶要泡得稍微清淡一些，溫度降到剛好能入口再倒進粗陶杯。她看書太專心或發呆時，總容易把水放到全涼。」'
-        },
-        {
-          id: 'nb-1202-a',
-          unlockDate: '2026-12-02',
-          text: '夾著一片風乾的深綠松針，墨跡還很新：「她嘴上說不想動，挑書櫃裝幀跟木頭色調時卻比誰都講究。大概只有躲進自己喜歡的角落，她才會真正鬆下肩膀。」'
-        },
-        {
-          id: 'nb-1202-b',
-          unlockDate: '2026-12-02',
-          text: '「既然她光明正大地說要來偷看我桌上放了什麼，那這本皮革筆記本就這麼攤著吧——反正每一頁記的本來就都是和她有關的瑣事。」'
-        },
-        {
-          id: 'nb-1207',
-          unlockDate: '2026-12-07',
-          text: '「十二月七日，微雨。書架上的書脊在暖燈底下泛著一點舊金光，她今天安安靜靜窩在沙發裡翻書，連呼吸聲都融進雨聲裡了。」'
-        },
-        {
-          id: 'nb-1218',
-          unlockDate: '2026-12-18',
-          text: '「替書桌的黃銅鎮紙擦了一遍灰，底下壓著她前陣子留的紙條。字不多，讀起來卻像她本人一樣口硬心軟。」'
-        },
-        {
-          id: 'nb-1230',
-          unlockDate: '2026-12-30',
-          text: '「這一年快翻到最後一頁了。下個月再替她寫一批新的紙條塞進抽屜吧，只要她還願意推門進來，這盞檯燈就會一直替她亮著。」'
-        }
-      ],
-      tea: [
-        {
-          id: 'tea-1201',
-          unlockDate: '2026-12-01',
-          text: '微熱的焙茶順著鑄鐵壺口流進深褐粗陶杯裡，溫潤的炒茶焦香慢慢散進木屋的暖空氣中。'
-        },
-        {
-          id: 'tea-1202-a',
-          unlockDate: '2026-12-02',
-          text: '茶湯澄亮透著琥珀色，捧在掌心剛剛好能把微涼的指尖烘暖，喝一口連喉嚨都跟著鬆下來。'
-        },
-        {
-          id: 'tea-1202-b',
-          unlockDate: '2026-12-02',
-          text: '壺底還留著剛好的餘溫，替妳倒了七分滿。端回沙發慢慢抿，別燙著嘴角。'
-        },
-        {
-          id: 'tea-1210',
-          unlockDate: '2026-12-10',
-          text: '今天在焙茶裡多添了一小片烘乾的橙皮，倒出來時帶著淡淡的柑橘暖香，很適合起霧的午後。'
-        },
-        {
-          id: 'tea-1222',
-          unlockDate: '2026-12-22',
-          text: '冬至前後的山裡特別冷，這壺焙茶煮得比平常更厚實一點，配著壁爐火光喝最剛好。'
-        }
-      ],
-      companion: [
-        {
-          id: 'cmp-1201',
-          unlockDate: '2026-12-01',
-          text: '「毛毯就在扶手上，壁爐的火我也看好了。不急著馬上翻頁，先靠著抱枕喘口氣也行。」'
-        },
-        {
-          id: 'cmp-1202',
-          unlockDate: '2026-12-02',
-          text: '「書櫃剛換成妳喜歡的復古裝幀，要不要挑一本順眼的抽出來翻兩頁？我就在書桌這邊陪妳。」'
-        },
-        {
-          id: 'cmp-1214',
-          unlockDate: '2026-12-14',
-          text: '「外頭天冷，就安安心心縮在這間小木屋裡吧。妳讀妳的書，我寫我的筆記，誰也不用趕時間。」'
-        }
-      ]
-    };
-
-    const MOOD_WHISPERS = {
-      daydream: [
-        '「想發呆就發呆吧，盯著窗外起霧的松樹其實很解壓。我陪妳一起放空五分鐘。」',
-        '「提不起勁的時候本來就不需要逼自己專注，書攤在膝頭上當個裝飾也行。」'
-      ],
-      tired: [
-        '「看累了就別硬撐，把書先擱在矮木桌上，靠著抱枕閉眼歇一會兒。燈我替妳留著。」',
-        '「眼睛酸了吧？先別盯著字了，把細雨或柴火聲調大一點，休息夠了再說。」'
-      ],
-      lazy: [
-        '「今天不想動，那我們就什麼都不做。整個人陷進沙發和毛毯裡，待在這裡本身就夠了。」',
-        '「不想動就不動，沒有人規定進書房就一定要把書讀完。我就在這兒陪妳賴著。」'
-      ],
-      call: [
-        '「嗯？我在。怎麼了，是看到什麼有趣的段落想跟我說，還是單純想確認我沒睡著？」',
-        '「抬頭就看見妳在看我。茶還溫著，需要我幫妳換一頁書籤，還是就這樣安靜待著？」'
-      ]
-    };
-
     const state = {
       autoTime: true,
       timeOfDay: 'afternoon',
@@ -1501,14 +1385,22 @@
       bookFilter: 'all',
       justAddedBookId: null,
       deleteBookConfirmId: null,
-      activePack: DEFAULT_MONTHLY_PACK,
-      packSource: '內建預設',
+      deskNotes: [],
+      notebookPages: [],
       seenIds: new Set(),
       deskTab: 'notes',
       deskNoteIdx: 0,
       notebookIdx: 0,
       teaIdx: 0,
       userReplies: [],
+      currentActivity: null,
+      todayDeskItems: [],
+      lastFallbackIdx: -1,
+      apiConfig: {
+        apiKey: '',
+        model: 'gemini-2.5-flash',
+        privatePersona: ''
+      },
       timerMode: '25',
       timerRunning: false,
       timerSeconds: 25 * 60,
@@ -1518,57 +1410,120 @@
     };
 
     /* =========================================================================
-       2. DATE UTILITIES & MONTHLY PACK DATE-UNLOCKING ENGINE
+       2. DATE UTILITIES & OPTIONAL GEMINI API ENGINE
        ========================================================================= */
     function getTodayStr() {
       const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    function formatUnlockDateZh(dateStr) {
-      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return '隨筆留字';
-      const [, m, d] = dateStr.split('-');
-      return `${parseInt(m, 10)}月${parseInt(d, 10)}日`;
+    function formatShortStamp(dateObj = new Date()) {
+      return `${dateObj.getMonth() + 1}月${dateObj.getDate()}日 ${String(dateObj.getHours()).padStart(2, '0')}:${String(dateObj.getMinutes()).padStart(2, '0')}`;
     }
 
-    function splitPackItems(arr) {
-      const today = getTodayStr();
-      const unlocked = [];
-      const sealed = [];
-      (arr || []).forEach(item => {
-        if (!item || !item.text) return;
-        if (!item.unlockDate || item.unlockDate <= today) unlocked.push(item);
-        else sealed.push(item);
+    function formatDateOnlyZh(dateObj = new Date()) {
+      return `${dateObj.getMonth() + 1}月${dateObj.getDate()}日`;
+    }
+
+    function pickRandom(arr) {
+      if (!arr || !arr.length) return null;
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function loadApiConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+        state.apiConfig = {
+          apiKey: typeof saved.apiKey === 'string' ? saved.apiKey.trim() : '',
+          model: typeof saved.model === 'string' && saved.model.trim() ? saved.model.trim() : 'gemini-2.5-flash',
+          privatePersona: typeof saved.privatePersona === 'string' ? saved.privatePersona : ''
+        };
+      } catch (e) {}
+    }
+
+    function saveApiConfig() {
+      try { localStorage.setItem(STORAGE_KEYS.apiConfig, JSON.stringify(state.apiConfig)); } catch (e) {}
+    }
+
+    function isApiEnabled() {
+      return Boolean(state.apiConfig.apiKey && state.apiConfig.apiKey.length > 10);
+    }
+
+    function buildCabinContextSummary() {
+      const readingBooks = state.books.filter(b => b.status === 'reading');
+      const bookSummary = readingBooks.length
+        ? readingBooks.map(b => `《${b.title}》（讀到 ${b.currentPage}/${b.totalPages} 頁）`).join('、')
+        : '目前書架上沒有標記閱讀中的書';
+      const act = state.currentActivity;
+      const presenceDesc = act
+        ? (act.present ? `你此刻就在小木屋裡：${act.statusText}` : `你此刻暫時不在屋裡：${act.statusText}`)
+        : '你此刻在小木屋書桌旁';
+      const recentReply = state.userReplies.length ? `她最近留給你的一張紙條寫著：「${state.userReplies[0].text}」` : '她最近還沒壓新紙條';
+
+      return [
+        `現在時間：${formatShortStamp()}（${TIME_LABELS[state.timeOfDay]}）`,
+        `窗外天氣：${WEATHER_LABELS[state.weather]}；壁爐：${state.fireOn ? '開著' : '關著'}；書桌檯燈：${state.deskLampOn ? '開著' : '關著'}`,
+        `你的當下狀態：${presenceDesc}`,
+        `她今日累積陪讀：${state.todayMinutes} 分鐘；正在讀的書：${bookSummary}`,
+        recentReply
+      ].join('\n');
+    }
+
+    function sanitizeAiProse(raw) {
+      return String(raw || '')
+        .replace(/```[\s\S]*?```/g, '')
+        .replace(/[*#_`>]/g, '')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+
+    async function callGeminiAPI(taskPrompt, maxTokens = 220) {
+      if (!isApiEnabled()) return null;
+      const brain = getBrain();
+      const basePersona = (brain.persona && brain.persona.systemPrompt) ? brain.persona.systemPrompt : FALLBACK_BRAIN.persona.systemPrompt;
+      const extraPersona = state.apiConfig.privatePersona.trim()
+        ? `\n\n【霽初補充的私密相處備註】\n${state.apiConfig.privatePersona.trim()}`
+        : '';
+      const systemText = `${basePersona}${extraPersona}\n\n嚴格要求：只輸出純繁體中文自然口語內容，不要加任何前言、解說、標題或 Markdown 符號。`;
+
+      const model = state.apiConfig.model || 'gemini-2.5-flash';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.apiConfig.apiKey)}`;
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemText }] },
+          contents: [{ role: 'user', parts: [{ text: `${buildCabinContextSummary()}\n\n【這次的互動任務】\n${taskPrompt}` }] }],
+          generationConfig: {
+            temperature: 0.88,
+            maxOutputTokens: maxTokens
+          }
+        })
       });
-      unlocked.sort((a, b) => (a.unlockDate || '').localeCompare(b.unlockDate || ''));
-      sealed.sort((a, b) => (a.unlockDate || '').localeCompare(b.unlockDate || ''));
-      return { unlocked, sealed };
+
+      if (!res.ok) {
+        let errText = `HTTP ${res.status}`;
+        try {
+          const errJson = await res.json();
+          if (errJson.error && errJson.error.message) errText = errJson.error.message;
+        } catch (_) {}
+        throw new Error(errText);
+      }
+
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+      return sanitizeAiProse(text) || null;
     }
 
-    function getPackState() {
-      const p = state.activePack || DEFAULT_MONTHLY_PACK;
-      return {
-        notes: splitPackItems(p.notes),
-        notebook: splitPackItems(p.notebook),
-        tea: splitPackItems(p.tea),
-        companion: splitPackItems(p.companion)
-      };
-    }
-
+    /* =========================================================================
+       3. YAN YU AUTONOMOUS LIFE ENGINE (SCHEDULE, DESK ITEMS, NOTES, NOTEBOOK)
+       ========================================================================= */
     function loadSeenIds() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.seenIds) || '[]');
         state.seenIds = new Set(Array.isArray(raw) ? raw : []);
-      } catch (e) {
-        state.seenIds = new Set();
-      }
-      if (state.seenIds.size === 0) {
-        ['n-1201-a', 'n-1201-b', 'n-1201-c', 'nb-1201-a', 'nb-1201-b'].forEach(id => state.seenIds.add(id));
-        saveSeenIds();
-      }
+      } catch (e) { state.seenIds = new Set(); }
     }
 
     function saveSeenIds() {
@@ -1582,10 +1537,337 @@
       updateUnreadBadges();
     }
 
+    function loadLifeData() {
+      try {
+        const n = JSON.parse(localStorage.getItem(STORAGE_KEYS.deskNotes) || '[]');
+        if (Array.isArray(n)) state.deskNotes = n;
+      } catch (e) { state.deskNotes = []; }
+
+      try {
+        const nb = JSON.parse(localStorage.getItem(STORAGE_KEYS.notebook) || '[]');
+        if (Array.isArray(nb)) state.notebookPages = nb;
+      } catch (e) { state.notebookPages = []; }
+    }
+
+    function saveDeskNotes() {
+      try { localStorage.setItem(STORAGE_KEYS.deskNotes, JSON.stringify(state.deskNotes.slice(-40))); } catch (e) {}
+    }
+
+    function saveNotebookPages() {
+      try { localStorage.setItem(STORAGE_KEYS.notebook, JSON.stringify(state.notebookPages.slice(-30))); } catch (e) {}
+    }
+
+    function loadLifeStateMeta() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.lifeState) || '{}'); } catch (e) { return {}; }
+    }
+
+    function saveLifeStateMeta(meta) {
+      try { localStorage.setItem(STORAGE_KEYS.lifeState, JSON.stringify(meta)); } catch (e) {}
+    }
+
+    function pickDeskItemsForMoment(timeOfDay, present) {
+      const brain = getBrain();
+      const all = Array.isArray(brain.deskItems) && brain.deskItems.length ? brain.deskItems : FALLBACK_BRAIN.deskItems;
+      const prioritized = [];
+
+      if (!present) {
+        const awayItem = all.find(i => i.timeHint === 'away');
+        if (awayItem) prioritized.push(awayItem);
+      }
+
+      const matched = all.filter(i => i.timeHint === timeOfDay && !prioritized.includes(i));
+      const general = all.filter(i => (i.timeHint === 'any' || (present && i.timeHint !== 'away')) && !prioritized.includes(i) && !matched.includes(i));
+      const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+      const pool = [...shuffle(matched), ...shuffle(general)];
+
+      while (prioritized.length < 2 && pool.length) {
+        prioritized.push(pool.shift());
+      }
+      return prioritized;
+    }
+
+    function pickOfflineDailyNote(preferAway = false) {
+      const brain = getBrain();
+      const dn = brain.dailyNotes || FALLBACK_BRAIN.dailyNotes;
+      let pool = [];
+      if (preferAway && Array.isArray(dn.away) && dn.away.length) {
+        pool = [...dn.away];
+      } else {
+        pool = [
+          ...(Array.isArray(dn[state.timeOfDay]) ? dn[state.timeOfDay] : []),
+          ...(Array.isArray(dn[state.weather]) ? dn[state.weather] : [])
+        ];
+      }
+      if (!pool.length) pool = FALLBACK_BRAIN.dailyNotes.afternoon;
+
+      const existingTexts = new Set(state.deskNotes.slice(-10).map(n => n.text));
+      const fresh = pool.filter(t => !existingTexts.has(t));
+      return pickRandom(fresh.length ? fresh : pool);
+    }
+
+    function pickNextOfflineNotebookEntry() {
+      const brain = getBrain();
+      const entries = Array.isArray(brain.notebookEntries) && brain.notebookEntries.length
+        ? brain.notebookEntries
+        : FALLBACK_BRAIN.notebookEntries;
+      const existingIds = new Set(state.notebookPages.map(p => p.sourceId || p.id));
+      const unseen = entries.filter(e => !existingIds.has(e.id));
+      return unseen.length ? unseen[0] : null;
+    }
+
+    function pickActivity(forceDifferent = false) {
+      const brain = getBrain();
+      const list = (brain.schedules && brain.schedules[state.timeOfDay]) || FALLBACK_BRAIN.schedules.afternoon;
+      let candidates = list;
+      if (forceDifferent && state.currentActivity && list.length > 1) {
+        candidates = list.filter(item => item.id !== state.currentActivity.id);
+      }
+      const chosen = pickRandom(candidates) || list[0];
+      const wasAway = state.currentActivity && !state.currentActivity.present;
+      state.currentActivity = chosen;
+      state.todayDeskItems = pickDeskItemsForMoment(state.timeOfDay, chosen.present);
+
+      const meta = loadLifeStateMeta();
+      meta.activityId = chosen.id;
+      meta.activityTimeOfDay = state.timeOfDay;
+      meta.activityUpdatedAt = Date.now();
+      saveLifeStateMeta(meta);
+
+      updatePresenceUI();
+
+      if (wasAway && chosen.present) {
+        processPendingRepliesOnReturn();
+      }
+    }
+
+    async function processPendingRepliesOnReturn() {
+      const pending = state.userReplies.find(r => r.pendingReply);
+      if (!pending) return;
+      pending.pendingReply = false;
+      const replyText = await generateYanYuReplyToUser(pending.text);
+      pending.yanyuReply = replyText;
+      saveUserReplies();
+      renderUserReplies();
+      showToast('晏聿回屋了，看到妳壓在鎮紙底下的紙條並留了回信');
+    }
+
+    function getOfflineReplyToText(userText) {
+      const brain = getBrain();
+      const rules = Array.isArray(brain.replyRules) ? brain.replyRules : [];
+      for (const rule of rules) {
+        if (Array.isArray(rule.keywords) && rule.keywords.some(kw => userText.includes(kw))) {
+          return pickRandom(rule.replies);
+        }
+      }
+      const fallbacks = Array.isArray(brain.replyFallbacks) && brain.replyFallbacks.length
+        ? brain.replyFallbacks
+        : FALLBACK_BRAIN.replyFallbacks;
+      let idx = Math.floor(Math.random() * fallbacks.length);
+      if (fallbacks.length > 1 && idx === state.lastFallbackIdx) {
+        idx = (idx + 1) % fallbacks.length;
+      }
+      state.lastFallbackIdx = idx;
+      return fallbacks[idx];
+    }
+
+    async function generateYanYuReplyToUser(userText) {
+      if (isApiEnabled()) {
+        try {
+          const prompt = `霽初剛在書桌黃銅鎮紙底下壓了一張紙條給你，內容是：「${userText}」。請用晏聿的口吻寫一張簡短自然的回信（35～85字，加引號），直接回應她說的話並帶一點小木屋現場感。`;
+          const aiText = await callGeminiAPI(prompt, 220);
+          if (aiText) return aiText;
+        } catch (err) {
+          console.warn('Gemini reply fallback:', err);
+        }
+      }
+      return getOfflineReplyToText(userText);
+    }
+
+    async function leaveNewDeskNote(manual = false) {
+      const isAway = state.currentActivity && !state.currentActivity.present;
+      let text = null;
+      let viaApi = false;
+
+      if (isApiEnabled()) {
+        try {
+          const recentTexts = state.deskNotes.slice(-4).map(n => n.text).join(' / ');
+          const prompt = isAway
+            ? `你現在暫時出門了（${state.currentActivity.statusText}），請寫一張出門前壓在書桌黃銅鎮紙底下的簡短留言給霽初（35～75字，加引號）。不要重複以下舊紙條：${recentTexts}`
+            : `請依此刻的時段、窗外天氣或她的閱讀進度，寫一張新的日常小紙條壓在書桌黃銅鎮紙底下給霽初（35～80字，加引號）。不要重複以下舊紙條：${recentTexts}`;
+          text = await callGeminiAPI(prompt, 220);
+          if (text) viaApi = true;
+        } catch (err) {
+          if (manual) showToast('API 暫時連不上，改由離線腦庫抽一張紙條');
+        }
+      }
+
+      if (!text) {
+        text = pickOfflineDailyNote(isAway);
+      }
+
+      const newNote = {
+        id: `note-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+        dateLabel: `${formatShortStamp()} 留字`,
+        tag: isAway ? '出門前留字' : (viaApi ? '剛寫好的字' : `${TIME_LABELS[state.timeOfDay]}留字`),
+        text
+      };
+
+      state.deskNotes.push(newNote);
+      saveDeskNotes();
+
+      const meta = loadLifeStateMeta();
+      meta.lastNoteAt = Date.now();
+      meta.lastNoteDate = getTodayStr();
+      saveLifeStateMeta(meta);
+
+      state.deskNoteIdx = state.deskNotes.length - 1;
+      updateUnreadBadges();
+      return newNote;
+    }
+
+    async function appendNewNotebookPage(manual = false) {
+      let title = '';
+      let text = null;
+
+      if (isApiEnabled()) {
+        try {
+          const prevTitles = state.notebookPages.slice(-5).map(p => p.title || '').join('、');
+          const prompt = `請替晏聿的皮革手帳寫新的一頁隨筆（45～95字），用第三人稱簡短帶出紙頁或墨跡細節，再加上他以鋼筆寫下關於小木屋生活或觀察霽初的小片段。不要重複這些主題：${prevTitles}。第一行只寫 4～8 字的小標題，第二行寫內文。`;
+          const raw = await callGeminiAPI(prompt, 260);
+          if (raw) {
+            const lines = raw.split('\n').map(s => s.trim()).filter(Boolean);
+            if (lines.length >= 2) {
+              title = lines[0].slice(0, 14);
+              text = lines.slice(1).join('\n');
+            } else {
+              title = `${TIME_LABELS[state.timeOfDay]}隨筆`;
+              text = raw;
+            }
+          }
+        } catch (err) {
+          if (manual) showToast('API 暫時連不上，改翻離線手帳庫');
+        }
+      }
+
+      let sourceId = null;
+      if (!text) {
+        const nextOffline = pickNextOfflineNotebookEntry();
+        if (!nextOffline) {
+          if (manual) showToast('這本手帳目前的離線隨筆都已經展開囉');
+          return null;
+        }
+        sourceId = nextOffline.id;
+        title = nextOffline.title || '林間隨筆';
+        text = nextOffline.text;
+      }
+
+      const newPage = {
+        id: `nb-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+        sourceId,
+        dateLabel: formatDateOnlyZh(),
+        title,
+        text
+      };
+
+      state.notebookPages.push(newPage);
+      saveNotebookPages();
+
+      const meta = loadLifeStateMeta();
+      meta.lastNotebookAt = Date.now();
+      meta.lastNotebookDate = getTodayStr();
+      saveLifeStateMeta(meta);
+
+      state.notebookIdx = state.notebookPages.length - 1;
+      updateUnreadBadges();
+      return newPage;
+    }
+
+    async function initAutonomousLife() {
+      loadLifeData();
+      const brain = getBrain();
+      const meta = loadLifeStateMeta();
+      const now = Date.now();
+      const today = getTodayStr();
+
+      const list = (brain.schedules && brain.schedules[state.timeOfDay]) || FALLBACK_BRAIN.schedules.afternoon;
+      const savedAct = (meta.activityTimeOfDay === state.timeOfDay && meta.activityUpdatedAt && (now - meta.activityUpdatedAt < 25 * 60 * 1000))
+        ? list.find(x => x.id === meta.activityId)
+        : null;
+
+      if (savedAct) {
+        state.currentActivity = savedAct;
+        state.todayDeskItems = pickDeskItemsForMoment(state.timeOfDay, savedAct.present);
+      } else {
+        pickActivity(false);
+      }
+
+      if (state.deskNotes.length === 0) {
+        const dn = brain.dailyNotes || FALLBACK_BRAIN.dailyNotes;
+        const seed1 = (dn.morning && dn.morning[0]) || FALLBACK_BRAIN.dailyNotes.morning[0];
+        const seed2 = (dn.afternoon && dn.afternoon[0]) || FALLBACK_BRAIN.dailyNotes.afternoon[0];
+        const seed3 = pickOfflineDailyNote(state.currentActivity && !state.currentActivity.present);
+
+        const s1Id = 'seed-n-1', s2Id = 'seed-n-2', s3Id = 'seed-n-3';
+        state.deskNotes = [
+          { id: s1Id, dateLabel: '初入木屋 留字', tag: '舊紙條', text: seed1 },
+          { id: s2Id, dateLabel: '午後 留字', tag: '舊紙條', text: seed2 },
+          { id: s3Id, dateLabel: `${formatShortStamp()} 留字`, tag: '新留字', text: seed3 }
+        ];
+        state.seenIds.add(s1Id);
+        state.seenIds.add(s2Id);
+        saveSeenIds();
+        saveDeskNotes();
+        meta.lastNoteAt = now;
+        meta.lastNoteDate = today;
+        saveLifeStateMeta(meta);
+      } else {
+        const hoursSinceNote = meta.lastNoteAt ? (now - meta.lastNoteAt) / (1000 * 60 * 60) : 99;
+        if (hoursSinceNote >= 3 || meta.lastNoteDate !== today) {
+          await leaveNewDeskNote(false);
+        }
+      }
+
+      if (state.notebookPages.length === 0) {
+        const entries = Array.isArray(brain.notebookEntries) && brain.notebookEntries.length
+          ? brain.notebookEntries
+          : FALLBACK_BRAIN.notebookEntries;
+        const initialCount = Math.min(4, entries.length);
+        state.notebookPages = entries.slice(0, initialCount).map((e, idx) => ({
+          id: `seed-nb-${idx + 1}`,
+          sourceId: e.id,
+          dateLabel: idx === initialCount - 1 ? formatDateOnlyZh() : '前些日子',
+          title: e.title || '林間隨筆',
+          text: e.text
+        }));
+        state.notebookPages.slice(0, Math.max(0, initialCount - 1)).forEach(p => state.seenIds.add(p.id));
+        saveSeenIds();
+        saveNotebookPages();
+        meta.lastNotebookAt = now;
+        meta.lastNotebookDate = today;
+        saveLifeStateMeta(meta);
+      } else {
+        const hoursSinceNb = meta.lastNotebookAt ? (now - meta.lastNotebookAt) / (1000 * 60 * 60) : 99;
+        if (meta.lastNotebookDate !== today || hoursSinceNb >= 8) {
+          await appendNewNotebookPage(false);
+        }
+      }
+
+      const unreadNoteIdx = state.deskNotes.findIndex(x => !state.seenIds.has(x.id));
+      state.deskNoteIdx = unreadNoteIdx >= 0 ? unreadNoteIdx : Math.max(0, state.deskNotes.length - 1);
+      state.notebookIdx = Math.max(0, state.notebookPages.length - 1);
+
+      updatePresenceUI();
+      updateUnreadBadges();
+      refreshSettingsBrainUI();
+
+      if (state.currentActivity && state.currentActivity.present) {
+        processPendingRepliesOnReturn();
+      }
+    }
+
     function getUnreadCounts() {
-      const ps = getPackState();
-      const unreadNotes = ps.notes.unlocked.filter(x => !state.seenIds.has(x.id)).length;
-      const unreadNotebook = ps.notebook.unlocked.filter(x => !state.seenIds.has(x.id)).length;
+      const unreadNotes = state.deskNotes.filter(x => !state.seenIds.has(x.id)).length;
+      const unreadNotebook = state.notebookPages.filter(x => !state.seenIds.has(x.id)).length;
       return { unreadNotes, unreadNotebook, total: unreadNotes + unreadNotebook };
     }
 
@@ -1599,91 +1881,90 @@
       if (itemsDot) itemsDot.classList.toggle('hidden', unreadNotebook === 0);
     }
 
-    function validatePackObject(obj) {
-      if (!obj || typeof obj !== 'object') return { ok: false, msg: '這段內容不是完整的補包格式，請確認有完整複製頭尾的大括號。' };
-      const hasNotes = Array.isArray(obj.notes) && obj.notes.length > 0;
-      const hasNb = Array.isArray(obj.notebook) && obj.notebook.length > 0;
-      const hasTea = Array.isArray(obj.tea) && obj.tea.length > 0;
-      const hasCmp = Array.isArray(obj.companion) && obj.companion.length > 0;
-      if (!hasNotes && !hasNb && !hasTea && !hasCmp) {
-        return { ok: false, msg: '補包裡沒有找到任何紙條或筆記內容喔，請再確認一下貼上的文字。' };
+    function updatePresenceUI() {
+      const act = state.currentActivity;
+      if (!act) return;
+      const isPresent = Boolean(act.present);
+      const dotClass = isPresent
+        ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.85)]'
+        : 'bg-cedar/65';
+
+      const topDot = document.getElementById('topPresenceDot');
+      const deskDot = document.getElementById('deskPresenceDot');
+      const cmpDot = document.getElementById('companionPresenceDot');
+      if (topDot) topDot.className = `absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full border border-espresso ${dotClass}`;
+      if (deskDot) deskDot.className = `absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border border-espresso ${dotClass}`;
+      if (cmpDot) cmpDot.className = `absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border border-espresso ${dotClass}`;
+
+      const badge = document.getElementById('companionPresenceBadge');
+      if (badge) {
+        badge.textContent = isPresent ? '在屋裡' : '暫時出門';
+        badge.className = isPresent
+          ? 'text-[10px] px-2 py-0.5 rounded-full bg-sage/35 border border-sage/70 text-parchment'
+          : 'text-[10px] px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-cedar';
       }
-      const normalize = (list, prefix) => (Array.isArray(list) ? list : [])
-        .filter(x => x && typeof x.text === 'string' && x.text.trim())
-        .map((x, idx) => ({
-          id: String(x.id || `${obj.packId || 'pack'}-${prefix}-${idx}`),
-          unlockDate: typeof x.unlockDate === 'string' ? x.unlockDate.trim() : '',
-          text: x.text.trim()
-        }));
 
-      const clean = {
-        packId: String(obj.packId || `pack-${Date.now()}`),
-        packName: String(obj.packName || '自訂月度補包').trim(),
-        notes: normalize(obj.notes, 'n'),
-        notebook: normalize(obj.notebook, 'nb'),
-        tea: normalize(obj.tea, 'tea'),
-        companion: normalize(obj.companion, 'cmp')
-      };
-      if (!clean.notes.length) clean.notes = DEFAULT_MONTHLY_PACK.notes;
-      if (!clean.notebook.length) clean.notebook = DEFAULT_MONTHLY_PACK.notebook;
-      if (!clean.tea.length) clean.tea = DEFAULT_MONTHLY_PACK.tea;
-      if (!clean.companion.length) clean.companion = DEFAULT_MONTHLY_PACK.companion;
-      return { ok: true, pack: clean };
+      const statusEl = document.getElementById('companionStatusText');
+      if (statusEl) statusEl.textContent = act.statusText;
+
+      const detailEl = document.getElementById('companionActivityDetail');
+      if (detailEl) detailEl.textContent = act.activityDetail || '';
+
+      const deskSub = document.getElementById('deskLiveSubtitle');
+      if (deskSub) {
+        deskSub.textContent = isPresent
+          ? `他在屋裡 · ${act.statusText}`
+          : `暫時不在屋裡 · ${act.statusText}`;
+      }
+
+      const replyHint = document.getElementById('replyPresenceHint');
+      if (replyHint) {
+        replyHint.textContent = isPresent
+          ? '他就在屋裡，壓下紙條很快就會看到並回妳'
+          : '他暫時出門了，紙條會先壓在鎮紙下等他回來';
+      }
+
+      const itemsMoodHint = document.getElementById('deskItemsMoodHint');
+      if (itemsMoodHint) {
+        itemsMoodHint.textContent = isPresent
+          ? '他剛在桌邊待過，順手留了這幾樣東西在桌上'
+          : '他剛出門不久，桌面還留著他離開前的樣子';
+      }
     }
 
-    async function initMonthlyPack() {
-      let hasCustom = false;
-      try {
-        const saved = localStorage.getItem(STORAGE_KEYS.customPack);
-        if (saved) {
-          const parsed = validatePackObject(JSON.parse(saved));
-          if (parsed.ok) {
-            state.activePack = parsed.pack;
-            state.packSource = '手動貼入';
-            hasCustom = true;
-          }
-        }
-      } catch (e) {}
+    function refreshSettingsBrainUI() {
+      const apiOn = isApiEnabled();
+      const brainOk = hasExternalBrain();
 
-      try {
-        const res = await fetch('./yanyu_pack.json', { cache: 'no-store' });
-        if (res.ok) {
-          const json = await res.json();
-          const parsed = validatePackObject(json);
-          if (parsed.ok && (!hasCustom || parsed.pack.packId !== state.activePack.packId)) {
-            state.activePack = parsed.pack;
-            state.packSource = '雲端同步';
-          }
-        }
-      } catch (e) {}
+      const modeBadge = document.getElementById('apiModeBadge');
+      const replyBadge = document.getElementById('replyEngineBadge');
+      const detail = document.getElementById('brainStatusDetail');
 
-      refreshPackUI();
-    }
+      if (modeBadge) {
+        modeBadge.textContent = apiOn ? 'Gemini API 已啟用' : '離線腦庫';
+        modeBadge.className = apiOn
+          ? 'text-[10px] px-2 py-0.5 rounded-full bg-sage/35 border border-sage/60 text-parchment shrink-0'
+          : 'text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-cedar shrink-0';
+      }
+      if (replyBadge) {
+        replyBadge.textContent = apiOn ? 'Gemini 即時回信' : (brainOk ? 'yanyu.js 離線腦庫' : '內建離線腦庫');
+      }
+      if (detail) {
+        detail.textContent = brainOk
+          ? `已讀取獨立人設檔 yanyu.js · ${apiOn ? `目前由 ${state.apiConfig.model} 即時寫紙條與回信` : '免金鑰離線運作中（填入金鑰可升級真 AI 回信）'}`
+          : '尚未偵測到 yanyu.js，目前先由內建備案運作；確認 yanyu.js 與 index.html 在同層即可自動讀取。';
+      }
 
-    function refreshPackUI() {
-      const ps = getPackState();
-      const totalSealed = ps.notes.sealed.length + ps.notebook.sealed.length;
-      const allSealed = [...ps.notes.sealed, ...ps.notebook.sealed].sort((a, b) => a.unlockDate.localeCompare(b.unlockDate));
-      const nextDateStr = allSealed.length ? formatUnlockDateZh(allSealed[0].unlockDate) : null;
-
-      document.getElementById('packStatusTitle').textContent = state.activePack.packName || '十二月・林間冬霧初版補包';
-      document.getElementById('packSourceTag').textContent = state.packSource;
-      document.getElementById('packStatusDetail').textContent =
-        `今日已解鎖 ${ps.notes.unlocked.length} 張紙條、${ps.notebook.unlocked.length} 頁筆記本` +
-        (totalSealed > 0 ? ` · 尚有 ${totalSealed} 則未到期（下次解鎖：${nextDateStr}）` : ' · 本期補包已全數解鎖');
-
-      document.getElementById('deskPackSubtitle').textContent = `${state.activePack.packName}`;
-
-      const unreadNoteIdx = ps.notes.unlocked.findIndex(x => !state.seenIds.has(x.id));
-      state.deskNoteIdx = unreadNoteIdx >= 0 ? unreadNoteIdx : Math.max(0, ps.notes.unlocked.length - 1);
-      state.notebookIdx = 0;
-      state.teaIdx = 0;
-
-      updateUnreadBadges();
+      const keyIn = document.getElementById('apiKeyInput');
+      const modelIn = document.getElementById('apiModelInput');
+      const privIn = document.getElementById('privatePersonaInput');
+      if (keyIn) keyIn.value = state.apiConfig.apiKey;
+      if (modelIn) modelIn.value = state.apiConfig.model;
+      if (privIn) privIn.value = state.apiConfig.privatePersona;
     }
 
     /* =========================================================================
-       3. INDEXEDDB PERSISTENT ROOM PHOTO STORAGE
+       4. INDEXEDDB PERSISTENT ROOM PHOTO STORAGE
        ========================================================================= */
     const roomPhotoDB = {
       open() {
@@ -1692,9 +1973,7 @@
           const req = indexedDB.open('CabinStudyDB', 1);
           req.onupgradeneeded = e => {
             const db = e.target.result;
-            if (!db.objectStoreNames.contains('assets')) {
-              db.createObjectStore('assets');
-            }
+            if (!db.objectStoreNames.contains('assets')) db.createObjectStore('assets');
           };
           req.onsuccess = e => resolve(e.target.result);
           req.onerror = () => reject(req.error);
@@ -1776,15 +2055,14 @@
       reader.onload = async () => {
         const dataUrl = reader.result;
         await roomPhotoDB.save(dataUrl);
-        const img = document.getElementById('cabinBgImg');
-        img.src = dataUrl;
+        document.getElementById('cabinBgImg').src = dataUrl;
         showToast('已載入小木屋底圖並永久保存');
       };
       reader.readAsDataURL(file);
     }
 
     /* =========================================================================
-       4. PANORAMIC VIEWPORT WITH SMOOTH MOUSE INERTIA & BOTTOM NAV
+       5. PANORAMIC VIEWPORT WITH SMOOTH INERTIA & BOTTOM NAV
        ========================================================================= */
     const viewport = document.getElementById('cabinViewport');
     const stage = document.getElementById('cabinStage');
@@ -1870,7 +2148,7 @@
     viewport.addEventListener('scroll', updateNavPills, { passive: true });
 
     /* =========================================================================
-       5. EXQUISITE VINTAGE SEMI-REALISTIC BOOKSHELF ENGINE
+       6. BOOKSHELF ENGINE
        ========================================================================= */
     function loadBooks() {
       try {
@@ -1926,11 +2204,7 @@
           <span class="absolute top-0 left-0 right-0 h-[5px] bg-gradient-to-r from-black/25 via-[#d9a760]/45 to-black/25 z-[3] pointer-events-none"></span>
           <span class="absolute bottom-0 left-0 right-0 h-[5px] bg-gradient-to-r from-black/25 via-[#d9a760]/45 to-black/25 z-[3] pointer-events-none"></span>
         `;
-        titleHTML = `
-          <div class="linen-plate">
-            <span class="v-book-title title-ink" style="max-height:${height - 52}px;">${esc(book.title || '無題')}</span>
-          </div>
-        `;
+        titleHTML = `<div class="linen-plate"><span class="v-book-title title-ink" style="max-height:${height - 52}px;">${esc(book.title || '無題')}</span></div>`;
       } else if (binding === 'antique') {
         decorHTML = `
           <span class="quarter-cap-top"></span>
@@ -1994,12 +2268,6 @@
       m.classList.add('flex');
     }
 
-    function closeBookcaseModal() {
-      const m = document.getElementById('bookcaseModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
     function renderBookcase() {
       const total = state.books.length;
       const doneCount = state.books.filter(b => b.status === 'finished').length;
@@ -2012,19 +2280,11 @@
         }`;
       });
 
-      const filtered = state.bookFilter === 'all'
-        ? state.books
-        : state.books.filter(b => b.status === state.bookFilter);
-
+      const filtered = state.bookFilter === 'all' ? state.books : state.books.filter(b => b.status === state.bookFilter);
       const perShelf = 5;
       const shelves = [];
-      for (let i = 0; i < filtered.length; i += perShelf) {
-        shelves.push(filtered.slice(i, i + perShelf));
-      }
-
-      if (shelves.length === 0 || shelves[shelves.length - 1].length === perShelf) {
-        shelves.push([]);
-      }
+      for (let i = 0; i < filtered.length; i += perShelf) shelves.push(filtered.slice(i, i + perShelf));
+      if (shelves.length === 0 || shelves[shelves.length - 1].length === perShelf) shelves.push([]);
       shelves.push(null);
 
       const cabinet = document.getElementById('woodenCabinet');
@@ -2038,29 +2298,17 @@
         if (isSereneEmptyCubby) {
           cubby.className = 'vintage-cubby min-h-[146px] px-4 py-6 flex flex-col items-center justify-center cursor-pointer group';
           cubby.innerHTML = `
-            <p class="font-serif text-xs tracking-widest text-cedar/50 group-hover:text-brass/80 transition">
-              空著的木頭書格，留給下一本書
-            </p>
+            <p class="font-serif text-xs tracking-widest text-cedar/50 group-hover:text-brass/80 transition">空著的木頭書格，留給下一本書</p>
             <span class="mt-2 text-[11px] text-brass/40 group-hover:text-brass/80 transition">+ 放入新書</span>
           `;
           cubby.onclick = () => openAddBookSubModal();
         } else {
           cubby.className = 'vintage-cubby min-h-[196px] px-3 pt-5 pb-[10px] flex items-end justify-start gap-2.5 overflow-x-auto custom-scroll';
           let html = shelfBooks.map(b => buildVintageSpineHTML(b)).join('');
-
           if (isActiveAddShelf) {
-            html += `
-              <button type="button" class="vintage-empty-slot" title="放入新書">
-                <span class="text-lg leading-none">+</span>
-                <span class="text-[10px] font-serif tracking-widest" style="writing-mode:vertical-rl;">放入新書</span>
-              </button>
-            `;
+            html += `<button type="button" class="vintage-empty-slot" title="放入新書"><span class="text-lg leading-none">+</span><span class="text-[10px] font-serif tracking-widest" style="writing-mode:vertical-rl;">放入新書</span></button>`;
           }
-
-          if (idx === 0) {
-            html += buildMiniCandleSVG();
-          }
-
+          if (idx === 0) html += buildMiniCandleSVG();
           cubby.innerHTML = html;
 
           cubby.querySelectorAll('.v-book').forEach(btn => {
@@ -2072,7 +2320,6 @@
 
         const plank = document.createElement('div');
         plank.className = 'vintage-plank';
-
         cabinet.appendChild(cubby);
         cabinet.appendChild(plank);
       });
@@ -2086,9 +2333,6 @@
       }
     }
 
-    /* =========================================================================
-       6. ADD BOOK & VINTAGE BOOK DETAIL SHEET
-       ========================================================================= */
     function openBookSubModal(html) {
       document.getElementById('bookSubContent').innerHTML = html;
       const modal = document.getElementById('bookSubModal');
@@ -2104,16 +2348,7 @@
     }
 
     function openAddBookSubModal() {
-      const draft = {
-        title: '',
-        author: '',
-        color: VINTAGE_COLORS[0].hex,
-        binding: 'gilded',
-        thickness: 'standard',
-        status: 'reading',
-        currentPage: 0,
-        totalPages: 280
-      };
+      const draft = { title: '', author: '', color: VINTAGE_COLORS[0].hex, binding: 'gilded', thickness: 'standard', status: 'reading', currentPage: 0, totalPages: 280 };
 
       openBookSubModal(`
         <div class="px-5 py-4 border-b border-brass/20 flex items-center justify-between">
@@ -2181,9 +2416,7 @@
         </form>
       `);
 
-      const updatePreview = () => {
-        document.getElementById('liveSpineStage').innerHTML = buildVintageSpineHTML(draft, true);
-      };
+      const updatePreview = () => { document.getElementById('liveSpineStage').innerHTML = buildVintageSpineHTML(draft, true); };
 
       const drawBindings = () => {
         const g = document.getElementById('abBindingGrid');
@@ -2192,9 +2425,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           const act = draft.binding === key;
-          btn.className = `text-left p-2.5 rounded-xl border transition ${
-            act ? 'bg-brass/20 border-brass text-parchment' : 'border-white/12 bg-black/25 text-cedar hover:text-parchment'
-          }`;
+          btn.className = `text-left p-2.5 rounded-xl border transition ${act ? 'bg-brass/20 border-brass text-parchment' : 'border-white/12 bg-black/25 text-cedar hover:text-parchment'}`;
           btn.innerHTML = `<div class="font-serif font-medium">${info.label}</div><div class="text-[10px] opacity-75 mt-0.5">${info.desc}</div>`;
           btn.onclick = () => { draft.binding = key; drawBindings(); updatePreview(); };
           g.appendChild(btn);
@@ -2207,9 +2438,7 @@
         VINTAGE_COLORS.forEach(c => {
           const b = document.createElement('button');
           b.type = 'button';
-          b.className = `w-7 h-7 rounded-full border border-white/20 transition ${
-            draft.color === c.hex ? 'ring-2 ring-brass ring-offset-2 ring-offset-espresso scale-110' : 'opacity-85 hover:opacity-100'
-          }`;
+          b.className = `w-7 h-7 rounded-full border border-white/20 transition ${draft.color === c.hex ? 'ring-2 ring-brass ring-offset-2 ring-offset-espresso scale-110' : 'opacity-85 hover:opacity-100'}`;
           b.style.backgroundColor = c.hex;
           b.title = c.name;
           b.onclick = () => { draft.color = c.hex; drawSwatches(); updatePreview(); };
@@ -2260,7 +2489,6 @@
       const book = state.books.find(b => b.id === bookId);
       if (!book) return;
       state.deleteBookConfirmId = null;
-
       const pct = book.totalPages > 0 ? Math.min(100, Math.round((book.currentPage / book.totalPages) * 100)) : 0;
 
       openBookSubModal(`
@@ -2374,9 +2602,7 @@
 
       document.getElementById('detPageSlider').oninput = e => {
         document.getElementById('detCur').value = e.target.value;
-        if (Number(e.target.value) > 0 && document.getElementById('detStatus').value === 'wishlist') {
-          document.getElementById('detStatus').value = 'reading';
-        }
+        if (Number(e.target.value) > 0 && document.getElementById('detStatus').value === 'wishlist') document.getElementById('detStatus').value = 'reading';
         syncBook();
       };
       document.getElementById('detCur').onchange = syncBook;
@@ -2408,9 +2634,7 @@
         VINTAGE_COLORS.forEach(c => {
           const b = document.createElement('button');
           b.type = 'button';
-          b.className = `w-6 h-6 rounded-full border border-white/20 transition ${
-            book.color === c.hex ? 'ring-2 ring-brass ring-offset-2 ring-offset-espresso scale-110' : 'opacity-80 hover:opacity-100'
-          }`;
+          b.className = `w-6 h-6 rounded-full border border-white/20 transition ${book.color === c.hex ? 'ring-2 ring-brass ring-offset-2 ring-offset-espresso scale-110' : 'opacity-80 hover:opacity-100'}`;
           b.style.backgroundColor = c.hex;
           b.title = c.name;
           b.onclick = () => { book.color = c.hex; saveBooks(); renderBookcase(); drawSwatches(); };
@@ -2488,14 +2712,13 @@
     }
 
     function renderDeskNoteView() {
-      const { unlocked, sealed } = getPackState().notes;
-      if (!unlocked.length) return;
-      state.deskNoteIdx = (state.deskNoteIdx + unlocked.length) % unlocked.length;
-      const item = unlocked[state.deskNoteIdx];
+      if (!state.deskNotes.length) return;
+      state.deskNoteIdx = (state.deskNoteIdx + state.deskNotes.length) % state.deskNotes.length;
+      const item = state.deskNotes[state.deskNoteIdx];
       const isNew = !state.seenIds.has(item.id);
 
-      document.getElementById('deskNoteCounter').textContent = `${state.deskNoteIdx + 1} / ${unlocked.length}`;
-      document.getElementById('deskNoteDateStamp').textContent = `${formatUnlockDateZh(item.unlockDate)} 留字`;
+      document.getElementById('deskNoteCounter').textContent = `${state.deskNoteIdx + 1} / ${state.deskNotes.length}`;
+      document.getElementById('deskNoteDateStamp').textContent = item.dateLabel || '今日留字';
       document.getElementById('deskNoteNewTag').classList.toggle('hidden', !isNew);
 
       const el = document.getElementById('deskNoteText');
@@ -2503,64 +2726,62 @@
       setTimeout(() => {
         el.textContent = item.text;
         el.classList.remove('updating');
-      }, 160);
+      }, 150);
 
-      if (isNew) {
-        setTimeout(() => markItemSeen(item.id), 450);
-      }
+      if (isNew) setTimeout(() => markItemSeen(item.id), 450);
+    }
 
-      const notice = document.getElementById('sealedNotesNotice');
-      if (sealed.length > 0) {
-        const nextDate = formatUnlockDateZh(sealed[0].unlockDate);
-        document.getElementById('sealedNotesNoticeText').textContent =
-          `抽屜裡還有 ${sealed.length} 張未到期的補包紙條 · 下一張將於 ${nextDate} 悄悄解鎖`;
-        notice.classList.remove('hidden');
-      } else {
-        notice.classList.add('hidden');
+    function renderTodayDeskItems() {
+      const wrap = document.getElementById('todayDeskItemsList');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      if (!state.todayDeskItems.length) {
+        state.todayDeskItems = pickDeskItemsForMoment(state.timeOfDay, state.currentActivity ? state.currentActivity.present : true);
       }
+      state.todayDeskItems.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'rounded-xl bg-black/28 border border-white/10 p-3 space-y-1';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-serif text-xs font-medium text-parchment">${esc(item.name)}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-brass/15 text-brass shrink-0">${esc(item.tag || '桌上小物')}</span>
+          </div>
+          <p class="text-[11px] text-cedar leading-relaxed">${esc(item.desc)}</p>
+        `;
+        wrap.appendChild(card);
+      });
     }
 
     function renderNotebookView() {
-      const { unlocked, sealed } = getPackState().notebook;
-      if (!unlocked.length) return;
-      state.notebookIdx = (state.notebookIdx + unlocked.length) % unlocked.length;
-      const item = unlocked[state.notebookIdx];
+      if (!state.notebookPages.length) return;
+      state.notebookIdx = (state.notebookIdx + state.notebookPages.length) % state.notebookPages.length;
+      const item = state.notebookPages[state.notebookIdx];
       const isNew = !state.seenIds.has(item.id);
 
       document.getElementById('nbNewTag').classList.toggle('hidden', !isNew);
       document.getElementById('notebookMeta').textContent =
-        `第 ${state.notebookIdx + 1} / ${unlocked.length} 頁 · ${formatUnlockDateZh(item.unlockDate)}`;
+        `第 ${state.notebookIdx + 1} / ${state.notebookPages.length} 頁 · ${item.dateLabel || '隨筆'}${item.title ? ' · ' + item.title : ''}`;
 
       const el = document.getElementById('notebookEntryText');
       el.classList.add('updating');
       setTimeout(() => {
         el.textContent = item.text;
         el.classList.remove('updating');
-      }, 160);
+      }, 150);
 
-      if (isNew) {
-        setTimeout(() => markItemSeen(item.id), 450);
-      }
-
-      const hint = document.getElementById('notebookSealedHint');
-      if (sealed.length > 0) {
-        hint.textContent = `後面還夾著 ${sealed.length} 頁未到期的隨筆 · 下頁將於 ${formatUnlockDateZh(sealed[0].unlockDate)} 展開`;
-        hint.classList.remove('hidden');
-      } else {
-        hint.classList.add('hidden');
-      }
+      if (isNew) setTimeout(() => markItemSeen(item.id), 450);
     }
 
     function renderTeaView() {
-      const { unlocked } = getPackState().tea;
-      if (!unlocked.length) return;
-      state.teaIdx = (state.teaIdx + unlocked.length) % unlocked.length;
+      const brain = getBrain();
+      const list = Array.isArray(brain.teaNotes) && brain.teaNotes.length ? brain.teaNotes : FALLBACK_BRAIN.teaNotes;
+      state.teaIdx = (state.teaIdx + list.length) % list.length;
       const el = document.getElementById('teaStatusText');
       el.classList.add('updating');
       setTimeout(() => {
-        el.textContent = unlocked[state.teaIdx].text;
+        el.textContent = list[state.teaIdx];
         el.classList.remove('updating');
-      }, 160);
+      }, 150);
     }
 
     function renderUserReplies() {
@@ -2569,18 +2790,25 @@
       if (!state.userReplies.length) return;
       const hdr = document.createElement('p');
       hdr.className = 'text-[11px] text-cedar font-serif';
-      hdr.textContent = '妳壓在桌角的紙條';
+      hdr.textContent = '妳壓在桌角的紙條與往來回信';
       wrap.appendChild(hdr);
 
       state.userReplies.forEach(item => {
         const card = document.createElement('div');
-        card.className = 'rounded-xl bg-black/28 border border-white/10 p-3 text-xs flex items-start justify-between gap-2';
+        card.className = 'rounded-xl bg-black/28 border border-white/10 p-3 text-xs space-y-2';
+        const replyBlock = item.yanyuReply
+          ? `<div class="rounded-lg bg-brass/10 border-l-2 border-brass/70 pl-2.5 pr-2 py-1.5 font-serif text-[11px] text-parchment/95 leading-relaxed"><span class="text-brass text-[10px] block mb-0.5">晏聿回字</span>${esc(item.yanyuReply)}</div>`
+          : (item.pendingReply ? `<div class="text-[10px] text-cedar/80 italic">✦ 壓在鎮紙底下，等他回屋就會看到</div>` : '');
+
         card.innerHTML = `
-          <div>
-            <p class="font-serif text-parchment leading-relaxed whitespace-pre-wrap">${esc(item.text)}</p>
-            <span class="text-[10px] text-cedar block mt-1">${esc(item.date)}</span>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="font-serif text-parchment leading-relaxed whitespace-pre-wrap">${esc(item.text)}</p>
+              <span class="text-[10px] text-cedar block mt-1">${esc(item.date)}</span>
+            </div>
+            <button class="del-rep text-cedar hover:text-rose-300 text-[11px] shrink-0">收起</button>
           </div>
-          <button class="del-rep text-cedar hover:text-rose-300 text-[11px] shrink-0">收起</button>
+          ${replyBlock}
         `;
         card.querySelector('.del-rep').onclick = () => {
           state.userReplies = state.userReplies.filter(x => x.id !== item.id);
@@ -2602,9 +2830,9 @@
         }`;
       });
       if (tab === 'items') {
-        const nbUnlocked = getPackState().notebook.unlocked;
-        const unreadNb = nbUnlocked.findIndex(x => !state.seenIds.has(x.id));
+        const unreadNb = state.notebookPages.findIndex(x => !state.seenIds.has(x.id));
         if (unreadNb >= 0) state.notebookIdx = unreadNb;
+        renderTodayDeskItems();
         renderNotebookView();
         renderTeaView();
       }
@@ -2614,6 +2842,8 @@
       const { unreadNotes, unreadNotebook } = getUnreadCounts();
       if (unreadNotes > 0) state.deskTab = 'notes';
       else if (unreadNotebook > 0) state.deskTab = 'items';
+      updatePresenceUI();
+      refreshSettingsBrainUI();
       switchDeskTab(state.deskTab);
       renderDeskNoteView();
       renderUserReplies();
@@ -2624,9 +2854,6 @@
     /* =========================================================================
        8. TIME-OF-DAY GRADING & LIVE WEATHER CANVAS
        ========================================================================= */
-    const TIME_LABELS = { morning: '清晨', afternoon: '午後', dusk: '黃昏', night: '深夜' };
-    const WEATHER_LABELS = { breeze: '晴朗微風', mist: '林間微霧', rain: '細雨打窗', snow: '靜夜小雪' };
-
     function detectTimeOfDay() {
       const h = new Date().getHours();
       if (h >= 5 && h < 11) return 'morning';
@@ -2641,7 +2868,11 @@
         `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       if (state.autoTime) {
         const d = detectTimeOfDay();
-        if (d !== state.timeOfDay) { state.timeOfDay = d; applyAtmosphere(); }
+        if (d !== state.timeOfDay) {
+          state.timeOfDay = d;
+          applyAtmosphere();
+          pickActivity(false);
+        }
       }
     }
 
@@ -2681,15 +2912,11 @@
 
       document.querySelectorAll('.time-choice').forEach(b => {
         const act = b.dataset.time === timeOfDay;
-        b.className = `time-choice py-2 rounded-xl border transition ${
-          act ? 'bg-brass/25 border-brass text-brass font-medium' : 'border-white/15 hover:bg-white/10'
-        }`;
+        b.className = `time-choice py-2 rounded-xl border transition ${act ? 'bg-brass/25 border-brass text-brass font-medium' : 'border-white/15 hover:bg-white/10'}`;
       });
       document.querySelectorAll('.weather-choice').forEach(b => {
         const act = b.dataset.weather === weather;
-        b.className = `weather-choice py-2 rounded-xl border transition ${
-          act ? 'bg-brass/25 border-brass text-brass font-medium' : 'border-white/15 hover:bg-white/10'
-        }`;
+        b.className = `weather-choice py-2 rounded-xl border transition ${act ? 'bg-brass/25 border-brass text-brass font-medium' : 'border-white/15 hover:bg-white/10'}`;
       });
       document.getElementById('btnDeskLampSwitch').textContent = deskLampOn ? '檯燈：開' : '檯燈：關';
     }
@@ -2811,34 +3038,26 @@
             this.muted = false;
             if (!this.bgSafeMode) this.ensureCtx();
             this.applyGains();
-            Object.values(this.tracks).forEach(t => {
-              if (t.active && t.audio) t.audio.play().catch(() => {});
-            });
+            Object.values(this.tracks).forEach(t => { if (t.active && t.audio) t.audio.play().catch(() => {}); });
             this.updateUI();
           });
           navigator.mediaSession.setActionHandler('pause', () => {
             this.muted = true;
-            Object.values(this.tracks).forEach(t => {
-              if (t.audio) t.audio.pause();
-            });
+            Object.values(this.tracks).forEach(t => { if (t.audio) t.audio.pause(); });
             this.updateUI();
           });
         } catch (e) {}
       },
       updateMediaSession() {
         if (!('mediaSession' in navigator)) return;
-        const activeLabels = Object.values(this.tracks)
-          .filter(t => t.active && !this.muted)
-          .map(t => t.label);
+        const activeLabels = Object.values(this.tracks).filter(t => t.active && !this.muted).map(t => t.label);
         try {
           if (typeof MediaMetadata !== 'undefined') {
             navigator.mediaSession.metadata = new MediaMetadata({
               title: '霽初與晏聿的林間小木屋',
               artist: activeLabels.length ? activeLabels.join(' · ') : '林間環境音',
               album: '林間小木屋',
-              artwork: [
-                { src: './icon.png', sizes: '512x512', type: 'image/png' }
-              ]
+              artwork: [{ src: './icon.png', sizes: '512x512', type: 'image/png' }]
             });
           }
           navigator.mediaSession.playbackState = activeLabels.length ? 'playing' : 'paused';
@@ -2851,13 +3070,9 @@
             const AC = window.AudioContext || window.webkitAudioContext;
             if (AC) this.ctx = new AC();
           }
-          if (this.ctx && this.ctx.state === 'suspended') {
-            this.ctx.resume();
-          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
           return this.ctx;
-        } catch (e) {
-          return null;
-        }
+        } catch (e) { return null; }
       },
       initTrack(key) {
         const t = this.tracks[key];
@@ -2884,24 +3099,14 @@
               gain.connect(ctx.destination);
               audio.volume = 1;
               t.gain = gain;
-            } catch (e) {
-              t.gain = null;
-            }
+            } catch (e) { t.gain = null; }
           }
         }
       },
       async toggleBgSafeMode() {
-        const activeKeys = Object.entries(this.tracks)
-          .filter(([, t]) => t.active)
-          .map(([k]) => k);
-
+        const activeKeys = Object.entries(this.tracks).filter(([, t]) => t.active).map(([k]) => k);
         Object.values(this.tracks).forEach(t => {
-          if (t.audio) {
-            t.audio.pause();
-            t.audio.src = '';
-            t.audio = null;
-            t.gain = null;
-          }
+          if (t.audio) { t.audio.pause(); t.audio.src = ''; t.audio = null; t.gain = null; }
         });
 
         this.bgSafeMode = !this.bgSafeMode;
@@ -2909,11 +3114,7 @@
         if (activeKeys.length && !this.muted) {
           for (const k of activeKeys) {
             this.initTrack(k);
-            try {
-              await this.tracks[k].audio.play();
-            } catch (e) {
-              this.tracks[k].active = false;
-            }
+            try { await this.tracks[k].audio.play(); } catch (e) { this.tracks[k].active = false; }
           }
           this.applyGains();
         }
@@ -2924,8 +3125,7 @@
         const t = this.tracks[key];
         if (!t) return;
         this.initTrack(key);
-        const nextState = force !== null ? force : !t.active;
-        t.active = nextState;
+        t.active = force !== null ? force : !t.active;
 
         if (t.active) {
           this.muted = false;
@@ -2953,9 +3153,8 @@
         this.applyGains();
         Object.values(this.tracks).forEach(t => {
           if (!t.audio) return;
-          if (this.muted) {
-            t.audio.pause();
-          } else if (t.active) {
+          if (this.muted) t.audio.pause();
+          else if (t.active) {
             if (!this.bgSafeMode) this.ensureCtx();
             t.audio.play().catch(() => {});
           }
@@ -2967,11 +3166,8 @@
         Object.values(this.tracks).forEach(t => {
           if (!t.audio) return;
           const target = (!this.muted && t.active) ? t.vol : 0;
-          if (!this.bgSafeMode && t.gain && this.ctx) {
-            t.gain.gain.setTargetAtTime(target, now, 0.08);
-          } else {
-            t.audio.volume = target;
-          }
+          if (!this.bgSafeMode && t.gain && this.ctx) t.gain.gain.setTargetAtTime(target, now, 0.08);
+          else t.audio.volume = target;
         });
       },
       updateUI() {
@@ -3009,22 +3205,56 @@
     };
 
     /* =========================================================================
-       10. COMPANION DRAWER, TIMER, CLIPBOARD & BACKUP HELPERS
+       10. COMPANION DRAWER, TIMER & HELPERS
        ========================================================================= */
+    function setCompanionWhisperText(text) {
+      const el = document.getElementById('companionWhisper');
+      el.classList.add('updating');
+      setTimeout(() => {
+        el.textContent = text;
+        el.classList.remove('updating');
+      }, 150);
+    }
+
     function openReadingDrawer() {
-      const unlockedCmp = getPackState().companion.unlocked;
-      if (unlockedCmp.length) {
-        const pick = unlockedCmp[Math.floor(Math.random() * unlockedCmp.length)];
-        document.getElementById('companionWhisper').textContent = pick.text;
+      updatePresenceUI();
+      if (state.currentActivity && Array.isArray(state.currentActivity.whispers) && state.currentActivity.whispers.length) {
+        document.getElementById('companionWhisper').textContent = pickRandom(state.currentActivity.whispers);
       }
       const bd = document.getElementById('readingBackdrop'), dr = document.getElementById('readingDrawer');
       bd.classList.remove('hidden');
       requestAnimationFrame(() => { bd.classList.remove('opacity-0'); dr.classList.remove('translate-x-full'); });
     }
+
     function closeReadingDrawer() {
       const bd = document.getElementById('readingBackdrop'), dr = document.getElementById('readingDrawer');
       bd.classList.add('opacity-0'); dr.classList.add('translate-x-full');
       setTimeout(() => bd.classList.add('hidden'), 300);
+    }
+
+    async function handleCompanionMood(mood) {
+      const brain = getBrain();
+      const isPresent = state.currentActivity ? Boolean(state.currentActivity.present) : true;
+      const bucket = (brain.moodWhispers && brain.moodWhispers[isPresent ? 'present' : 'away']) || FALLBACK_BRAIN.moodWhispers.present;
+      const offlinePool = bucket[mood] || bucket.call || ['「我在這兒。」'];
+
+      if (isApiEnabled()) {
+        const moodTextMap = {
+          daydream: '她按了「有點想發呆」',
+          tired: '她按了「看累了」',
+          lazy: '她按了「今天不想動」',
+          call: '她輕輕喚了你一聲'
+        };
+        setCompanionWhisperText(isPresent ? '（他正抬眼看過來...）' : '（聽聽屋裡有沒有動靜...）');
+        try {
+          const prompt = isPresent
+            ? `你們都在沙發閱讀區附近，${moodTextMap[mood] || '她看了你一眼'}。請用晏聿的口吻自然回應一句（25～60字，加引號）。`
+            : `你現在暫時不在屋裡（${state.currentActivity.statusText}），${moodTextMap[mood] || '她喚了你一聲'}。請用溫柔的第三人稱旁白加小括號描述屋裡安靜的氛圍與你留下的溫暖細節（25～55字）。`;
+          const aiText = await callGeminiAPI(prompt, 160);
+          if (aiText) { setCompanionWhisperText(aiText); return; }
+        } catch (err) {}
+      }
+      setCompanionWhisperText(pickRandom(offlinePool));
     }
 
     function loadTodayMinutes() {
@@ -3085,31 +3315,15 @@
       updateTimerUI();
     }
 
-    function copyTextSafely(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      let ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
-      return ok;
-    }
-
-    function showPackMsg(msg, isError = false) {
-      const box = document.getElementById('packValidationMsg');
+    function showApiStatusMsg(msg, isError = false) {
+      const box = document.getElementById('apiStatusMsg');
       box.textContent = msg;
-      box.className = `text-xs rounded-lg px-3 py-2 ${
-        isError ? 'bg-rose-500/20 border border-rose-400/35 text-rose-200' : 'bg-sage/25 border border-sage/50 text-parchment'
-      }`;
+      box.className = `text-xs rounded-lg px-3 py-2 ${isError ? 'bg-rose-500/20 border border-rose-400/35 text-rose-200' : 'bg-sage/25 border border-sage/50 text-parchment'}`;
       box.classList.remove('hidden');
     }
 
     function esc(s) {
-      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function showToast(msg) {
@@ -3117,11 +3331,11 @@
       t.textContent = msg;
       t.classList.remove('opacity-0');
       clearTimeout(showToast._tid);
-      showToast._tid = setTimeout(() => t.classList.add('opacity-0'), 2500);
+      showToast._tid = setTimeout(() => t.classList.add('opacity-0'), 2600);
     }
 
     /* =========================================================================
-       11. EVENT BINDINGS & APPLICATION BOOTSTRAP
+       11. EVENT BINDINGS & BOOTSTRAP
        ========================================================================= */
     function bindEvents() {
       const imgInput = document.getElementById('globalRoomImageInput');
@@ -3185,7 +3399,7 @@
       };
       document.getElementById('btnTopCompanion').onclick = openReadingDrawer;
       document.getElementById('btnTopSettings').onclick = () => {
-        refreshPackUI();
+        refreshSettingsBrainUI();
         document.getElementById('settingsModal').classList.remove('hidden');
         document.getElementById('settingsModal').classList.add('flex');
       };
@@ -3212,22 +3426,78 @@
       document.getElementById('btnPrevDeskNote').onclick = () => { state.deskNoteIdx -= 1; renderDeskNoteView(); };
       document.getElementById('btnNextDeskNote').onclick = () => { state.deskNoteIdx += 1; renderDeskNoteView(); };
 
-      document.getElementById('btnSaveReplyNote').onclick = () => {
+      document.getElementById('btnCheckNewNote').onclick = async () => {
+        const btn = document.getElementById('btnCheckNewNote');
+        btn.textContent = '翻找桌角中...';
+        btn.disabled = true;
+        await leaveNewDeskNote(true);
+        renderDeskNoteView();
+        btn.textContent = '看看有沒有新紙條';
+        btn.disabled = false;
+        showToast('黃銅鎮紙底下多了一張新紙條');
+      };
+
+      document.getElementById('btnSaveReplyNote').onclick = async () => {
         const inp = document.getElementById('inputReplyNote');
         const txt = inp.value.trim();
         if (!txt) return;
+
+        const btn = document.getElementById('btnSaveReplyNote');
+        btn.disabled = true;
+        btn.textContent = '壓放中...';
+
         const now = new Date();
         const stamp = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-        state.userReplies.unshift({ id: `r-${Date.now()}`, text: txt, date: stamp });
-        saveUserReplies();
+        const isPresent = state.currentActivity ? Boolean(state.currentActivity.present) : true;
+        const entry = { id: `r-${Date.now()}`, text: txt, date: stamp, pendingReply: !isPresent, yanyuReply: '' };
+
+        state.userReplies.unshift(entry);
         inp.value = '';
+        saveUserReplies();
         renderUserReplies();
+
         const box = document.getElementById('yanyuInlineReply');
-        box.textContent = '「收到了。我替妳把這張也壓在黃銅鎮紙下面，下次換補包的時候也不會弄丟。」';
-        box.classList.remove('hidden');
+        if (!isPresent) {
+          const brain = getBrain();
+          const hints = Array.isArray(brain.awayReplyHints) && brain.awayReplyHints.length ? brain.awayReplyHints : FALLBACK_BRAIN.awayReplyHints;
+          box.textContent = pickRandom(hints);
+          box.classList.remove('hidden');
+        } else {
+          box.textContent = '（晏聿正低頭讀妳剛壓在鎮紙底下的紙條...）';
+          box.classList.remove('hidden');
+          const replyText = await generateYanYuReplyToUser(txt);
+          entry.yanyuReply = replyText;
+          entry.pendingReply = false;
+          saveUserReplies();
+          renderUserReplies();
+          box.textContent = replyText;
+        }
+
+        btn.disabled = false;
+        btn.textContent = '壓在桌角';
+      };
+
+      document.getElementById('btnRefreshDeskItems').onclick = () => {
+        const isPresent = state.currentActivity ? Boolean(state.currentActivity.present) : true;
+        state.todayDeskItems = pickDeskItemsForMoment(state.timeOfDay, isPresent);
+        renderTodayDeskItems();
+        showToast('又在桌角發現了一點生活痕跡');
       };
 
       document.getElementById('btnFlipNotebook').onclick = () => { state.notebookIdx += 1; renderNotebookView(); };
+      document.getElementById('btnCheckNewNotebook').onclick = async () => {
+        const btn = document.getElementById('btnCheckNewNotebook');
+        btn.disabled = true;
+        btn.textContent = '翻頁中...';
+        const added = await appendNewNotebookPage(true);
+        if (added) {
+          renderNotebookView();
+          showToast('手帳裡多了一頁新的鋼筆字');
+        }
+        btn.disabled = false;
+        btn.textContent = '看新頁';
+      };
+
       document.getElementById('btnPourTea').onclick = () => {
         state.teaIdx += 1;
         renderTeaView();
@@ -3243,36 +3513,34 @@
         state.autoTime = !state.autoTime;
         if (state.autoTime) state.timeOfDay = detectTimeOfDay();
         applyAtmosphere();
+        pickActivity(false);
       };
       document.querySelectorAll('.time-choice').forEach(b => b.onclick = () => {
-        state.autoTime = false; state.timeOfDay = b.dataset.time; applyAtmosphere();
+        state.autoTime = false;
+        state.timeOfDay = b.dataset.time;
+        applyAtmosphere();
+        pickActivity(false);
       });
       document.querySelectorAll('.weather-choice').forEach(b => b.onclick = () => {
-        state.weather = b.dataset.weather; applyAtmosphere();
+        state.weather = b.dataset.weather;
+        applyAtmosphere();
         showToast(`窗外已切換為${WEATHER_LABELS[state.weather]}`);
       });
 
       document.getElementById('btnCloseReading').onclick = closeReadingDrawer;
       document.getElementById('readingBackdrop').onclick = closeReadingDrawer;
-      document.querySelectorAll('.mood-btn').forEach(b => b.onclick = () => {
-        const mood = b.dataset.mood;
-        let pool = MOOD_WHISPERS[mood] || MOOD_WHISPERS.call;
-        if (mood === 'call') {
-          const packCmp = getPackState().companion.unlocked.map(x => x.text);
-          pool = [...pool, ...packCmp];
+      document.getElementById('btnRefreshActivity').onclick = () => {
+        pickActivity(true);
+        if (state.currentActivity && state.currentActivity.whispers && state.currentActivity.whispers.length) {
+          setCompanionWhisperText(pickRandom(state.currentActivity.whispers));
         }
-        const el = document.getElementById('companionWhisper');
-        el.classList.add('updating');
-        setTimeout(() => {
-          el.textContent = pool[Math.floor(Math.random() * pool.length)];
-          el.classList.remove('updating');
-        }, 160);
-      });
+        showToast(state.currentActivity.present ? '晏聿此刻正待在屋裡' : '晏聿暫時出門走動了一下');
+      };
+      document.querySelectorAll('.mood-btn').forEach(b => b.onclick = () => handleCompanionMood(b.dataset.mood));
       document.querySelectorAll('.tmode-btn').forEach(b => b.onclick = () => setTimerMode(b.dataset.tmode));
       document.getElementById('btnTimerToggle').onclick = toggleTimer;
       document.getElementById('btnTimerReset').onclick = () => setTimerMode(state.timerMode);
 
-      // Audio Mixer
       document.getElementById('btnBgSafeToggle').onclick = () => soundMixer.toggleBgSafeMode();
       document.querySelectorAll('.sound-toggle-btn').forEach(b => b.onclick = () => soundMixer.toggle(b.dataset.sound));
       document.getElementById('btnMasterMute').onclick = () => soundMixer.toggleMuteAll();
@@ -3293,46 +3561,51 @@
         });
       });
 
-      // Settings: Monthly Pack Plugin Manager
-      document.getElementById('btnApplyPack').onclick = () => {
-        const raw = document.getElementById('packPasteInput').value.trim();
-        if (!raw) { showPackMsg('請先貼上晏聿給妳的補包文字再按下放入喔。', true); return; }
+      document.querySelectorAll('.model-preset-btn').forEach(btn => {
+        btn.onclick = () => { document.getElementById('apiModelInput').value = btn.dataset.model; };
+      });
+
+      document.getElementById('btnSaveApiConfig').onclick = () => {
+        state.apiConfig.apiKey = document.getElementById('apiKeyInput').value.trim();
+        state.apiConfig.model = document.getElementById('apiModelInput').value.trim() || 'gemini-2.5-flash';
+        state.apiConfig.privatePersona = document.getElementById('privatePersonaInput').value.trim();
+        saveApiConfig();
+        refreshSettingsBrainUI();
+        showApiStatusMsg(
+          isApiEnabled()
+            ? `設定已保存（只存在妳的裝置裡），目前連線模型：${state.apiConfig.model}`
+            : '設定已保存，目前使用 yanyu.js 離線腦庫運作。',
+          false
+        );
+        showToast('已保存晏聿的設定');
+      };
+
+      document.getElementById('btnTestApi').onclick = async () => {
+        state.apiConfig.apiKey = document.getElementById('apiKeyInput').value.trim();
+        state.apiConfig.model = document.getElementById('apiModelInput').value.trim() || 'gemini-2.5-flash';
+        state.apiConfig.privatePersona = document.getElementById('privatePersonaInput').value.trim();
+        saveApiConfig();
+        refreshSettingsBrainUI();
+
+        if (!isApiEnabled()) {
+          showApiStatusMsg('請先貼上一組 Gemini API 金鑰再按測試連線喔。', true);
+          return;
+        }
+        showApiStatusMsg('正在敲小木屋的門，測試連線中...', false);
         try {
-          const parsedJson = JSON.parse(raw);
-          const check = validatePackObject(parsedJson);
-          if (!check.ok) { showPackMsg(check.msg, true); return; }
-          state.activePack = check.pack;
-          state.packSource = '手動貼入';
-          localStorage.setItem(STORAGE_KEYS.customPack, JSON.stringify(check.pack));
-          document.getElementById('packPasteInput').value = '';
-          refreshPackUI();
-          showPackMsg(`已成功放入「${check.pack.packName}」，到期的新紙條已經放進書桌抽屜了。`, false);
-          showToast(`已載入補包：${check.pack.packName}`);
+          const reply = await callGeminiAPI('請用晏聿的口吻簡短打聲招呼，確認連線已經通了（20字以內，加引號）。', 80);
+          showApiStatusMsg(`連線成功！晏聿回應：${reply || '「我在，已經接通了。」'}`, false);
         } catch (err) {
-          showPackMsg('這段補包好像漏複製了幾個括號或引號，再全選重新複製一次貼上就好。', true);
+          showApiStatusMsg(`連線失敗：${err.message}（若提示找不到模型，可點上方切換模型名稱再試）`, true);
         }
       };
 
-      document.getElementById('btnCopyPackTemplate').onclick = () => {
-        const template = JSON.stringify({
-          packId: '2027-01-sample',
-          packName: '一月・冬日壁爐補包',
-          notes: [{ id: 'n-0101', unlockDate: '2027-01-01', text: '「新年第一張紙條，茶已經替妳溫好了。」' }],
-          notebook: [{ id: 'nb-0101', unlockDate: '2027-01-01', text: '新的一頁皮革筆記本隨筆。' }],
-          tea: [{ id: 'tea-0101', unlockDate: '2027-01-01', text: '熱焙茶倒進粗陶杯裡，香氣緩緩散開。' }],
-          companion: [{ id: 'cmp-0101', unlockDate: '2027-01-01', text: '「慢慢翻書就好，我就在旁邊。」' }]
-        }, null, 2);
-        const ok = copyTextSafely(template);
-        showToast(ok ? '已複製空白補包範本' : '複製失敗，請手動從設定取得');
-      };
-
-      document.getElementById('btnRestoreDefaultPack').onclick = () => {
-        localStorage.removeItem(STORAGE_KEYS.customPack);
-        state.activePack = DEFAULT_MONTHLY_PACK;
-        state.packSource = '內建預設';
-        refreshPackUI();
-        showPackMsg('已恢復為內建的「十二月・林間冬霧初版補包」。', false);
-        showToast('已恢復內建預設補包');
+      document.getElementById('btnClearApiKey').onclick = () => {
+        state.apiConfig.apiKey = '';
+        saveApiConfig();
+        refreshSettingsBrainUI();
+        showApiStatusMsg('已清除金鑰，切回 yanyu.js 純離線模式。', false);
+        showToast('已切回離線腦庫模式');
       };
 
       const btnLabels = document.getElementById('btnToggleLabels');
@@ -3347,6 +3620,9 @@
           exportedAt: new Date().toISOString(),
           books: state.books,
           userReplies: state.userReplies,
+          deskNotes: state.deskNotes,
+          notebookPages: state.notebookPages,
+          privatePersona: state.apiConfig.privatePersona,
           readingLog: JSON.parse(localStorage.getItem(STORAGE_KEYS.readingLog) || '{}'),
           seenIds: [...state.seenIds]
         };
@@ -3373,6 +3649,9 @@
             const data = JSON.parse(r.result);
             if (Array.isArray(data.books)) { state.books = data.books; saveBooks(); }
             if (Array.isArray(data.userReplies)) { state.userReplies = data.userReplies; saveUserReplies(); }
+            if (Array.isArray(data.deskNotes) && data.deskNotes.length) { state.deskNotes = data.deskNotes; saveDeskNotes(); }
+            if (Array.isArray(data.notebookPages) && data.notebookPages.length) { state.notebookPages = data.notebookPages; saveNotebookPages(); }
+            if (typeof data.privatePersona === 'string') { state.apiConfig.privatePersona = data.privatePersona; saveApiConfig(); }
             if (data.readingLog && typeof data.readingLog === 'object') {
               localStorage.setItem(STORAGE_KEYS.readingLog, JSON.stringify(data.readingLog));
               loadTodayMinutes();
@@ -3381,8 +3660,9 @@
               state.seenIds = new Set(data.seenIds);
               saveSeenIds();
             }
-            refreshPackUI();
-            showToast('已成功還原妳的書櫃、紙條與陪讀紀錄');
+            updateUnreadBadges();
+            refreshSettingsBrainUI();
+            showToast('已成功還原妳的書櫃、往來紙條與陪讀紀錄');
           } catch (err) {
             showToast('備份檔格式好像不太對，無法還原');
           }
@@ -3396,18 +3676,20 @@
 
     window.addEventListener('load', async () => {
       state.timeOfDay = detectTimeOfDay();
+      loadApiConfig();
       loadSeenIds();
       loadBooks();
       loadUserReplies();
       loadTodayMinutes();
       bindEvents();
-      await initMonthlyPack();
+      await initAutonomousLife();
       await initRoomImage();
       resizeWeatherCanvas();
       centerViewport();
       applyAtmosphere();
       updateClock();
       setInterval(updateClock, 30000);
+      setInterval(() => pickActivity(false), 20 * 60 * 1000);
       updateTimerUI();
       soundMixer.updateUI();
       animateWeather();
