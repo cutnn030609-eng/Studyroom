@@ -3034,6 +3034,9 @@
       });
       document.getElementById('btnDeskLampSwitch').textContent = deskLampOn ? '檯燈：開' : '檯燈：關';
     }
+    window.dispatchEvent(new CustomEvent('cabin:atmosphere-change', {
+        detail: { timeOfDay, weather, deskLampOn, floorLampOn, fireOn }
+      }));
 
     const wCanvas = document.getElementById('weatherCanvas');
     const wCtx = wCanvas.getContext('2d');
