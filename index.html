@@ -3483,6 +3483,9 @@
         });
       });
 
+      document.getElementById('hsBedroomArrow').onclick = () => {
+        if (draggedDist < 6) window.CabinRooms.openBedroom();
+      };
       document.getElementById('hsBookshelf').onclick = () => { if (draggedDist < 6) openBookcaseModal(); };
       document.getElementById('hsDesk').onclick = () => { if (draggedDist < 6) openDeskModal(); };
       document.getElementById('hsWindow').onclick = () => {
@@ -3492,13 +3495,17 @@
       };
       document.getElementById('hsFireplace').onclick = () => {
         if (draggedDist >= 6) return;
-        state.fireOn = !state.fireOn; applyAtmosphere();
+        state.fireOn = !state.fireOn;
+        saveCabinPrefs();
+        applyAtmosphere();
         soundMixer.toggle('fire', state.fireOn);
         showToast(state.fireOn ? '小黑壁爐已點燃，添了一陣暖意' : '已調暗壁爐火光');
       };
       document.getElementById('hsLamp').onclick = () => {
         if (draggedDist >= 6) return;
-        state.floorLampOn = !state.floorLampOn; applyAtmosphere();
+        state.floorLampOn = !state.floorLampOn;
+        saveCabinPrefs();
+        applyAtmosphere();
         showToast(state.floorLampOn ? '已點亮沙發旁的暖黃立燈' : '已關上暖黃立燈');
       };
       document.getElementById('hsSofa').onclick = () => { if (draggedDist < 6) openReadingDrawer(); };
