@@ -1279,7 +1279,6 @@
       notebook: 'jichu_cabin_live_notebook_v1',
       lifeState: 'jichu_cabin_life_state_v1',
       apiConfig: 'jichu_cabin_api_cfg_v1',
-      apiConfig: 'jichu_cabin_api_cfg_v1',
       cabinPrefs: 'jichu_cabin_prefs_v1'
     };
 
@@ -3033,10 +3032,11 @@
         b.className = `weather-choice py-2 rounded-xl border transition ${act ? 'bg-brass/25 border-brass text-brass font-medium' : 'border-white/15 hover:bg-white/10'}`;
       });
       document.getElementById('btnDeskLampSwitch').textContent = deskLampOn ? '檯燈：開' : '檯燈：關';
-    }
-    window.dispatchEvent(new CustomEvent('cabin:atmosphere-change', {
+
+      window.dispatchEvent(new CustomEvent('cabin:atmosphere-change', {
         detail: { timeOfDay, weather, deskLampOn, floorLampOn, fireOn }
       }));
+    }
 
     const wCanvas = document.getElementById('weatherCanvas');
     const wCtx = wCanvas.getContext('2d');
@@ -3805,6 +3805,7 @@
 
     window.addEventListener('load', async () => {
       state.timeOfDay = detectTimeOfDay();
+      loadCabinPrefs();
       loadApiConfig();
       loadSeenIds();
       loadBooks();
