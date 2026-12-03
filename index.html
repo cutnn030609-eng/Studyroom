@@ -3738,8 +3738,9 @@
         state.hideLabels = !state.hideLabels;
         document.body.classList.toggle('hide-labels', state.hideLabels);
         btnLabels.textContent = state.hideLabels ? '已隱藏' : '顯示中';
+        saveCabinPrefs();
       };
-
+      
       document.getElementById('btnExportBackup').onclick = () => {
         const payload = {
           exportedAt: new Date().toISOString(),
