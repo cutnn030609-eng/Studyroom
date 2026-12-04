@@ -398,6 +398,8 @@
 
           <!-- 3. 床頭櫃手機熱點 -->
           <button id="hsBdPhone" class="hotspot-btn" style="left: 88%; top: 83%;" aria-label="打開床頭手機">
+          <span id="bdPhoneMsgBubble" class="hidden absolute -top-6 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[11px] whitespace-nowrap bg-[#362028]/92 border border-[#f2a3b8]/70 text-[#ffe6ee] shadow-lg animate-bounce">
+           💬 新訊息
             <span class="hotspot-label font-serif">床頭手機</span>
             <span class="hotspot-dot"></span>
           </button>
