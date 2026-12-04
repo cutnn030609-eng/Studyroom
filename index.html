@@ -1513,12 +1513,16 @@
       callGeminiAPI,
       isApiEnabled,
       getBrain,
-      openBedroom() {
-        if (window.CabinBedroom && typeof window.CabinBedroom.open === 'function') {
-          window.CabinBedroom.open();
-        } else {
-          showToast('書櫃旁的小門已經開好了，等我們寫好 bedrooms.js 就能走進去囉');
-        }
+        openBedroom() {
+    if (window.CabinBedroom && typeof window.CabinBedroom.open === 'function') {
+      window.CabinBedroom.open();
+    } else {
+      showToast('書櫃旁的小門已經開好了，等我們寫好 bedrooms.js 就能走進去囉');
+    }
+  },
+  openCompanion: openReadingDrawer,
+  getPresence: () => Boolean(state.currentActivity && state.currentActivity.present)
+};
       }
     };
 
