@@ -1,0 +1,651 @@
+/* =========================================================================
+   reading.js — 霽初與晏聿的林間小木屋 · 沙發陪伴角落模組
+   功能：沙發雙人合照底圖永久保存、同步客廳天色光影、兩段式陪伴互動彈窗（選活動 → 選時長）、迷你計時膠囊
+   ========================================================================= */
+(function () {
+  'use strict';
+
+  const STORAGE = {
+    fallbackImg: 'jichu_sofa_img_fb_v1',
+    sofaLog: 'jichu_cabin_sofa_log_v1'
+  };
+
+  const ACTIVITIES = [
+    {
+      id: 'read',
+      icon: '📖',
+      label: '一起看書',
+      desc: '各拿一本書窩在沙發兩端，偶爾交換一個眼神',
+      startWhisper: '「好，那我把旁邊的暖黃立燈再調柔一點，妳挑好頁數就開始吧。」',
+      endWhisper: '「這段時間到了，書先夾上書籤歇會兒，別把眼睛盯酸了。」'
+    },
+    {
+      id: 'anime',
+      icon: '🎬',
+      label: '一起看動漫',
+      desc: '蓋同一條針織毯，抱著抱枕看幾集喜歡的番',
+      startWhisper: '「毯子分妳一半，點心我也放矮桌上了，按下播放鍵吧。」',
+      endWhisper: '「看完這一段剛好休息一下，要不要喝口溫焙茶潤潤喉？」'
+    },
+    {
+      id: 'nap',
+      icon: '💤',
+      label: '靠著小睡一下',
+      desc: '把環境音調輕，靠在他肩頭安心閉眼打個盹',
+      startWhisper: '「困了就靠過來閉眼睡會兒，時間到了我輕聲叫妳，不會睡過頭的。」',
+      endWhisper: '「時間差不多囉，慢慢睜眼伸個懶腰，不急著馬上起身。」'
+    },
+    {
+      id: 'chill',
+      icon: '☕',
+      label: '什麼都不做發呆',
+      desc: '聽著壁爐柴火聲，光明正大放空偷懶',
+      startWhisper: '「什麼都不做最舒服了，就這樣安安靜靜靠著待一會兒吧。」',
+      endWhisper: '「發呆時間結束啦，有沒有覺得肩膀鬆下來一點？」'
+    }
+  ];
+
+  const DURATIONS = [
+    { min: 15, label: '15 分鐘', sub: '短短喘口氣' },
+    { min: 25, label: '25 分鐘', sub: '剛好一回合' },
+    { min: 45, label: '45 分鐘', sub: '沉靜陪伴' },
+    { min: 60, label: '60 分鐘', sub: '完整一小時' },
+    { min: 0,  label: '不限時',  sub: '自由窩著' }
+  ];
+
+  const state = {
+    isOpen: false,
+    step: 'activity', // 'activity' | 'duration' | 'running'
+    selectedAct: ACTIVITIES[0],
+    selectedMin: 25,
+    remainingSec: 25 * 60,
+    elapsedSec: 0,
+    isRunning: false,
+    timerId: null
+  };
+
+  /* -----------------------------------------------------------------------
+     1. INDEXEDDB 沙發合照底圖永久保存
+     ----------------------------------------------------------------------- */
+  const sofaPhotoDB = {
+    open() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+        const req = indexedDB.open('CabinSofaDB', 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('assets')) db.createObjectStore('assets');
+        };
+        req.onsuccess = e => resolve(e.target.result);
+        req.onerror = () => reject(req.error);
+      });
+    },
+    async save(dataUrl) {
+      try {
+        const db = await this.open();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction('assets', 'readwrite');
+          tx.objectStore('assets').put(dataUrl, 'sofaPhoto');
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+        return true;
+      } catch (e) {
+        try { localStorage.setItem(STORAGE.fallbackImg, dataUrl); } catch (_) {}
+        return false;
+      }
+    },
+    async load() {
+      try {
+        const db = await this.open();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction('assets', 'readonly');
+          const req = tx.objectStore('assets').get('sofaPhoto');
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        try { return localStorage.getItem(STORAGE.fallbackImg); } catch (_) { return null; }
+      }
+    },
+    async clear() {
+      try {
+        const db = await this.open();
+        await new Promise(resolve => {
+          const tx = db.transaction('assets', 'readwrite');
+          tx.objectStore('assets').delete('sofaPhoto');
+          tx.oncomplete = resolve;
+        });
+      } catch (e) {}
+      try { localStorage.removeItem(STORAGE.fallbackImg); } catch (e) {}
+    }
+  };
+
+  function getLivingRoomState() {
+    if (window.CabinRooms && typeof window.CabinRooms.getState === 'function') {
+      return window.CabinRooms.getState();
+    }
+    return { timeOfDay: 'afternoon', weather: 'mist', hideLabels: false };
+  }
+
+  function notify(msg) {
+    if (window.CabinRooms && typeof window.CabinRooms.showToast === 'function') {
+      window.CabinRooms.showToast(msg);
+    }
+  }
+
+  /* -----------------------------------------------------------------------
+     2. 樣式與 DOM 建立
+     ----------------------------------------------------------------------- */
+  function injectStyles() {
+    if (document.getElementById('cabin-sofa-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'cabin-sofa-styles';
+    style.textContent = `
+      #sofaOverlay {
+        position: fixed;
+        inset: 0;
+        z-index: 38;
+        background: #120e0b;
+        display: none;
+        opacity: 0;
+        transition: opacity 0.35s ease;
+        overflow: hidden;
+      }
+      #sofaOverlay.open {
+        display: block;
+        opacity: 1;
+      }
+
+      #sofaViewport {
+        width: 100vw;
+        height: 100dvh;
+        overflow-y: auto;
+        overflow-x: hidden;
+        position: relative;
+        scrollbar-width: none;
+      }
+      #sofaViewport::-webkit-scrollbar { display: none; }
+
+      #sofaStage {
+        position: relative;
+        width: 100%;
+        min-height: 100dvh;
+        max-width: 760px;
+        margin: 0 auto;
+        background: #14110f;
+        overflow: hidden;
+        box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #sofaBgImg {
+        width: 100%;
+        height: 100dvh;
+        object-fit: cover;
+        object-position: center center;
+        display: block;
+        pointer-events: none;
+        transition: filter 1.1s ease;
+      }
+
+      #sofaGrade, #sofaTint {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        transition: background 1.1s ease, opacity 1.1s ease;
+      }
+      #sofaGrade { mix-blend-mode: multiply; }
+
+      /* 左側返回客廳箭頭（與臥室對稱） */
+      .sofa-back-btn {
+        position: fixed;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 42;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 8px 11px 8px 8px;
+        border-radius: 999px;
+        background: rgba(21, 16, 12, 0.8);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(217, 167, 96, 0.42);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+        color: #f4ead5;
+        cursor: pointer;
+        transition: background 0.25s ease, border-color 0.25s ease;
+      }
+      .sofa-back-btn:hover {
+        background: rgba(40, 29, 20, 0.94);
+        border-color: rgba(217, 167, 96, 0.8);
+      }
+      body.hide-labels .sofa-back-text { display: none; }
+      body.hide-labels .sofa-back-btn { padding: 9px; }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function buildDOM() {
+    if (document.getElementById('sofaOverlay')) return;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'sofaOverlay';
+    overlay.setAttribute('aria-label', '沙發陪伴角落');
+
+    overlay.innerHTML = `
+      <!-- 右上角：更換沙發合照底圖按鈕（位於全域設定鈕下方） -->
+      <button id="btnSofaPhotoSettings" class="fixed top-14 right-3 z-[43] glass-pill rounded-full w-9 h-9 flex items-center justify-center text-parchment hover:bg-white/10 transition" title="更換沙發合照底圖" aria-label="設定沙發底圖">
+        <svg class="w-4 h-4 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <polyline points="21 15 16 10 5 21" />
+        </svg>
+      </button>
+
+      <input id="sofaImageInput" type="file" accept="image/*" class="hidden" />
+
+      <!-- 左側返回客廳箭頭 -->
+      <button id="btnBackFromSofa" class="sofa-back-btn" aria-label="回到客廳" title="回到客廳">
+        <svg class="w-4 h-4 text-brass shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+        <span class="sofa-back-text font-serif text-xs tracking-wider">回到客廳</span>
+      </button>
+
+      <!-- 沙發主視覺舞台 -->
+      <div id="sofaViewport">
+        <div id="sofaStage">
+          <img id="sofaBgImg" alt="霽初與晏聿的沙發角落" draggable="false" />
+
+          <!-- 尚未上傳合照時的柔和引導底圖 -->
+          <div id="sofaFallbackBg" class="hidden absolute inset-0 w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#231913] via-[#1a130e] to-[#120d09]">
+            <p class="font-serif text-base text-parchment/90 mb-2">還沒放上你們一起坐在沙發上的照片</p>
+            <p class="text-xs text-cedar mb-4">選取照片後會永久保存在瀏覽器裡，隨時都能窩在這裡</p>
+            <button id="btnSofaFallbackPick" class="px-4 py-2 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition">
+              選取沙發合照
+            </button>
+          </div>
+
+          <div id="sofaGrade"></div>
+          <div id="sofaTint"></div>
+        </div>
+      </div>
+
+      <!-- 底部陪伴計時膠囊（選好活動與時間後顯示在畫面下方，不遮擋合照） -->
+      <div id="sofaCompanionDock" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[43] w-[92vw] max-w-md glass-panel rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="sofaDockIcon" class="text-base">📖</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span id="sofaDockTitle" class="font-serif text-sm font-semibold text-parchment">一起看書</span>
+                <span id="sofaDockBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-sage/35 border border-sage/60 text-parchment">進行中</span>
+              </div>
+            </div>
+          </div>
+          <div id="sofaDockTimer" class="font-serif text-2xl font-semibold tabular-nums text-brass">25:00</div>
+        </div>
+
+        <p id="sofaDockWhisper" class="font-serif text-xs text-parchment/90 leading-relaxed"></p>
+
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10 text-xs">
+          <button id="btnSofaRechoose" class="px-3 py-1.5 rounded-xl border border-white/15 text-cedar hover:text-parchment transition">
+            換個活動
+          </button>
+          <div class="flex items-center gap-1.5">
+            <button id="btnSofaTogglePause" class="px-3.5 py-1.5 rounded-xl bg-brass text-espresso font-semibold hover:opacity-90 transition">
+              暫停
+            </button>
+            <button id="btnSofaFinishEarly" class="px-3 py-1.5 rounded-xl border border-brass/40 text-brass hover:bg-brass/15 transition">
+              結束這段時間
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 互動選擇彈窗（步驟一：想一起做什麼 → 步驟二：要進行幾分鐘） -->
+      <div id="sofaChoiceModal" class="fixed inset-0 z-[52] hidden items-center justify-center p-4 bg-black/62 backdrop-blur-[4px]">
+        <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-4 text-sm">
+          <div class="flex items-center justify-between border-b border-brass/20 pb-3">
+            <div>
+              <h3 id="sofaModalTitle" class="font-serif text-base font-semibold text-parchment">窩在沙發上，想一起做什麼？</h3>
+              <p id="sofaModalSub" class="text-[11px] text-cedar mt-0.5">挑一件此刻最想做的事就好</p>
+            </div>
+            <button id="btnCloseSofaChoice" class="p-1 rounded-lg hover:bg-white/10 text-cedar" title="先單純看看合照">✕</button>
+          </div>
+
+          <!-- 步驟一：選擇活動 -->
+          <div id="sofaStepActivity" class="space-y-2"></div>
+
+          <!-- 步驟二：選擇時間 -->
+          <div id="sofaStepDuration" class="hidden space-y-3">
+            <div class="grid grid-cols-2 gap-2" id="sofaDurationGrid"></div>
+            <div class="flex items-center justify-between pt-1">
+              <button id="btnSofaBackStep" class="text-xs text-cedar hover:text-parchment transition">‹ 重選活動</button>
+              <span class="text-[11px] text-cedar/80">點選時間立即開始</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 沙發底圖設定彈窗 -->
+      <div id="sofaPhotoModal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-black/68 backdrop-blur-[4px]">
+        <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-4 text-sm">
+          <div class="flex items-center justify-between border-b border-brass/20 pb-3">
+            <h3 class="font-serif text-base font-semibold text-parchment">沙發合照設定</h3>
+            <button id="btnCloseSofaPhotoModal" class="p-1 rounded-lg hover:bg-white/10 text-cedar">✕</button>
+          </div>
+          <p class="text-xs text-cedar leading-relaxed">
+            選取你們一起坐在沙發上的照片後，會以原解析度保存在瀏覽器（IndexedDB），重新整理不會消失。
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="btnSofaPickPhoto" class="px-4 py-2 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition">
+              選取／更換照片
+            </button>
+            <button id="btnSofaResetPhoto" class="px-3.5 py-2 rounded-xl border border-white/15 hover:bg-white/10 text-xs text-cedar hover:text-parchment transition">
+              清除照片
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+  }
+
+  /* -----------------------------------------------------------------------
+     3. 底圖與天色光影同步
+     ----------------------------------------------------------------------- */
+  async function initSofaImage() {
+    const img = document.getElementById('sofaBgImg');
+    const fallback = document.getElementById('sofaFallbackBg');
+
+    const candidates = [];
+    const saved = await sofaPhotoDB.load();
+    if (saved) candidates.push(saved);
+    candidates.push('./sofa_room.jpg');
+
+    let idx = 0;
+    const tryNext = () => {
+      if (idx >= candidates.length) {
+        img.classList.add('hidden');
+        fallback.classList.remove('hidden');
+        return;
+      }
+      img.src = candidates[idx++];
+    };
+
+    img.onload = () => {
+      img.classList.remove('hidden');
+      fallback.classList.add('hidden');
+    };
+    img.onerror = tryNext;
+    tryNext();
+  }
+
+  function handleSofaFile(file) {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const dataUrl = reader.result;
+      await sofaPhotoDB.save(dataUrl);
+      document.getElementById('sofaBgImg').src = dataUrl;
+      notify('已載入沙發合照並永久保存');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function syncAtmosphereFromLivingRoom() {
+    const { timeOfDay, weather } = getLivingRoomState();
+    const img = document.getElementById('sofaBgImg');
+    const grade = document.getElementById('sofaGrade');
+    const tint = document.getElementById('sofaTint');
+    if (!img || !grade || !tint) return;
+
+    if (timeOfDay === 'morning') {
+      img.style.filter = 'brightness(1.05) contrast(0.98) saturate(0.98)';
+      grade.style.background = 'linear-gradient(180deg, rgba(185, 212, 222, 0.18), rgba(235, 224, 208, 0.05))';
+      tint.style.background = 'rgba(205, 225, 230, 0.05)';
+    } else if (timeOfDay === 'afternoon') {
+      img.style.filter = 'brightness(1.0) contrast(1.0) saturate(1.0)';
+      grade.style.background = 'transparent';
+      tint.style.background = weather === 'breeze' ? 'rgba(255, 224, 175, 0.08)' : 'transparent';
+    } else if (timeOfDay === 'dusk') {
+      img.style.filter = 'brightness(0.86) contrast(1.05) saturate(1.08)';
+      grade.style.background = 'linear-gradient(180deg, rgba(98, 58, 40, 0.36), rgba(35, 24, 20, 0.3))';
+      tint.style.background = 'rgba(232, 138, 68, 0.1)';
+    } else {
+      img.style.filter = 'brightness(0.64) contrast(1.1) saturate(0.94)';
+      grade.style.background = 'linear-gradient(180deg, rgba(16, 22, 38, 0.65), rgba(12, 16, 26, 0.56))';
+      tint.style.background = 'rgba(18, 25, 42, 0.2)';
+    }
+  }
+
+  /* -----------------------------------------------------------------------
+     4. 兩段式選擇彈窗 & 計時控制
+     ----------------------------------------------------------------------- */
+  function formatMMSS(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  function openChoiceModal(step = 'activity') {
+    state.step = step;
+    const modal = document.getElementById('sofaChoiceModal');
+    const stepAct = document.getElementById('sofaStepActivity');
+    const stepDur = document.getElementById('sofaStepDuration');
+    const titleEl = document.getElementById('sofaModalTitle');
+    const subEl = document.getElementById('sofaModalSub');
+
+    if (step === 'activity') {
+      titleEl.textContent = '窩在沙發上，想一起做什麼？';
+      subEl.textContent = '挑一件此刻最想做的事就好';
+      stepAct.classList.remove('hidden');
+      stepDur.classList.add('hidden');
+
+      stepAct.innerHTML = ACTIVITIES.map(act => `
+        <button type="button" data-act-id="${act.id}" class="sofa-act-choice w-full text-left p-3 rounded-xl bg-black/28 hover:bg-brass/20 border border-white/12 hover:border-brass/60 transition flex items-center gap-3">
+          <span class="text-xl shrink-0">${act.icon}</span>
+          <div class="min-w-0">
+            <div class="font-serif text-sm font-semibold text-parchment">${act.label}</div>
+            <div class="text-[11px] text-cedar truncate mt-0.5">${act.desc}</div>
+          </div>
+        </button>
+      `).join('');
+
+      stepAct.querySelectorAll('.sofa-act-choice').forEach(btn => {
+        btn.onclick = () => {
+          const found = ACTIVITIES.find(a => a.id === btn.dataset.actId);
+          if (found) state.selectedAct = found;
+          openChoiceModal('duration');
+        };
+      });
+    } else {
+      titleEl.textContent = `${state.selectedAct.icon} ${state.selectedAct.label} · 要進行多久？`;
+      subEl.textContent = '選好時間後，晏聿會在旁邊陪著妳';
+      stepAct.classList.add('hidden');
+      stepDur.classList.remove('hidden');
+
+      const grid = document.getElementById('sofaDurationGrid');
+      grid.innerHTML = DURATIONS.map(d => `
+        <button type="button" data-dur-min="${d.min}" class="sofa-dur-choice p-3 rounded-xl bg-black/28 hover:bg-brass/20 border border-white/12 hover:border-brass/60 transition text-left">
+          <div class="font-serif text-sm font-semibold text-brass">${d.label}</div>
+          <div class="text-[10px] text-cedar mt-0.5">${d.sub}</div>
+        </button>
+      `).join('');
+
+      grid.querySelectorAll('.sofa-dur-choice').forEach(btn => {
+        btn.onclick = () => {
+          const mins = Number(btn.dataset.durMin);
+          startCompanionSession(mins);
+        };
+      });
+    }
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closeChoiceModal() {
+    const modal = document.getElementById('sofaChoiceModal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  }
+
+  function stopSofaTimer() {
+    if (state.timerId) {
+      clearInterval(state.timerId);
+      state.timerId = null;
+    }
+    state.isRunning = false;
+  }
+
+  function updateDockUI() {
+    const dock = document.getElementById('sofaCompanionDock');
+    if (!dock) return;
+    dock.classList.remove('hidden');
+
+    document.getElementById('sofaDockIcon').textContent = state.selectedAct.icon;
+    document.getElementById('sofaDockTitle').textContent = state.selectedAct.label;
+    document.getElementById('sofaDockBadge').textContent = state.isRunning ? '陪伴中' : '已暫停';
+    document.getElementById('btnSofaTogglePause').textContent = state.isRunning ? '暫停' : '繼續';
+    document.getElementById('sofaDockTimer').textContent = state.selectedMin === 0
+      ? formatMMSS(state.elapsedSec)
+      : formatMMSS(state.remainingSec);
+  }
+
+  function startCompanionSession(mins) {
+    stopSofaTimer();
+    closeChoiceModal();
+
+    state.selectedMin = mins;
+    state.remainingSec = mins * 60;
+    state.elapsedSec = 0;
+    state.isRunning = true;
+
+    document.getElementById('sofaDockWhisper').textContent = state.selectedAct.startWhisper;
+    updateDockUI();
+
+    state.timerId = setInterval(() => {
+      if (!state.isRunning) return;
+      state.elapsedSec += 1;
+      if (state.selectedMin === 0) {
+        document.getElementById('sofaDockTimer').textContent = formatMMSS(state.elapsedSec);
+      } else {
+        state.remainingSec -= 1;
+        document.getElementById('sofaDockTimer').textContent = formatMMSS(state.remainingSec);
+        if (state.remainingSec <= 0) {
+          stopSofaTimer();
+          document.getElementById('sofaDockBadge').textContent = '已完成';
+          document.getElementById('btnSofaTogglePause').textContent = '再來一輪';
+          document.getElementById('sofaDockWhisper').textContent = state.selectedAct.endWhisper;
+          notify(`${state.selectedAct.label}的時間到了，先伸個懶腰吧`);
+        }
+      }
+    }, 1000);
+  }
+
+  /* -----------------------------------------------------------------------
+     5. 事件綁定與對外介面
+     ----------------------------------------------------------------------- */
+  function bindEvents() {
+    document.getElementById('btnBackFromSofa').onclick = () => closeSofa();
+
+    const imgInput = document.getElementById('sofaImageInput');
+    const pickPhoto = () => imgInput.click();
+    document.getElementById('btnSofaFallbackPick').onclick = pickPhoto;
+    document.getElementById('btnSofaPickPhoto').onclick = pickPhoto;
+
+    imgInput.addEventListener('change', e => {
+      if (e.target.files[0]) handleSofaFile(e.target.files[0]);
+      e.target.value = '';
+    });
+
+    const photoModal = document.getElementById('sofaPhotoModal');
+    document.getElementById('btnSofaPhotoSettings').onclick = () => {
+      photoModal.classList.remove('hidden');
+      photoModal.classList.add('flex');
+    };
+    document.getElementById('btnCloseSofaPhotoModal').onclick = () => {
+      photoModal.classList.add('hidden');
+      photoModal.classList.remove('flex');
+    };
+    photoModal.addEventListener('click', e => {
+      if (e.target === photoModal) {
+        photoModal.classList.add('hidden');
+        photoModal.classList.remove('flex');
+      }
+    });
+
+    document.getElementById('btnSofaResetPhoto').onclick = async () => {
+      await sofaPhotoDB.clear();
+      initSofaImage();
+      photoModal.classList.add('hidden');
+      photoModal.classList.remove('flex');
+      notify('已清除沙發合照');
+    };
+
+    document.getElementById('btnCloseSofaChoice').onclick = closeChoiceModal;
+    document.getElementById('btnSofaBackStep').onclick = () => openChoiceModal('activity');
+
+    document.getElementById('btnSofaRechoose').onclick = () => {
+      stopSofaTimer();
+      openChoiceModal('activity');
+    };
+
+    document.getElementById('btnSofaTogglePause').onclick = () => {
+      if (state.selectedMin > 0 && state.remainingSec <= 0) {
+        startCompanionSession(state.selectedMin);
+        return;
+      }
+      state.isRunning = !state.isRunning;
+      updateDockUI();
+    };
+
+    document.getElementById('btnSofaFinishEarly').onclick = () => {
+      stopSofaTimer();
+      document.getElementById('sofaCompanionDock').classList.add('hidden');
+      document.getElementById('sofaDockWhisper').textContent = state.selectedAct.endWhisper;
+      notify('已經先結束這段沙發時光囉');
+    };
+
+    window.addEventListener('cabin:atmosphere-change', syncAtmosphereFromLivingRoom);
+  }
+
+  function openSofa() {
+    injectStyles();
+    buildDOM();
+    if (!openSofa._bound) {
+      openSofa._bound = true;
+      bindEvents();
+      initSofaImage();
+    }
+
+    const overlay = document.getElementById('sofaOverlay');
+    overlay.classList.add('open');
+    state.isOpen = true;
+    syncAtmosphereFromLivingRoom();
+
+    // 一點進沙發閱讀區，如果還沒在計時，就自動跳出「想一起做什麼？」選擇框
+    if (!state.isRunning && state.elapsedSec === 0) {
+      openChoiceModal('activity');
+    }
+  }
+
+  function closeSofa() {
+    const overlay = document.getElementById('sofaOverlay');
+    if (overlay) overlay.classList.remove('open');
+    state.isOpen = false;
+  }
+
+  window.CabinSofa = {
+    open: openSofa,
+    close: closeSofa
+  };
+})();
