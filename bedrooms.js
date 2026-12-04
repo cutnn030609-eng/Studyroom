@@ -1,6 +1,6 @@
 /* =========================================================================
    bedrooms.js — 霽初與晏聿的林間小木屋 · 臥室模組
-   功能：同步客廳天色與天氣、水母缸飢餓餵食、睡眠狀態連動、床頭手機直連、底圖永久保存
+   功能：同步客廳天色與天氣、水母缸飢餓餵食、睡眠狀態連動、床頭手機直連、晏聿狀態同步
    ========================================================================= */
 (function () {
   'use strict';
@@ -230,8 +230,8 @@
       #bedroomOverlay.sleeping #bedroomSleepVeil {
         opacity: 1;
       }
-      
-      /* 飢餓氣泡跳動動畫（修正 display 衝突，確保 hidden 生效） */
+
+      /* 飢餓氣泡跳動動畫 */
       @keyframes hungryFloat {
         0%, 100% { transform: translate(-50%, 0); }
         50% { transform: translate(-50%, -5px); }
@@ -324,6 +324,11 @@
         </div>
 
         <div class="flex items-center gap-2 pointer-events-auto">
+          <button id="btnBedroomCompanion" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center font-serif text-sm font-semibold text-brass hover:bg-brass/15 transition relative" title="晏聿的陪讀角落與近況" aria-label="晏聿狀態">
+            <span>晏</span>
+            <span id="bdPresenceDot" class="absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full bg-emerald-400 border border-espresso"></span>
+          </button>
+
           <button id="btnBedroomSettings" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center text-parchment hover:bg-white/10 transition" title="臥室底圖與水母設定" aria-label="臥室設定">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3" />
@@ -371,11 +376,7 @@
           <canvas id="bedroomWeatherCanvas"></canvas>
           <div id="bedroomSleepVeil"></div>
 
-          <!-- 光暈層 -->
-          <div id="bdJellyHalo" class="bd-halo"></div>
-          <div id="bdNightstandHalo" class="bd-halo"></div>
-
-          <!-- 1. 窗台水母缸熱點（對準左側窗台水母缸中央） -->
+          <!-- 1. 窗台水母缸熱點 -->
           <button id="hsBdJellyfish" class="hotspot-btn" style="left: 11%; top: 48%;" aria-label="水母缸">
             <span id="bdJellyHungryBubble" class="jelly-hungry-bubble hidden">
               <span>🦐</span>
@@ -387,7 +388,7 @@
             </span>
           </button>
 
-          <!-- 2. 大床睡眠熱點（對準中央深藍被褥） -->
+          <!-- 2. 大床睡眠熱點 -->
           <button id="hsBdBed" class="hotspot-btn" style="left: 58%; top: 63%;" aria-label="大床睡眠狀態">
             <span class="hotspot-dot"></span>
             <span class="hotspot-label font-serif">
@@ -395,7 +396,7 @@
             </span>
           </button>
 
-          <!-- 3. 床頭櫃手機熱點（對準右下角床頭櫃上的手機，標籤放在圓點左側避免超出螢幕） -->
+          <!-- 3. 床頭櫃手機熱點 -->
           <button id="hsBdPhone" class="hotspot-btn" style="left: 88%; top: 83%;" aria-label="打開床頭手機">
             <span class="hotspot-label font-serif">床頭手機</span>
             <span class="hotspot-dot"></span>
@@ -493,10 +494,23 @@
   }
 
   /* -----------------------------------------------------------------------
-     5. 同步客廳光影與窗外天氣粒子
+     5. 同步客廳光影、晏聿狀態燈與窗外天氣粒子
      ----------------------------------------------------------------------- */
   const TIME_ZH = { morning: '清晨', afternoon: '午後', dusk: '黃昏', night: '深夜' };
   const WEATHER_ZH = { breeze: '晴朗微風', mist: '林間微霧', rain: '細雨打窗', snow: '靜夜小雪' };
+
+  function syncBedroomPresenceDot(forcePresent) {
+    const dot = document.getElementById('bdPresenceDot');
+    if (!dot) return;
+    const isPresent = typeof forcePresent === 'boolean'
+      ? forcePresent
+      : (window.CabinRooms && typeof window.CabinRooms.getPresence === 'function'
+          ? window.CabinRooms.getPresence()
+          : true);
+    dot.className = isPresent
+      ? 'absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full border border-espresso bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.85)]'
+      : 'absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full border border-espresso bg-cedar/65';
+  }
 
   function syncAtmosphereFromLivingRoom() {
     const { timeOfDay, weather } = getLivingRoomState();
@@ -528,11 +542,6 @@
       grade.style.background = 'linear-gradient(180deg, rgba(16, 22, 38, 0.72), rgba(12, 16, 26, 0.62))';
       tint.style.background = 'rgba(18, 25, 42, 0.24)';
     }
-
-    const nsHalo = document.getElementById('bdNightstandHalo');
-    if (nsHalo) {
-      nsHalo.style.opacity = state.isSleeping ? '0.28' : '0.92';
-    }
   }
 
   function resizeBedroomWeather() {
@@ -544,7 +553,6 @@
     const w = canvas.width;
     const h = canvas.height;
 
-    // 精準對齊臥室四格黑框大窗戶區域（y: 12% ~ 55%, x: 5% ~ 74%）
     state.weatherParticles.mist = Array.from({ length: 12 }, () => ({
       x: w * (0.05 + Math.random() * 0.69),
       y: h * (0.12 + Math.random() * 0.42),
@@ -591,7 +599,6 @@
 
       if (weather !== 'breeze') {
         ctx.save();
-        // 裁切至臥室格子大窗戶區域
         ctx.beginPath();
         ctx.rect(w * 0.04, h * 0.12, w * 0.70, h * 0.43);
         ctx.clip();
@@ -760,6 +767,12 @@
   function bindEvents() {
     document.getElementById('btnBackToLiving').onclick = () => closeBedroom();
 
+    document.getElementById('btnBedroomCompanion').onclick = () => {
+      if (window.CabinRooms && typeof window.CabinRooms.openCompanion === 'function') {
+        window.CabinRooms.openCompanion();
+      }
+    };
+
     const imgInput = document.getElementById('bedroomImageInput');
     const pickPhoto = () => imgInput.click();
     document.getElementById('btnBdBannerUpload').onclick = pickPhoto;
@@ -810,6 +823,9 @@
     };
 
     window.addEventListener('cabin:atmosphere-change', syncAtmosphereFromLivingRoom);
+    window.addEventListener('cabin:presence-change', e => {
+      syncBedroomPresenceDot(Boolean(e.detail && e.detail.present));
+    });
     window.addEventListener('resize', () => {
       if (state.isOpen) resizeBedroomWeather();
     });
@@ -831,6 +847,7 @@
     state.isOpen = true;
 
     syncAtmosphereFromLivingRoom();
+    syncBedroomPresenceDot();
     updateJellyfishUI();
     updateSleepUI();
     resizeBedroomWeather();
