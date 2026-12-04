@@ -3553,9 +3553,8 @@ ${taskPrompt}` }] }],
               document.getElementById('atmosphereModal').classList.add('flex');
            } else if (z === 'reading') {
               if (window.CabinSofa && typeof window.CabinSofa.open === 'function') {
-                window.CabinSofa.open();
-              }
-            }
+                window.CabinSofa.open();  
+           }
           } else {
             panToRatio(parseFloat(btn.dataset.pan));
           }
