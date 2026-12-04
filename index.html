@@ -2041,12 +2041,18 @@
           : '他暫時出門了，紙條會先壓在鎮紙下等他回來';
       }
 
-      const itemsMoodHint = document.getElementById('deskItemsMoodHint');
-      if (itemsMoodHint) {
-        itemsMoodHint.textContent = isPresent
-          ? '他剛在桌邊待過，順手留了這幾樣東西在桌上'
-          : '他剛出門不久，桌面還留著他離開前的樣子';
-      }
+        const itemsMoodHint = document.getElementById('deskItemsMoodHint');
+  if (itemsMoodHint) {
+    itemsMoodHint.textContent = isPresent
+      ? '他剛在桌邊待過，順手留了這幾樣東西在桌上'
+      : '他剛出門不久，桌面還留著他離開前的樣子';
+  }
+
+  window.dispatchEvent(new CustomEvent('cabin:presence-change', {
+    detail: { present: isPresent, activity: act }
+  }));
+}
+
     }
 
     function refreshSettingsBrainUI() {
