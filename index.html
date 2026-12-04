@@ -3551,8 +3551,10 @@ ${taskPrompt}` }] }],
             else if (z === 'window') {
               document.getElementById('atmosphereModal').classList.remove('hidden');
               document.getElementById('atmosphereModal').classList.add('flex');
-            } else if (z === 'reading') {
-              showToast('沙發閱讀區已清空，等我們之後一起重新佈置');
+           } else if (z === 'reading') {
+              if (window.CabinSofa && typeof window.CabinSofa.open === 'function') {
+                window.CabinSofa.open();
+              }
             }
           } else {
             panToRatio(parseFloat(btn.dataset.pan));
