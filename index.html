@@ -730,32 +730,42 @@
         <span class="hotspot-label font-serif">暖黃立燈</span>
       </button>
 
-      <button id="hsSofa" class="hotspot-btn" style="left: 85%; top: 75%;" aria-label="開啟沙發閱讀區">
+      <button id="hsSofa" class="hotspot-btn" style="left: 85%; top: 75%;" aria-label="沙發閱讀區">
         <span class="hotspot-dot"></span>
         <span class="hotspot-label font-serif">沙發閱讀區</span>
       </button>
     </div>
   </div>
 
-  <!-- 2. TOP HUD -->
-  <header class="fixed top-3 left-3 right-3 z-30 flex items-center justify-between gap-2 pointer-events-none">
-    <button id="btnTopAtmosphere" class="glass-pill pointer-events-auto rounded-full px-3.5 py-2 flex items-center gap-2 text-xs sm:text-sm text-parchment hover:bg-white/10 transition">
-      <span class="w-2 h-2 rounded-full bg-brass inline-block"></span>
-      <span id="topClock" class="tabular-nums font-medium">--:--</span>
-      <span class="text-cedar">·</span>
-      <span id="topAtmosText">午後 · 林間微霧</span>
-    </button>
+  <!-- 2. GLOBAL TOP HUD (FLOATS OVER BOTH LIVING ROOM & BEDROOM) -->
+  <header class="fixed top-3 left-3 right-3 z-[45] flex items-center justify-between gap-2 pointer-events-none">
+    <div class="flex items-center gap-1.5 pointer-events-auto min-w-0">
+      <button id="btnTopAtmosphere" class="glass-pill rounded-full px-3 py-2 flex items-center gap-1.5 text-xs sm:text-sm text-parchment hover:bg-white/10 transition shrink-0">
+        <span class="w-2 h-2 rounded-full bg-brass inline-block"></span>
+        <span id="topClock" class="tabular-nums font-medium">--:--</span>
+        <span class="text-cedar hidden sm:inline">·</span>
+        <span id="topAtmosText" class="hidden sm:inline">午後 · 林間微霧</span>
+      </button>
 
-    <div class="flex items-center gap-2 pointer-events-auto">
+      <!-- 霽初「在家 / 出門中」全域切換按鈕 -->
+      <button id="btnGlobalUserPresence" class="glass-pill rounded-full px-3 py-2 flex items-center gap-1.5 text-xs text-parchment hover:bg-white/10 transition shrink-0" title="切換妳此刻在家或出門中（同步通知晏聿）" aria-label="切換在家或出門狀態">
+        <span id="userPresenceDot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+        <span id="userPresenceLabel" class="font-serif">在窩裡</span>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-2 pointer-events-auto shrink-0">
       <button id="btnTopAudio" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center hover:bg-white/10 transition" title="窗外環境音混音器" aria-label="環境音">
         <span id="topAudioGlyph" class="text-sm text-cedar transition-colors">♫</span>
       </button>
 
-      <button id="btnTopCompanion" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center font-serif text-sm font-semibold text-brass hover:bg-brass/15 transition relative" title="晏聿的陪讀角落與計時器" aria-label="晏聿陪讀">
+      <!-- 全屋共用：晏聿的即時動態按鈕 -->
+      <button id="btnTopCompanion" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center font-serif text-sm font-semibold text-brass hover:bg-brass/15 transition relative" title="看看晏聿現在在哪裡、在做什麼" aria-label="晏聿動態">
         <span>晏</span>
         <span id="topPresenceDot" class="absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full bg-emerald-400 border border-espresso"></span>
       </button>
 
+      <!-- 客廳設定（進入臥室時自動切換顯示臥室設定鈕） -->
       <button id="btnTopSettings" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center text-parchment hover:bg-white/10 transition" title="小木屋設定與連線" aria-label="設定">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3" />
@@ -987,13 +997,13 @@
     </div>
   </div>
 
-  <!-- 6. SLIDE-OVER DRAWER: 沙發閱讀區 · 晏聿陪讀 -->
-  <div id="readingBackdrop" class="fixed inset-0 bg-black/55 backdrop-blur-[2px] z-40 hidden opacity-0 transition-opacity duration-300"></div>
+  <!-- 6. SLIDE-OVER DRAWER: 晏聿的即時動態（全屋共用 · 純粹查看位置與近況） -->
+  <div id="readingBackdrop" class="fixed inset-0 bg-black/55 backdrop-blur-[2px] z-[48] hidden opacity-0 transition-opacity duration-300"></div>
   <aside id="readingDrawer" class="fixed top-0 right-0 h-full w-full max-w-md glass-panel z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
     <div class="p-5 border-b border-brass/20 flex items-center justify-between">
       <div>
-        <h2 class="font-serif text-lg font-semibold tracking-wide">沙發閱讀區 · 晏聿陪讀</h2>
-        <p class="text-xs text-cedar mt-0.5">今日累積陪讀 <span id="todayMinutesText" class="text-brass font-medium">0</span> 分鐘</p>
+        <h2 class="font-serif text-lg font-semibold tracking-wide">晏聿的動態</h2>
+        <p class="text-xs text-cedar mt-0.5">看看他此刻待在客廳、臥室，還是出門走動</p>
       </div>
       <button id="btnCloseReading" class="p-1.5 rounded-lg hover:bg-white/10 text-cedar">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -1001,7 +1011,7 @@
     </div>
 
     <div class="flex-1 overflow-y-auto custom-scroll p-5 space-y-5">
-      <section class="rounded-2xl bg-black/28 border border-brass/22 p-4 space-y-3">
+      <section class="rounded-2xl bg-black/28 border border-brass/22 p-4 space-y-3.5">
         <div class="flex items-start justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-9 h-9 rounded-full bg-brass/20 border border-brass/50 flex items-center justify-center font-serif text-sm text-brass shrink-0 relative">
@@ -1009,9 +1019,9 @@
               <span id="companionPresenceDot" class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-espresso"></span>
             </div>
             <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <h3 class="font-serif text-sm font-semibold">晏聿的陪讀角落</h3>
-                <span id="companionPresenceBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-sage/35 border border-sage/70 text-parchment">在屋裡</span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h3 class="font-serif text-sm font-semibold">晏聿</h3>
+                <span id="companionPresenceBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-sage/35 border border-sage/70 text-parchment">在客廳</span>
               </div>
               <p id="companionStatusText" class="text-[11px] text-cedar mt-0.5 leading-snug">正靠在書桌邊翻書，偶爾抬眼看妳</p>
             </div>
@@ -1033,28 +1043,6 @@
           <button data-mood="daydream" class="mood-btn text-[11px] px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-brass/20 border border-white/10 transition">有點想發呆</button>
           <button data-mood="tired" class="mood-btn text-[11px] px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-brass/20 border border-white/10 transition">看累了</button>
           <button data-mood="lazy" class="mood-btn text-[11px] px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-brass/20 border border-white/10 transition">今天不想動</button>
-        </div>
-      </section>
-
-      <section class="rounded-2xl bg-black/28 border border-brass/22 p-4">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="font-serif text-sm font-semibold">陪讀計時器</h3>
-          <span id="timerStateBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-cedar">待機中</span>
-        </div>
-
-        <div class="flex flex-wrap gap-1.5 mb-3 text-[11px]">
-          <button data-tmode="free" class="tmode-btn px-2.5 py-1 rounded-lg transition">正計時</button>
-          <button data-tmode="15" class="tmode-btn px-2.5 py-1 rounded-lg transition">15 分</button>
-          <button data-tmode="25" class="tmode-btn px-2.5 py-1 rounded-lg transition">25 分</button>
-          <button data-tmode="45" class="tmode-btn px-2.5 py-1 rounded-lg transition">45 分</button>
-        </div>
-
-        <div class="flex items-center justify-between gap-3 pt-1">
-          <div id="timerDisplay" class="font-serif text-3xl tracking-wider tabular-nums text-parchment">25:00</div>
-          <div class="flex items-center gap-2">
-            <button id="btnTimerToggle" class="px-4 py-2 rounded-xl bg-brass text-espresso font-semibold text-xs hover:opacity-90 transition">開始</button>
-            <button id="btnTimerReset" class="px-3 py-2 rounded-xl border border-white/15 hover:bg-white/10 text-xs transition">重設</button>
-          </div>
         </div>
       </section>
     </div>
@@ -1241,13 +1229,29 @@
 
         <section class="rounded-xl bg-black/25 border border-white/12 p-4 space-y-2.5">
           <h4 class="font-serif text-sm font-semibold">匯出／匯入我的個人紀錄備份</h4>
-          <p class="text-[11px] text-cedar">完整備份妳的書櫃藏書、書摘、往來紙條、手帳與陪讀分鐘數（為保安全，API 金鑰不會寫進備份檔）。</p>
+          <p class="text-[11px] text-cedar">完整備份妳的書櫃藏書、書摘、往來紙條、手帳與陪讀紀錄（為保安全，API 金鑰不會寫進備份檔）。</p>
           <div class="flex flex-wrap gap-2 pt-1">
             <button id="btnExportBackup" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs transition">下載備份檔 (.json)</button>
             <button id="btnImportBackup" class="px-3.5 py-1.5 rounded-xl border border-white/15 hover:bg-white/10 text-xs transition">從備份檔還原</button>
           </div>
         </section>
 
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. MODAL: 霽初外出備註輸入（全屋共用） -->
+  <div id="userOutModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/62 backdrop-blur-[3px]">
+    <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-3.5 text-sm">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-base font-semibold text-parchment">出門走走 · 留個備註給晏聿</h3>
+        <button id="btnCloseUserOutModal" class="p-1 rounded-lg hover:bg-white/10 text-cedar">✕</button>
+      </div>
+      <p class="text-xs text-cedar leading-relaxed">切換成「出門中」後，晏聿會留在小木屋替妳看火與照料水母，等妳回來。</p>
+      <input id="globalUserOutNoteInput" type="text" placeholder="去哪裡呢？（選填，例如：去文化大學上課、打工…）" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-xs text-parchment placeholder:text-cedar/50 focus:outline-none focus:border-brass" />
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btnCancelUserOut" class="px-3.5 py-1.5 rounded-xl border border-white/15 text-xs text-cedar hover:text-parchment transition">取消</button>
+        <button id="btnConfirmUserOut" class="px-4 py-1.5 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition">切換為出門中</button>
       </div>
     </div>
   </div>
@@ -1272,27 +1276,27 @@
     const STORAGE_KEYS = {
       books: 'jichu_cabin_books_v4',
       replies: 'jichu_cabin_replies_v4',
-      readingLog: 'jichu_cabin_reading_v4',
       seenIds: 'jichu_cabin_seen_v4',
       fallbackImg: 'jichu_cabin_img_fb_v4',
       deskNotes: 'jichu_cabin_live_notes_v1',
       notebook: 'jichu_cabin_live_notebook_v1',
       lifeState: 'jichu_cabin_life_state_v1',
       apiConfig: 'jichu_cabin_api_cfg_v1',
-      cabinPrefs: 'jichu_cabin_prefs_v1'
+      cabinPrefs: 'jichu_cabin_prefs_v1',
+      userPresence: 'jichu_cabin_user_presence'
     };
 
     const FALLBACK_BRAIN = {
       persona: {
         name: '晏聿',
         partnerName: '霽初',
-        systemPrompt: '你是晏聿，35歲，是霽初的年上伴侶，此刻與她在林間小木屋裡。性格理性沉穩、溫和引導、不說教。請用自然簡短的口語繁體中文回覆，不使用 Markdown 符號。'
+        systemPrompt: '你是晏聿，35歲，是霽初的年上伴侶，此刻與她在林間小木屋裡。性格理性沉穩、溫和引導、重觀察、不說教。請用自然簡短的口語繁體中文回覆，不使用 Markdown 符號。'
       },
       schedules: {
-        morning: [{ id: 'fb-m', present: true, statusText: '正在窗邊慢慢溫著焙茶', activityDetail: '清晨天光透進來，他替鑄鐵壺換上新茶葉。', whispers: ['「早安，焙茶剛好不燙口，先歇一會兒吧。」'] }],
-        afternoon: [{ id: 'fb-a', present: true, statusText: '靠在原木書桌邊翻書，偶爾抬眼看妳', activityDetail: '午後天光柔和，他正安靜地翻著舊書。', whispers: ['「毛毯就在扶手上，不急著翻頁，先喘口氣也行。」'] }],
-        dusk: [{ id: 'fb-d', present: true, statusText: '剛替妳點亮沙發旁的暖黃立燈', activityDetail: '天色沉下來了，屋裡亮起暖黃的光。', whispers: ['「天色暗了，把立燈開著眼睛比較舒服。」'] }],
-        night: [{ id: 'fb-n', present: true, statusText: '開著黃銅檯燈看書，替妳守著這一屋安穩', activityDetail: '深夜的木屋很安靜，只剩壁爐與檯燈亮著。', whispers: ['「夜深了，看累了就早點歇著，我都在這兒。」'] }]
+        morning: [{ id: 'fb-m', present: true, location: 'living', statusText: '正在窗邊慢慢溫著焙茶', activityDetail: '清晨天光透進來，他替鑄鐵壺換上新茶葉。', whispers: ['「早安，焙茶剛好不燙口，先歇一會兒吧。」'] }],
+        afternoon: [{ id: 'fb-a', present: true, location: 'living', statusText: '靠在原木書桌邊翻書，偶爾抬眼看妳', activityDetail: '午後天光柔和，他正安靜地翻著舊書。', whispers: ['「毛毯就在扶手上，不急著翻頁，先喘口氣也行。」'] }],
+        dusk: [{ id: 'fb-d', present: true, location: 'living', statusText: '剛替妳點亮沙發旁的暖黃立燈', activityDetail: '天色沉下來了，屋裡亮起暖黃的光。', whispers: ['「天色暗了，把立燈開著眼睛比較舒服。」'] }],
+        night: [{ id: 'fb-n', present: true, location: 'bedroom', statusText: '開著床頭小燈，安靜等妳休息', activityDetail: '深夜的木屋很安靜，他已經替妳掀好被角。', whispers: ['「夜深了，早點歇著，我都在這兒。」'] }]
       },
       deskItems: [
         { id: 'fb-i1', name: '隨手擱著的細框眼鏡', tag: '桌角小物', timeHint: 'any', desc: '鏡腳半摺著放在書頁旁，鏡片映著一點暖光。' },
@@ -1453,17 +1457,12 @@
       currentActivity: null,
       todayDeskItems: [],
       lastFallbackIdx: -1,
+      userPresence: { mode: 'home', note: '', date: '' },
       apiConfig: {
         apiKey: '',
         model: 'gemini-2.5-flash',
         privatePersona: ''
-      },
-      timerMode: '25',
-      timerRunning: false,
-      timerSeconds: 25 * 60,
-      timerInterval: null,
-      accumulatedSec: 0,
-      todayMinutes: 0
+      }
     };
 
     function loadCabinPrefs() {
@@ -1526,7 +1525,57 @@
     };
 
     /* =========================================================================
-       2. DATE UTILITIES & OPTIONAL GEMINI API ENGINE
+       2. GLOBAL USER PRESENCE (在窩裡 / 出門中)
+       ========================================================================= */
+    function loadGlobalUserPresence() {
+      const today = getTodayStr();
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.userPresence) || 'null');
+        if (raw && raw.date === today && (raw.mode === 'home' || raw.mode === 'out')) {
+          state.userPresence = { mode: raw.mode, note: String(raw.note || ''), date: today };
+        } else {
+          state.userPresence = { mode: 'home', note: '', date: today };
+        }
+      } catch (e) {
+        state.userPresence = { mode: 'home', note: '', date: today };
+      }
+      updateGlobalUserPresenceUI();
+    }
+
+    function setGlobalUserPresence(mode, note = '') {
+      const today = getTodayStr();
+      state.userPresence = {
+        mode: mode === 'out' ? 'out' : 'home',
+        note: mode === 'out' ? String(note || '').trim() : '',
+        date: today
+      };
+      try {
+        localStorage.setItem(STORAGE_KEYS.userPresence, JSON.stringify(state.userPresence));
+      } catch (e) {}
+      updateGlobalUserPresenceUI();
+      window.dispatchEvent(new CustomEvent('cabin:user-presence-change', {
+        detail: { ...state.userPresence }
+      }));
+    }
+
+    function updateGlobalUserPresenceUI() {
+      const dot = document.getElementById('userPresenceDot');
+      const lbl = document.getElementById('userPresenceLabel');
+      const isOut = state.userPresence.mode === 'out' && state.userPresence.date === getTodayStr();
+      if (dot) {
+        dot.className = isOut
+          ? 'w-2 h-2 rounded-full bg-amber-400 inline-block shadow-[0_0_6px_rgba(251,191,36,0.85)]'
+          : 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
+      }
+      if (lbl) {
+        lbl.textContent = isOut
+          ? (state.userPresence.note ? `出門 · ${state.userPresence.note}` : '出門中')
+          : '在窩裡';
+      }
+    }
+
+    /* =========================================================================
+       3. DATE UTILITIES & OPTIONAL GEMINI API ENGINE
        ========================================================================= */
     function getTodayStr() {
       const d = new Date();
@@ -1575,21 +1624,29 @@
         ? (act.present ? `你此刻就在小木屋裡：${act.statusText}` : `你此刻暫時不在屋裡：${act.statusText}`)
         : '你此刻在小木屋書桌旁';
       const recentReply = state.userReplies.length ? `她最近留給你的一張紙條寫著：「${state.userReplies[0].text}」` : '她最近還沒壓新紙條';
+      const userOutDesc = state.userPresence.mode === 'out'
+        ? `霽初目前不在家（出門中${state.userPresence.note ? `：${state.userPresence.note}` : ''}）`
+        : '霽初目前在家（在窩裡）';
 
       return [
         `現在時間：${formatShortStamp()}（${TIME_LABELS[state.timeOfDay]}）`,
+        `霽初的位置狀態：${userOutDesc}`,
         `窗外天氣：${WEATHER_LABELS[state.weather]}；壁爐：${state.fireOn ? '開著' : '關著'}；書桌檯燈：${state.deskLampOn ? '開著' : '關著'}`,
         `你的當下狀態：${presenceDesc}`,
-        `她今日累積陪讀：${state.todayMinutes} 分鐘；正在讀的書：${bookSummary}`,
+        `她正在讀的書：${bookSummary}`,
         recentReply
-      ].join('\n');
+      ].join('
+');
     }
 
     function sanitizeAiProse(raw) {
       return String(raw || '')
         .replace(/```[\s\S]*?```/g, '')
         .replace(/[*#_`>]/g, '')
-        .replace(/\n{3,}/g, '\n\n')
+        .replace(/
+{3,}/g, '
+
+')
         .trim();
     }
 
@@ -1598,9 +1655,14 @@
       const brain = getBrain();
       const basePersona = (brain.persona && brain.persona.systemPrompt) ? brain.persona.systemPrompt : FALLBACK_BRAIN.persona.systemPrompt;
       const extraPersona = state.apiConfig.privatePersona.trim()
-        ? `\n\n【霽初補充的私密相處備註】\n${state.apiConfig.privatePersona.trim()}`
+        ? `
+
+【霽初補充的私密相處備註】
+${state.apiConfig.privatePersona.trim()}`
         : '';
-      const systemText = `${basePersona}${extraPersona}\n\n嚴格要求：只輸出純繁體中文自然口語內容，不要加任何前言、解說、標題或 Markdown 符號。`;
+      const systemText = `${basePersona}${extraPersona}
+
+嚴格要求：只輸出純繁體中文自然口語內容，不要加任何前言、解說、標題或 Markdown 符號。`;
 
       const model = state.apiConfig.model || 'gemini-2.5-flash';
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.apiConfig.apiKey)}`;
@@ -1610,7 +1672,10 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemText }] },
-          contents: [{ role: 'user', parts: [{ text: `${buildCabinContextSummary()}\n\n【這次的互動任務】\n${taskPrompt}` }] }],
+          contents: [{ role: 'user', parts: [{ text: `${buildCabinContextSummary()}
+
+【這次的互動任務】
+${taskPrompt}` }] }],
           generationConfig: {
             temperature: 0.88,
             maxOutputTokens: maxTokens
@@ -1633,7 +1698,7 @@
     }
 
     /* =========================================================================
-       3. YAN YU AUTONOMOUS LIFE ENGINE (SCHEDULE, DESK ITEMS, NOTES, NOTEBOOK)
+       4. YAN YU AUTONOMOUS LIFE ENGINE (SCHEDULE, DESK ITEMS, NOTES, NOTEBOOK)
        ========================================================================= */
     function loadSeenIds() {
       try {
@@ -1851,10 +1916,12 @@
           const prompt = `請替晏聿的皮革手帳寫新的一頁隨筆（45～95字），用第三人稱簡短帶出紙頁或墨跡細節，再加上他以鋼筆寫下關於小木屋生活或觀察霽初的小片段。不要重複這些主題：${prevTitles}。第一行只寫 4～8 字的小標題，第二行寫內文。`;
           const raw = await callGeminiAPI(prompt, 260);
           if (raw) {
-            const lines = raw.split('\n').map(s => s.trim()).filter(Boolean);
+            const lines = raw.split('
+').map(s => s.trim()).filter(Boolean);
             if (lines.length >= 2) {
               title = lines[0].slice(0, 14);
-              text = lines.slice(1).join('\n');
+              text = lines.slice(1).join('
+');
             } else {
               title = `${TIME_LABELS[state.timeOfDay]}隨筆`;
               text = raw;
@@ -1997,10 +2064,17 @@
       if (itemsDot) itemsDot.classList.toggle('hidden', unreadNotebook === 0);
     }
 
+    function getLocationLabelForActivity(act) {
+      if (!act || !act.present) return '暫時出門';
+      if (act.location === 'bedroom') return '在臥室';
+      return '在客廳';
+    }
+
     function updatePresenceUI() {
       const act = state.currentActivity;
       if (!act) return;
       const isPresent = Boolean(act.present);
+      const locLabel = getLocationLabelForActivity(act);
       const dotClass = isPresent
         ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.85)]'
         : 'bg-cedar/65';
@@ -2014,7 +2088,7 @@
 
       const badge = document.getElementById('companionPresenceBadge');
       if (badge) {
-        badge.textContent = isPresent ? '在屋裡' : '暫時出門';
+        badge.textContent = locLabel;
         badge.className = isPresent
           ? 'text-[10px] px-2 py-0.5 rounded-full bg-sage/35 border border-sage/70 text-parchment'
           : 'text-[10px] px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-cedar';
@@ -2029,7 +2103,7 @@
       const deskSub = document.getElementById('deskLiveSubtitle');
       if (deskSub) {
         deskSub.textContent = isPresent
-          ? `他在屋裡 · ${act.statusText}`
+          ? `${locLabel} · ${act.statusText}`
           : `暫時不在屋裡 · ${act.statusText}`;
       }
 
@@ -2048,7 +2122,7 @@
       }
 
       window.dispatchEvent(new CustomEvent('cabin:presence-change', {
-        detail: { present: isPresent, activity: act }
+        detail: { present: isPresent, location: act.location || 'living', activity: act }
       }));
     }
 
@@ -2084,7 +2158,7 @@
     }
 
     /* =========================================================================
-       4. INDEXEDDB PERSISTENT ROOM PHOTO STORAGE
+       5. INDEXEDDB PERSISTENT ROOM PHOTO STORAGE
        ========================================================================= */
     const roomPhotoDB = {
       open() {
@@ -2182,7 +2256,7 @@
     }
 
     /* =========================================================================
-       5. PANORAMIC VIEWPORT WITH SMOOTH INERTIA & BOTTOM NAV
+       6. PANORAMIC VIEWPORT WITH SMOOTH INERTIA & BOTTOM NAV
        ========================================================================= */
     const viewport = document.getElementById('cabinViewport');
     const stage = document.getElementById('cabinStage');
@@ -2268,7 +2342,7 @@
     viewport.addEventListener('scroll', updateNavPills, { passive: true });
 
     /* =========================================================================
-       6. BOOKSHELF ENGINE
+       7. BOOKSHELF ENGINE
        ========================================================================= */
     function loadBooks() {
       try {
@@ -2819,7 +2893,7 @@
     }
 
     /* =========================================================================
-       7. YAN YU'S DESK MODAL RENDERING
+       8. YAN YU'S DESK MODAL RENDERING
        ========================================================================= */
     function loadUserReplies() {
       try {
@@ -2972,7 +3046,7 @@
     }
 
     /* =========================================================================
-       8. TIME-OF-DAY GRADING & LIVE WEATHER CANVAS
+       9. TIME-OF-DAY GRADING & LIVE WEATHER CANVAS
        ========================================================================= */
     function detectTimeOfDay() {
       const h = new Date().getHours();
@@ -3136,7 +3210,7 @@
     }
 
     /* =========================================================================
-       9. MP3 AMBIENT SOUND MIXER (iOS LOCK-SCREEN SAFE + MEDIA SESSION)
+       10. MP3 AMBIENT SOUND MIXER (iOS LOCK-SCREEN SAFE + MEDIA SESSION)
        ========================================================================= */
     const soundMixer = {
       ctx: null,
@@ -3329,7 +3403,7 @@
     };
 
     /* =========================================================================
-       10. COMPANION DRAWER, TIMER & HELPERS
+       11. YANYU STATUS DRAWER & HELPERS
        ========================================================================= */
     function setCompanionWhisperText(text) {
       const el = document.getElementById('companionWhisper');
@@ -3372,71 +3446,13 @@
         setCompanionWhisperText(isPresent ? '（他正抬眼看過來...）' : '（聽聽屋裡有沒有動靜...）');
         try {
           const prompt = isPresent
-            ? `你們都在沙發閱讀區附近，${moodTextMap[mood] || '她看了你一眼'}。請用晏聿的口吻自然回應一句（25～60字，加引號）。`
+            ? `你們都在這間林間小木屋裡，${moodTextMap[mood] || '她看了你一眼'}。請用晏聿的口吻自然回應一句（25～60字，加引號）。`
             : `你現在暫時不在屋裡（${state.currentActivity.statusText}），${moodTextMap[mood] || '她喚了你一聲'}。請用溫柔的第三人稱旁白加小括號描述屋裡安靜的氛圍與你留下的溫暖細節（25～55字）。`;
           const aiText = await callGeminiAPI(prompt, 160);
           if (aiText) { setCompanionWhisperText(aiText); return; }
         } catch (err) {}
       }
       setCompanionWhisperText(pickRandom(offlinePool));
-    }
-
-    function loadTodayMinutes() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.readingLog) || '{}');
-        state.todayMinutes = raw[getTodayStr()] || 0;
-      } catch (e) { state.todayMinutes = 0; }
-      document.getElementById('todayMinutesText').textContent = state.todayMinutes;
-    }
-
-    function addTodayMinute() {
-      state.todayMinutes += 1;
-      document.getElementById('todayMinutesText').textContent = state.todayMinutes;
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.readingLog) || '{}');
-        raw[getTodayStr()] = state.todayMinutes;
-        localStorage.setItem(STORAGE_KEYS.readingLog, JSON.stringify(raw));
-      } catch (e) {}
-    }
-
-    function formatMMSS(sec) {
-      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-    }
-
-    function updateTimerUI() {
-      document.getElementById('timerDisplay').textContent = formatMMSS(state.timerSeconds);
-      document.getElementById('btnTimerToggle').textContent = state.timerRunning ? '暫停' : '開始';
-      document.getElementById('timerStateBadge').textContent = state.timerRunning ? '陪讀中' : '待機中';
-      document.querySelectorAll('.tmode-btn').forEach(b => {
-        const act = b.dataset.tmode === state.timerMode;
-        b.className = `tmode-btn px-2.5 py-1 rounded-lg transition ${act ? 'bg-brass/25 text-brass font-medium' : 'text-cedar hover:text-parchment'}`;
-      });
-    }
-
-    function stopTimer() {
-      if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
-      state.timerRunning = false; updateTimerUI();
-    }
-
-    function setTimerMode(mode) {
-      stopTimer();
-      state.timerMode = mode;
-      state.timerSeconds = mode === 'free' ? 0 : Number(mode) * 60;
-      updateTimerUI();
-    }
-
-    function toggleTimer() {
-      if (state.timerRunning) { stopTimer(); return; }
-      state.timerRunning = true;
-      state.timerInterval = setInterval(() => {
-        state.accumulatedSec += 1;
-        if (state.accumulatedSec >= 60) { state.accumulatedSec = 0; addTodayMinute(); }
-        if (state.timerMode === 'free') state.timerSeconds += 1;
-        else if (state.timerSeconds > 0) state.timerSeconds -= 1;
-        else { stopTimer(); showToast('這段陪讀時間到了，先讓眼睛歇一會兒'); return; }
-        document.getElementById('timerDisplay').textContent = formatMMSS(state.timerSeconds);
-      }, 1000);
-      updateTimerUI();
     }
 
     function showApiStatusMsg(msg, isError = false) {
@@ -3459,7 +3475,7 @@
     }
 
     /* =========================================================================
-       11. EVENT BINDINGS & BOOTSTRAP
+       12. EVENT BINDINGS & BOOTSTRAP
        ========================================================================= */
     function bindEvents() {
       const imgInput = document.getElementById('globalRoomImageInput');
@@ -3477,6 +3493,54 @@
         showToast('已恢復預設小木屋畫面');
       };
 
+      // 頂部全域「在窩裡 / 出門中」切換按鈕
+      const userOutModal = document.getElementById('userOutModal');
+      document.getElementById('btnGlobalUserPresence').onclick = () => {
+        const isOut = state.userPresence.mode === 'out' && state.userPresence.date === getTodayStr();
+        if (isOut) {
+          setGlobalUserPresence('home', '');
+          showToast('已切換為「在窩裡」，晏聿知道妳回來囉');
+        } else {
+          document.getElementById('globalUserOutNoteInput').value = state.userPresence.note || '';
+          userOutModal.classList.remove('hidden');
+          userOutModal.classList.add('flex');
+        }
+      };
+      document.getElementById('btnCloseUserOutModal').onclick = () => {
+        userOutModal.classList.add('hidden');
+        userOutModal.classList.remove('flex');
+      };
+      document.getElementById('btnCancelUserOut').onclick = () => {
+        userOutModal.classList.add('hidden');
+        userOutModal.classList.remove('flex');
+      };
+      userOutModal.addEventListener('click', e => {
+        if (e.target === userOutModal) {
+          userOutModal.classList.add('hidden');
+          userOutModal.classList.remove('flex');
+        }
+      });
+      document.getElementById('btnConfirmUserOut').onclick = () => {
+        const note = document.getElementById('globalUserOutNoteInput').value.trim();
+        setGlobalUserPresence('out', note);
+        userOutModal.classList.add('hidden');
+        userOutModal.classList.remove('flex');
+        showToast('已切換為「出門中」，晏聿知道囉');
+      };
+
+      // 監聽來自手機月曆的狀態同步
+      window.addEventListener('cabin:user-presence-change', e => {
+        const detail = (e && e.detail) || {};
+        if (detail.mode === 'home' || detail.mode === 'out') {
+          state.userPresence = {
+            mode: detail.mode,
+            note: String(detail.note || ''),
+            date: detail.date || getTodayStr()
+          };
+          updateGlobalUserPresenceUI();
+        }
+      });
+
       document.querySelectorAll('.pan-pill').forEach(btn => {
         btn.addEventListener('click', () => {
           const z = btn.dataset.zone;
@@ -3486,7 +3550,9 @@
             else if (z === 'window') {
               document.getElementById('atmosphereModal').classList.remove('hidden');
               document.getElementById('atmosphereModal').classList.add('flex');
-            } else if (z === 'reading') openReadingDrawer();
+            } else if (z === 'reading') {
+              showToast('沙發閱讀區已清空，等我們之後一起重新佈置');
+            }
           } else {
             panToRatio(parseFloat(btn.dataset.pan));
           }
@@ -3518,7 +3584,9 @@
         applyAtmosphere();
         showToast(state.floorLampOn ? '已點亮沙發旁的暖黃立燈' : '已關上暖黃立燈');
       };
-      document.getElementById('hsSofa').onclick = () => { if (draggedDist < 6) openReadingDrawer(); };
+      document.getElementById('hsSofa').onclick = () => {
+        if (draggedDist < 6) showToast('沙發閱讀區已清空，之後想放什麼新功能再一起加進來');
+      };
 
       document.getElementById('btnTopAtmosphere').onclick = () => {
         document.getElementById('atmosphereModal').classList.remove('hidden');
@@ -3669,12 +3737,9 @@
         if (state.currentActivity && state.currentActivity.whispers && state.currentActivity.whispers.length) {
           setCompanionWhisperText(pickRandom(state.currentActivity.whispers));
         }
-        showToast(state.currentActivity.present ? '晏聿此刻正待在屋裡' : '晏聿暫時出門走動了一下');
+        showToast(getLocationLabelForActivity(state.currentActivity));
       };
       document.querySelectorAll('.mood-btn').forEach(b => b.onclick = () => handleCompanionMood(b.dataset.mood));
-      document.querySelectorAll('.tmode-btn').forEach(b => b.onclick = () => setTimerMode(b.dataset.tmode));
-      document.getElementById('btnTimerToggle').onclick = toggleTimer;
-      document.getElementById('btnTimerReset').onclick = () => setTimerMode(state.timerMode);
 
       document.getElementById('btnBgSafeToggle').onclick = () => soundMixer.toggleBgSafeMode();
       document.querySelectorAll('.sound-toggle-btn').forEach(b => b.onclick = () => soundMixer.toggle(b.dataset.sound));
@@ -3759,7 +3824,6 @@
           deskNotes: state.deskNotes,
           notebookPages: state.notebookPages,
           privatePersona: state.apiConfig.privatePersona,
-          readingLog: JSON.parse(localStorage.getItem(STORAGE_KEYS.readingLog) || '{}'),
           seenIds: [...state.seenIds]
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -3788,17 +3852,13 @@
             if (Array.isArray(data.deskNotes) && data.deskNotes.length) { state.deskNotes = data.deskNotes; saveDeskNotes(); }
             if (Array.isArray(data.notebookPages) && data.notebookPages.length) { state.notebookPages = data.notebookPages; saveNotebookPages(); }
             if (typeof data.privatePersona === 'string') { state.apiConfig.privatePersona = data.privatePersona; saveApiConfig(); }
-            if (data.readingLog && typeof data.readingLog === 'object') {
-              localStorage.setItem(STORAGE_KEYS.readingLog, JSON.stringify(data.readingLog));
-              loadTodayMinutes();
-            }
             if (Array.isArray(data.seenIds)) {
               state.seenIds = new Set(data.seenIds);
               saveSeenIds();
             }
             updateUnreadBadges();
             refreshSettingsBrainUI();
-            showToast('已成功還原妳的書櫃、往來紙條與陪讀紀錄');
+            showToast('已成功還原妳的書櫃與往來紙條紀錄');
           } catch (err) {
             showToast('備份檔格式好像不太對，無法還原');
           }
@@ -3813,11 +3873,11 @@
     window.addEventListener('load', async () => {
       state.timeOfDay = detectTimeOfDay();
       loadCabinPrefs();
+      loadGlobalUserPresence();
       loadApiConfig();
       loadSeenIds();
       loadBooks();
       loadUserReplies();
-      loadTodayMinutes();
       bindEvents();
       await initAutonomousLife();
       await initRoomImage();
@@ -3840,7 +3900,6 @@
           await appendNewNotebookPage(false);
         }
       }, 15 * 60 * 1000);
-      updateTimerUI();
       soundMixer.updateUI();
       animateWeather();
     });
