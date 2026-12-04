@@ -133,7 +133,7 @@
     chatIsTyping: false,
     chatUnread: false,
     chatClearConfirm: false,
-    // Calendar & Presence
+    // Calendar & Presence (synced with top HUD)
     events: [],
     presence: { mode: 'home', note: '', date: getTodayIsoDate() },
     calMonth: getCurrentMonthKey(),
@@ -223,6 +223,22 @@
     }
   };
 
+  function syncPresenceFromLocalStorage() {
+    const todayStr = getTodayIsoDate();
+    try {
+      const lsRaw = JSON.parse(localStorage.getItem('jichu_cabin_user_presence') || 'null');
+      if (lsRaw && lsRaw.date === todayStr && (lsRaw.mode === 'home' || lsRaw.mode === 'out')) {
+        phoneState.presence = {
+          mode: lsRaw.mode,
+          note: String(lsRaw.note || ''),
+          date: todayStr
+        };
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
   async function loadPhoneData() {
     const savedEarrings = await phoneDB.get(KEY_EARRINGS);
     if (Array.isArray(savedEarrings)) {
@@ -241,17 +257,15 @@
     if (Array.isArray(savedEvents)) {
       phoneState.events = savedEvents;
     }
-    const savedPresence = await phoneDB.get(KEY_PRESENCE);
-    if (savedPresence && savedPresence.mode) {
-      if (savedPresence.date === getTodayIsoDate()) {
+
+    if (!syncPresenceFromLocalStorage()) {
+      const savedPresence = await phoneDB.get(KEY_PRESENCE);
+      if (savedPresence && savedPresence.mode && savedPresence.date === getTodayIsoDate()) {
         phoneState.presence = savedPresence;
       } else {
         phoneState.presence = { mode: 'home', note: '', date: getTodayIsoDate() };
       }
     }
-    try {
-      localStorage.setItem('jichu_cabin_user_presence', JSON.stringify(phoneState.presence));
-    } catch (e) {}
 
     const savedChat = await phoneDB.get(KEY_CHAT);
     if (Array.isArray(savedChat)) {
@@ -270,15 +284,6 @@
   async function saveEarrings() { await phoneDB.set(KEY_EARRINGS, phoneState.earrings); }
   async function saveExpenses() { await phoneDB.set(KEY_EXPENSES, phoneState.expenses); }
   async function saveEvents() { await phoneDB.set(KEY_EVENTS, phoneState.events); }
-  async function savePresence() {
-    await phoneDB.set(KEY_PRESENCE, phoneState.presence);
-    try {
-      localStorage.setItem('jichu_cabin_user_presence', JSON.stringify(phoneState.presence));
-    } catch (e) {}
-    window.dispatchEvent(new CustomEvent('cabin:user-presence-change', {
-      detail: { ...phoneState.presence }
-    }));
-  }
   async function saveChatMessages() {
     if (phoneState.messages.length > 80) {
       phoneState.messages = phoneState.messages.slice(-80);
@@ -318,6 +323,7 @@
   }
 
   function getJichuLiveContext() {
+    syncPresenceFromLocalStorage();
     const todayStr = getTodayIsoDate();
     const tomorrowStr = getTomorrowIsoDate();
     const nowTime = getNowHHMM();
@@ -957,6 +963,7 @@ ${ctx.promptBlock}`;
 
   function openPhoneModal() {
     injectPhoneModal();
+    syncPresenceFromLocalStorage();
     applyPhoneWallpaper();
     updatePhoneClock();
     phoneState.isOpen = true;
@@ -1132,7 +1139,7 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     8. APP 1: INSTANT MESSAGING (訊息 · 連動月曆狀態)
+     8. APP 1: INSTANT MESSAGING (訊息 · 連動月曆與頂部狀態)
      ========================================================================= */
   function renderMessagesApp(body) {
     phoneState.chatUnread = false;
@@ -1163,7 +1170,7 @@ ${ctx.promptBlock}`;
           <div class="text-center min-w-0 flex-1">
             <h3 class="font-serif text-sm font-semibold ${headingTone}">晏聿</h3>
             <p class="text-[10px] ${subTone} truncate">
-              ${phoneState.chatIsTyping ? '正在輸入中...' : `已同步月曆 · ${escHtml(liveCtx.shortBadge)}`}
+              ${phoneState.chatIsTyping ? '正在輸入中...' : `已同步狀態 · ${escHtml(liveCtx.shortBadge)}`}
             </p>
           </div>
           <button id="btnClearChatHistory" class="text-[11px] ${phoneState.chatClearConfirm ? 'text-rose-400 font-semibold' : subTone} shrink-0">
@@ -1176,7 +1183,7 @@ ${ctx.promptBlock}`;
             <div class="text-center py-10 px-4 space-y-2">
               <p class="font-serif text-sm ${headingTone}">跟晏聿的私人對話框</p>
               <p class="text-xs ${subTone} leading-relaxed">
-                這裡會直接讀取妳在「月曆」寫下的作息與在不在窩裡，隨時傳句話或照片過來都行。
+                這裡會直接讀取妳在「月曆」寫下的作息與頂部狀態牌，隨時傳句話或照片過來都行。
               </p>
             </div>
           ` : phoneState.messages.map(m => {
@@ -1337,7 +1344,7 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     9. APP 2: CALENDAR & PRESENCE (月曆 · 限前後兩個月＋自由標題＋色點)
+     9. APP 2: CALENDAR (月曆 · 已移除狀態切換鈕，改由小木屋頂部統一控制)
      ========================================================================= */
   function getSavedTitlePresets() {
     const seen = new Map();
@@ -1367,7 +1374,6 @@ ${ctx.promptBlock}`;
     const canGoNext = phoneState.calMonth < maxMonth;
 
     const todayStr = getTodayIsoDate();
-    const isOutNow = phoneState.presence.date === todayStr && phoneState.presence.mode === 'out';
 
     const [yStr, mStr] = phoneState.calMonth.split('-');
     const year = Number(yStr);
@@ -1409,30 +1415,6 @@ ${ctx.promptBlock}`;
         </div>
 
         <div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3.5">
-          <div class="${cardClass} rounded-2xl p-3 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-serif font-semibold ${subTone}">此刻狀態（同步給晏聿）</span>
-              <div class="flex items-center gap-1.5">
-                <button type="button" data-pres="home" class="pres-toggle-btn px-3 py-1 rounded-full text-xs font-medium transition ${
-                  !isOutNow
-                    ? 'pink-btn-primary'
-                    : (isDark ? 'bg-[#24181d] text-[#b899a3]' : 'bg-white/75 text-[#84626c]')
-                }">🏠 在窩裡</button>
-                <button type="button" data-pres="out" class="pres-toggle-btn px-3 py-1 rounded-full text-xs font-medium transition ${
-                  isOutNow
-                    ? 'bg-amber-500 text-white shadow-sm'
-                    : (isDark ? 'bg-[#24181d] text-[#b899a3]' : 'bg-white/75 text-[#84626c]')
-                }">👟 出門中</button>
-              </div>
-            </div>
-            ${isOutNow ? `
-              <div class="flex items-center gap-1.5">
-                <input id="presenceOutNoteInput" type="text" value="${escHtml(phoneState.presence.note || '')}" placeholder="在外面幹嘛呢？（選填，例如：上課、打工、買東西）" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border text-xs focus:outline-none ${inputClass}" />
-                <button id="btnSavePresenceNote" type="button" class="px-3 py-1.5 rounded-xl pink-btn-primary text-xs font-medium shrink-0">更新</button>
-              </div>
-            ` : ''}
-          </div>
-
           <div class="${cardClass} rounded-2xl p-3">
             <div class="grid grid-cols-7 text-center text-[11px] ${subTone} pb-2">
               ${weekNames.map(w => `<span>${w}</span>`).join('')}
@@ -1608,35 +1590,6 @@ ${ctx.promptBlock}`;
       phoneState.calSelectedDate = td;
       renderPhoneScreen();
     };
-
-    body.querySelectorAll('.pres-toggle-btn').forEach(btn => {
-      btn.onclick = async () => {
-        const mode = btn.dataset.pres;
-        phoneState.presence = {
-          mode,
-          note: mode === 'out' ? (phoneState.presence.note || '') : '',
-          date: getTodayIsoDate()
-        };
-        await savePresence();
-        renderPhoneScreen();
-        notifyToast(mode === 'out' ? '已切換為「出門中」，晏聿知道囉' : '已切換為「在窩裡」');
-      };
-    });
-
-    const savePresNoteBtn = document.getElementById('btnSavePresenceNote');
-    if (savePresNoteBtn) {
-      savePresNoteBtn.onclick = async () => {
-        const inp = document.getElementById('presenceOutNoteInput');
-        phoneState.presence = {
-          mode: 'out',
-          note: inp ? inp.value.trim() : '',
-          date: getTodayIsoDate()
-        };
-        await savePresence();
-        renderPhoneScreen();
-        notifyToast('已更新外出狀態備註');
-      };
-    }
 
     body.querySelectorAll('.cal-day-btn').forEach(btn => {
       btn.onclick = () => {
@@ -2644,7 +2597,22 @@ ${ctx.promptBlock}`;
     await loadPhoneData();
     setInterval(updatePhoneClock, 15000);
     setInterval(maybeSendProactiveMessage, 15 * 60 * 1000);
+
+    window.addEventListener('cabin:user-presence-change', e => {
+      const detail = (e && e.detail) || {};
+      if (detail.mode === 'home' || detail.mode === 'out') {
+        phoneState.presence = {
+          mode: detail.mode,
+          note: String(detail.note || ''),
+          date: detail.date || getTodayIsoDate()
+        };
+        if (phoneState.isOpen && phoneState.screen === 'home') {
+          renderPhoneScreen();
+        }
+      }
+    });
   }
+
   window.CabinPhone = {
     open: openPhoneModal,
     close: closePhoneModal
