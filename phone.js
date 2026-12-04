@@ -2626,6 +2626,7 @@ ${ctx.promptBlock}`;
     injectDeskPhoneHotspot();
     await loadPhoneData();
     setInterval(updatePhoneClock, 15000);
+    setInterval(maybeSendProactiveMessage, 15 * 60 * 1000);
   }
   window.CabinPhone = {
     open: openPhoneModal,
