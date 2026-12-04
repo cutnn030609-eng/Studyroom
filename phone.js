@@ -601,13 +601,10 @@ ${ctx.promptBlock}`;
     });
     phoneState.chatUnread = (phoneState.screen !== 'messages');
     await saveChatMessages();
+    window.dispatchEvent(new CustomEvent('cabin:phone-unread', {
+      detail: { unread: phoneState.chatUnread }
+    }));
     if (phoneState.isOpen) renderPhoneScreen();
-    phoneState.chatUnread = (phoneState.screen !== 'messages');
- await saveChatMessages();
- window.dispatchEvent(new CustomEvent('cabin:phone-unread', {
-   detail: { unread: phoneState.chatUnread }
- }));
- if (phoneState.isOpen) renderPhoneScreen();
   }
 
   function pickOfflineRemark(earring) {
@@ -790,6 +787,9 @@ ${ctx.promptBlock}`;
     btn.style.top = '78%';
     btn.setAttribute('aria-label', '打開霽初的手機');
     btn.innerHTML = `
+      <span id="deskPhoneMsgBubble" class="${phoneState.chatUnread ? '' : 'hidden'} absolute -top-6 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[11px] whitespace-nowrap bg-[#362028]/92 border border-[#f2a3b8]/70 text-[#ffe6ee] shadow-lg animate-bounce">
+        💬 新訊息
+      </span>
       <span class="hotspot-dot" style="background: radial-gradient(circle, #fff8fa 20%, #e69db0 85%); border-color: #ffeef2;"></span>
       <span class="hotspot-label font-serif" style="border-color: rgba(235, 168, 185, 0.45);">霽初的手機</span>
     `;
@@ -799,6 +799,11 @@ ${ctx.promptBlock}`;
     btn.addEventListener('click', e => {
       if (Math.abs(e.clientX - downX) > 6 || Math.abs(e.clientY - downY) > 6) return;
       openPhoneModal();
+    });
+
+    window.addEventListener('cabin:phone-unread', e => {
+      const b = document.getElementById('deskPhoneMsgBubble');
+      if (b) b.classList.toggle('hidden', !(e.detail && e.detail.unread));
     });
 
     stage.appendChild(btn);
@@ -898,7 +903,7 @@ ${ctx.promptBlock}`;
   }
 
   function escHtml(s) {
-    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(s ?? '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
   }
 
   function fmtMoney(n) {
@@ -1131,6 +1136,9 @@ ${ctx.promptBlock}`;
      ========================================================================= */
   function renderMessagesApp(body) {
     phoneState.chatUnread = false;
+    window.dispatchEvent(new CustomEvent('cabin:phone-unread', {
+      detail: { unread: false }
+    }));
     const isDark = phoneState.themeMode === 'dark';
     const appBg = isDark ? 'bg-[#1e1418]/94 text-[#f8eaee]' : 'bg-[#fdf6f8]/94 text-[#36262b]';
     const navBg = isDark ? 'bg-[#281b20]/92 border-[#4a313a]' : 'bg-white/85 border-[#edd2da]';
@@ -1310,6 +1318,9 @@ ${ctx.promptBlock}`;
         renderPhoneScreen();
       } else {
         phoneState.chatUnread = true;
+        window.dispatchEvent(new CustomEvent('cabin:phone-unread', {
+          detail: { unread: true }
+        }));
       }
     };
 
