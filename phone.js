@@ -602,6 +602,12 @@ ${ctx.promptBlock}`;
     phoneState.chatUnread = (phoneState.screen !== 'messages');
     await saveChatMessages();
     if (phoneState.isOpen) renderPhoneScreen();
+    phoneState.chatUnread = (phoneState.screen !== 'messages');
+ await saveChatMessages();
+ window.dispatchEvent(new CustomEvent('cabin:phone-unread', {
+   detail: { unread: phoneState.chatUnread }
+ }));
+ if (phoneState.isOpen) renderPhoneScreen();
   }
 
   function pickOfflineRemark(earring) {
