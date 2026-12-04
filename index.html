@@ -3588,7 +3588,9 @@ ${taskPrompt}` }] }],
         showToast(state.floorLampOn ? '已點亮沙發旁的暖黃立燈' : '已關上暖黃立燈');
       };
       document.getElementById('hsSofa').onclick = () => {
-        if (draggedDist < 6) showToast('沙發閱讀區已清空，之後想放什麼新功能再一起加進來');
+        if (draggedDist < 6 && window.CabinSofa && typeof window.CabinSofa.open === 'function') {
+          window.CabinSofa.open();
+        }
       };
 
       document.getElementById('btnTopAtmosphere').onclick = () => {
