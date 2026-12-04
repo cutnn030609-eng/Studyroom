@@ -828,6 +828,10 @@
     window.addEventListener('cabin:presence-change', e => {
       syncBedroomPresenceDot(Boolean(e.detail && e.detail.present));
     });
+     window.addEventListener('cabin:phone-unread', e => {
+   const b = document.getElementById('bdPhoneMsgBubble');
+   if (b) b.classList.toggle('hidden', !(e.detail && e.detail.unread));
+ });
     window.addEventListener('resize', () => {
       if (state.isOpen) resizeBedroomWeather();
     });
