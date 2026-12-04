@@ -249,6 +249,10 @@
         phoneState.presence = { mode: 'home', note: '', date: getTodayIsoDate() };
       }
     }
+    try {
+      localStorage.setItem('jichu_cabin_user_presence', JSON.stringify(phoneState.presence));
+    } catch (e) {}
+
     const savedChat = await phoneDB.get(KEY_CHAT);
     if (Array.isArray(savedChat)) {
       phoneState.messages = savedChat;
@@ -266,7 +270,15 @@
   async function saveEarrings() { await phoneDB.set(KEY_EARRINGS, phoneState.earrings); }
   async function saveExpenses() { await phoneDB.set(KEY_EXPENSES, phoneState.expenses); }
   async function saveEvents() { await phoneDB.set(KEY_EVENTS, phoneState.events); }
-  async function savePresence() { await phoneDB.set(KEY_PRESENCE, phoneState.presence); }
+  async function savePresence() {
+    await phoneDB.set(KEY_PRESENCE, phoneState.presence);
+    try {
+      localStorage.setItem('jichu_cabin_user_presence', JSON.stringify(phoneState.presence));
+    } catch (e) {}
+    window.dispatchEvent(new CustomEvent('cabin:user-presence-change', {
+      detail: { ...phoneState.presence }
+    }));
+  }
   async function saveChatMessages() {
     if (phoneState.messages.length > 80) {
       phoneState.messages = phoneState.messages.slice(-80);
@@ -880,7 +892,7 @@ ${ctx.promptBlock}`;
   }
 
   function escHtml(s) {
-    return String(s ?? '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   function fmtMoney(n) {
@@ -2627,4 +2639,3 @@ ${ctx.promptBlock}`;
     initPinkPhone();
   }
 })();
-
