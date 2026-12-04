@@ -3827,6 +3827,19 @@
       updateClock();
       setInterval(updateClock, 30000);
       setInterval(() => pickActivity(false), 20 * 60 * 1000);
+      setInterval(async () => {
+        const meta = loadLifeStateMeta();
+        const now = Date.now();
+        const today = getTodayStr();
+        const hoursSinceNote = meta.lastNoteAt ? (now - meta.lastNoteAt) / (1000 * 60 * 60) : 99;
+        if (hoursSinceNote >= 3 || meta.lastNoteDate !== today) {
+          await leaveNewDeskNote(false);
+        }
+        const hoursSinceNb = meta.lastNotebookAt ? (now - meta.lastNotebookAt) / (1000 * 60 * 60) : 99;
+        if (meta.lastNotebookDate !== today || hoursSinceNb >= 8) {
+          await appendNewNotebookPage(false);
+        }
+      }, 15 * 60 * 1000);
       updateTimerUI();
       soundMixer.updateUI();
       animateWeather();
