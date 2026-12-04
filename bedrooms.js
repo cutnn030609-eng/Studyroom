@@ -1,6 +1,6 @@
 /* =========================================================================
    bedrooms.js — 霽初與晏聿的林間小木屋 · 臥室模組
-   功能：同步客廳天色與天氣、水母缸飢餓餵食、睡眠狀態連動、床頭手機直連、晏聿狀態同步
+   功能：同步客廳天色與天氣、水母缸飢餓餵食、睡眠狀態連動、床頭手機直連、底圖永久保存
    ========================================================================= */
 (function () {
   'use strict';
@@ -148,7 +148,7 @@
   }
 
   /* -----------------------------------------------------------------------
-     3. 樣式與 DOM 注入
+     3. 樣式與 DOM 注入（頂部狀態與晏聿按鈕交由全域 index.html 統一顯示）
      ----------------------------------------------------------------------- */
   function injectStyles() {
     if (document.getElementById('cabin-bedroom-styles')) return;
@@ -314,29 +314,14 @@
     overlay.setAttribute('aria-label', '霽初與晏聿的臥室');
 
     overlay.innerHTML = `
-      <!-- 頂部狀態與設定列 -->
-      <div class="fixed top-3 left-3 right-3 z-[43] flex items-center justify-between gap-2 pointer-events-none">
-        <div class="glass-pill pointer-events-auto rounded-full px-3.5 py-2 flex items-center gap-2 text-xs sm:text-sm text-parchment">
-          <span id="bdSleepDot" class="w-2 h-2 rounded-full bg-brass inline-block"></span>
-          <span class="font-serif">我們的臥室</span>
-          <span class="text-cedar">·</span>
-          <span id="bdAtmosLabel" class="text-xs text-cedar">同步客廳天色</span>
-        </div>
-
-        <div class="flex items-center gap-2 pointer-events-auto">
-          <button id="btnBedroomCompanion" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center font-serif text-sm font-semibold text-brass hover:bg-brass/15 transition relative" title="晏聿的陪讀角落與近況" aria-label="晏聿狀態">
-            <span>晏</span>
-            <span id="bdPresenceDot" class="absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full bg-emerald-400 border border-espresso"></span>
-          </button>
-
-          <button id="btnBedroomSettings" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center text-parchment hover:bg-white/10 transition" title="臥室底圖與水母設定" aria-label="臥室設定">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-            </svg>
-          </button>
-        </div>
-      </div>
+      <!-- 臥室專屬底圖設定按鈕（位於全域設定鈕下方，避免遮擋頂部共用列） -->
+      <button id="btnBedroomSettings" class="fixed top-14 right-3 z-[43] glass-pill rounded-full w-9 h-9 flex items-center justify-center text-parchment hover:bg-white/10 transition" title="臥室底圖與水母設定" aria-label="臥室設定">
+        <svg class="w-4 h-4 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <polyline points="21 15 16 10 5 21" />
+        </svg>
+      </button>
 
       <!-- 尚未載入房間照片提示條 -->
       <div id="bdLoadPhotoBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[43] glass-pill rounded-full pl-3.5 pr-2.5 py-1.5 flex items-center gap-2 text-xs text-parchment max-w-[92vw]">
@@ -365,7 +350,7 @@
           <!-- 尚未上傳底圖時的備用柔和背景 -->
           <div id="bedroomFallbackBg" class="hidden absolute inset-0 w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#1c2326] via-[#171412] to-[#110d0b]">
             <p class="font-serif text-base text-parchment/90 mb-2">臥室底圖尚未放入</p>
-            <p class="text-xs text-cedar mb-4">點擊右上角設定齒輪，選取房間照片即可永久保存</p>
+            <p class="text-xs text-cedar mb-4">點擊右上角相片圖示，選取房間照片即可永久保存</p>
             <button id="btnBdFallbackPick" class="px-4 py-2 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition">
               選取房間照片
             </button>
@@ -397,13 +382,13 @@
           </button>
 
           <!-- 3. 床頭櫃手機熱點 -->
-      <button id="hsBdPhone" class="hotspot-btn" style="left: 88%; top: 83%;" aria-label="打開床頭手機">
-        <span id="bdPhoneMsgBubble" class="hidden absolute -top-6 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[11px] whitespace-nowrap bg-[#362028]/92 border border-[#f2a3b8]/70 text-[#ffe6ee] shadow-lg animate-bounce">
-          💬 新訊息
-        </span>
-        <span class="hotspot-label font-serif">床頭手機</span>
-        <span class="hotspot-dot"></span>
-      </button>
+          <button id="hsBdPhone" class="hotspot-btn" style="left: 88%; top: 83%;" aria-label="打開床頭手機">
+            <span id="bdPhoneMsgBubble" class="hidden absolute -top-6 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[11px] whitespace-nowrap bg-[#362028]/92 border border-[#f2a3b8]/70 text-[#ffe6ee] shadow-lg animate-bounce">
+              💬 新訊息
+            </span>
+            <span class="hotspot-label font-serif">床頭手機</span>
+            <span class="hotspot-dot"></span>
+          </button>
         </div>
       </div>
 
@@ -497,34 +482,13 @@
   }
 
   /* -----------------------------------------------------------------------
-     5. 同步客廳光影、晏聿狀態燈與窗外天氣粒子
+     5. 同步客廳光影與窗外天氣粒子
      ----------------------------------------------------------------------- */
-  const TIME_ZH = { morning: '清晨', afternoon: '午後', dusk: '黃昏', night: '深夜' };
-  const WEATHER_ZH = { breeze: '晴朗微風', mist: '林間微霧', rain: '細雨打窗', snow: '靜夜小雪' };
-
-  function syncBedroomPresenceDot(forcePresent) {
-    const dot = document.getElementById('bdPresenceDot');
-    if (!dot) return;
-    const isPresent = typeof forcePresent === 'boolean'
-      ? forcePresent
-      : (window.CabinRooms && typeof window.CabinRooms.getPresence === 'function'
-          ? window.CabinRooms.getPresence()
-          : true);
-    dot.className = isPresent
-      ? 'absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full border border-espresso bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.85)]'
-      : 'absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full border border-espresso bg-cedar/65';
-  }
-
   function syncAtmosphereFromLivingRoom() {
     const { timeOfDay, weather } = getLivingRoomState();
     const img = document.getElementById('bedroomBgImg');
     const grade = document.getElementById('bedroomGrade');
     const tint = document.getElementById('bedroomTint');
-    const label = document.getElementById('bdAtmosLabel');
-
-    if (label) {
-      label.textContent = `${TIME_ZH[timeOfDay] || '午後'} · ${WEATHER_ZH[weather] || '林間微霧'}`;
-    }
 
     if (!img || !grade || !tint) return;
 
@@ -718,16 +682,10 @@
   function updateSleepUI() {
     const overlay = document.getElementById('bedroomOverlay');
     const bedLabel = document.getElementById('bdBedLabelText');
-    const topDot = document.getElementById('bdSleepDot');
 
     if (overlay) overlay.classList.toggle('sleeping', state.isSleeping);
     if (bedLabel) {
       bedLabel.textContent = state.isSleeping ? '大床 · 睡覺中（點擊起床）' : '大床 · 準備睡覺';
-    }
-    if (topDot) {
-      topDot.className = state.isSleeping
-        ? 'w-2 h-2 rounded-full bg-indigo-400 inline-block shadow-[0_0_8px_rgba(129,140,248,0.85)]'
-        : 'w-2 h-2 rounded-full bg-brass inline-block';
     }
     syncAtmosphereFromLivingRoom();
   }
@@ -769,12 +727,6 @@
      ----------------------------------------------------------------------- */
   function bindEvents() {
     document.getElementById('btnBackToLiving').onclick = () => closeBedroom();
-
-    document.getElementById('btnBedroomCompanion').onclick = () => {
-      if (window.CabinRooms && typeof window.CabinRooms.openCompanion === 'function') {
-        window.CabinRooms.openCompanion();
-      }
-    };
 
     const imgInput = document.getElementById('bedroomImageInput');
     const pickPhoto = () => imgInput.click();
@@ -826,9 +778,6 @@
     };
 
     window.addEventListener('cabin:atmosphere-change', syncAtmosphereFromLivingRoom);
-    window.addEventListener('cabin:presence-change', e => {
-      syncBedroomPresenceDot(Boolean(e.detail && e.detail.present));
-    });
     window.addEventListener('cabin:phone-unread', e => {
       const b = document.getElementById('bdPhoneMsgBubble');
       if (b) b.classList.toggle('hidden', !(e.detail && e.detail.unread));
@@ -854,7 +803,6 @@
     state.isOpen = true;
 
     syncAtmosphereFromLivingRoom();
-    syncBedroomPresenceDot();
     updateJellyfishUI();
     updateSleepUI();
     resizeBedroomWeather();
