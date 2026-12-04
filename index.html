@@ -1465,6 +1465,7 @@
       accumulatedSec: 0,
       todayMinutes: 0
     };
+
     function loadCabinPrefs() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.cabinPrefs) || 'null');
@@ -1513,17 +1514,15 @@
       callGeminiAPI,
       isApiEnabled,
       getBrain,
-        openBedroom() {
-    if (window.CabinBedroom && typeof window.CabinBedroom.open === 'function') {
-      window.CabinBedroom.open();
-    } else {
-      showToast('書櫃旁的小門已經開好了，等我們寫好 bedrooms.js 就能走進去囉');
-    }
-  },
-  openCompanion: openReadingDrawer,
-  getPresence: () => Boolean(state.currentActivity && state.currentActivity.present)
-};
-      }
+      openBedroom() {
+        if (window.CabinBedroom && typeof window.CabinBedroom.open === 'function') {
+          window.CabinBedroom.open();
+        } else {
+          showToast('書櫃旁的小門已經開好了，等我們寫好 bedrooms.js 就能走進去囉');
+        }
+      },
+      openCompanion: openReadingDrawer,
+      getPresence: () => Boolean(state.currentActivity && state.currentActivity.present)
     };
 
     /* =========================================================================
@@ -2041,18 +2040,16 @@
           : '他暫時出門了，紙條會先壓在鎮紙下等他回來';
       }
 
-        const itemsMoodHint = document.getElementById('deskItemsMoodHint');
-  if (itemsMoodHint) {
-    itemsMoodHint.textContent = isPresent
-      ? '他剛在桌邊待過，順手留了這幾樣東西在桌上'
-      : '他剛出門不久，桌面還留著他離開前的樣子';
-  }
+      const itemsMoodHint = document.getElementById('deskItemsMoodHint');
+      if (itemsMoodHint) {
+        itemsMoodHint.textContent = isPresent
+          ? '他剛在桌邊待過，順手留了這幾樣東西在桌上'
+          : '他剛出門不久，桌面還留著他離開前的樣子';
+      }
 
-  window.dispatchEvent(new CustomEvent('cabin:presence-change', {
-    detail: { present: isPresent, activity: act }
-  }));
-}
-
+      window.dispatchEvent(new CustomEvent('cabin:presence-change', {
+        detail: { present: isPresent, activity: act }
+      }));
     }
 
     function refreshSettingsBrainUI() {
