@@ -1,7 +1,7 @@
 /* =========================================================================
    reading.js — 霽初與晏聿的林間小木屋 · 沙發陪伴角落模組
    功能：沙發雙人合照底圖永久保存、同步客廳天色光影、兩段式陪伴互動彈窗、
-         畫面頂部置中倒數計時、時間到內建溫柔音效提醒、提供閱讀區狀態查詢
+         畫面上方留白處倒數計時、底部雙按鈕控制暫停與重選、時間到內建溫柔音效提醒
    ========================================================================= */
 (function () {
   'use strict';
@@ -260,6 +260,28 @@
       }
       #sofaGrade { mix-blend-mode: multiply; }
 
+      /* 畫面中上方計時膠囊（避開頂部狀態列與音樂按鈕） */
+      #sofaTopTimerBar {
+        position: fixed;
+        top: calc(env(safe-area-inset-top, 0px) + 64px);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 42;
+      }
+
+      /* 底部控制雙按鈕（重選 + 暫停／繼續） */
+      #sofaBottomActionBar {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+        z-index: 42;
+        width: min(90vw, 340px);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
       .sofa-back-btn {
         position: fixed;
         left: 14px;
@@ -298,15 +320,24 @@
     overlay.setAttribute('aria-label', '沙發陪伴角落');
 
     overlay.innerHTML = `
-      <div id="sofaTopTimerBar" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[44] glass-pill rounded-full px-3.5 py-1.5 flex items-center gap-2.5 text-xs text-parchment shadow-xl">
+      <!-- 畫面中上方：只顯示活動與倒數時間 -->
+      <div id="sofaTopTimerBar" class="hidden glass-pill rounded-full px-4 py-1.5 flex items-center gap-2 text-xs text-parchment shadow-xl">
         <span id="sofaTopIcon">📖</span>
-        <span id="sofaTopActLabel" class="font-serif text-cedar hidden sm:inline">一起看書</span>
+        <span id="sofaTopActLabel" class="font-serif text-cedar">一起看書</span>
         <span id="sofaTopCountdown" class="font-serif text-sm sm:text-base font-semibold tabular-nums text-brass">25:00</span>
-        <button id="btnSofaTopPause" type="button" class="px-2 py-0.5 rounded-full bg-brass/20 hover:bg-brass/35 text-brass text-[11px] transition">暫停</button>
-        <button id="btnSofaTopChange" type="button" class="text-[11px] text-cedar hover:text-parchment transition" title="重新選擇活動與時間">重選</button>
       </div>
 
-      <button id="btnSofaPhotoSettings" class="fixed top-14 right-3 z-[43] glass-pill rounded-full w-9 h-9 flex items-center justify-center text-parchment hover:bg-white/10 transition" title="更換沙發合照底圖" aria-label="設定沙發底圖">
+      <!-- 底部：重選與暫停兩個按鈕 -->
+      <div id="sofaBottomActionBar" class="hidden">
+        <button id="btnSofaTopChange" type="button" class="glass-pill py-2.5 px-3 rounded-2xl text-xs font-serif font-medium text-parchment hover:bg-white/15 transition text-center shadow-lg">
+          重選
+        </button>
+        <button id="btnSofaTopPause" type="button" class="py-2.5 px-3 rounded-2xl bg-brass text-espresso hover:opacity-95 text-xs font-serif font-semibold transition text-center shadow-lg">
+          暫停
+        </button>
+      </div>
+
+      <button id="btnSofaPhotoSettings" class="fixed top-28 right-3 z-[43] glass-pill rounded-full w-9 h-9 flex items-center justify-center text-parchment hover:bg-white/10 transition" title="更換沙發合照底圖" aria-label="設定沙發底圖">
         <svg class="w-4 h-4 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
           <circle cx="8.5" cy="8.5" r="1.5" />
@@ -454,7 +485,7 @@
   }
 
   /* -----------------------------------------------------------------------
-     5. 兩段式選擇彈窗 & 頂部置中倒數計時控制
+     5. 兩段式選擇彈窗 & 計時控制
      ----------------------------------------------------------------------- */
   function formatMMSS(sec) {
     const s = Math.max(0, Math.floor(sec));
@@ -495,7 +526,7 @@
       });
     } else {
       titleEl.textContent = `${state.selectedAct.icon} ${state.selectedAct.label} · 要進行多久？`;
-      subEl.textContent = '選好時間後，頂部正中間會開始倒數';
+      subEl.textContent = '選好時間後，上方會顯示時間、下方可控制重選與暫停';
       stepAct.classList.add('hidden');
       stepDur.classList.remove('hidden');
 
@@ -537,8 +568,10 @@
 
   function updateTopTimerBarUI() {
     const bar = document.getElementById('sofaTopTimerBar');
+    const bottomBar = document.getElementById('sofaBottomActionBar');
     if (!bar) return;
     bar.classList.remove('hidden');
+    if (bottomBar) bottomBar.classList.toggle('hidden', !state.isOpen);
 
     document.getElementById('sofaTopIcon').textContent = state.selectedAct.icon;
     document.getElementById('sofaTopActLabel').textContent = state.selectedAct.label;
@@ -547,10 +580,12 @@
       : formatMMSS(state.remainingSec);
 
     const pauseBtn = document.getElementById('btnSofaTopPause');
-    if (state.selectedMin > 0 && state.remainingSec <= 0) {
-      pauseBtn.textContent = '再一輪';
-    } else {
-      pauseBtn.textContent = state.isRunning ? '暫停' : '繼續';
+    if (pauseBtn) {
+      if (state.selectedMin > 0 && state.remainingSec <= 0) {
+        pauseBtn.textContent = '再一輪';
+      } else {
+        pauseBtn.textContent = state.isRunning ? '暫停' : '繼續';
+      }
     }
   }
 
@@ -662,6 +697,10 @@
     const overlay = document.getElementById('sofaOverlay');
     overlay.classList.add('open');
     state.isOpen = true;
+    const bottomBar = document.getElementById('sofaBottomActionBar');
+    if (bottomBar && !document.getElementById('sofaTopTimerBar').classList.contains('hidden')) {
+      bottomBar.classList.remove('hidden');
+    }
     syncAtmosphereFromLivingRoom();
     emitReadingChange();
 
@@ -673,6 +712,8 @@
   function closeSofa() {
     const overlay = document.getElementById('sofaOverlay');
     if (overlay) overlay.classList.remove('open');
+    const bottomBar = document.getElementById('sofaBottomActionBar');
+    if (bottomBar) bottomBar.classList.add('hidden');
     state.isOpen = false;
     emitReadingChange();
   }
