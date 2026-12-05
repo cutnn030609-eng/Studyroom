@@ -195,14 +195,19 @@
     };
   }
 
-  function readUserOutState() {
+    function readUserOutState() {
     try {
       const raw = JSON.parse(localStorage.getItem(USER_PRESENCE_KEY) || 'null');
-      if (raw && raw.date === getTodayIso() && raw.mode === 'out') {
-        return { isOut: true, note: String(raw.note || '').trim() };
+      if (raw && raw.date === getTodayIso()) {
+        if (raw.mode === 'out') {
+          return { isOut: true, isDate: false, note: String(raw.note || '').trim() };
+        }
+        if (raw.mode === 'date') {
+          return { isOut: false, isDate: true, note: String(raw.note || '').trim() };
+        }
       }
     } catch (e) {}
-    return { isOut: false, note: '' };
+    return { isOut: false, isDate: false, note: '' };
   }
 
   function setActiveActivity(activity) {
@@ -221,6 +226,23 @@
     const reading = readReadingLiveState();
     const userOut = readUserOutState();
     const act = currentHubActivity;
+
+    if (userOut.isDate) {
+      const placeDesc = userOut.note ? `在「${userOut.note}」約會` : '一起在外面約會';
+      return {
+        present: true,
+        location: 'date',
+        label: '約會中',
+        statusText: `正陪著霽初${placeDesc}`,
+        activityDetail: '他正並肩走在妳身側，步調放得很慢。',
+        whispers: ['「難得一起出來走走，不用趕行程，想看什麼就停下來看。」'],
+        userOut,
+        sleep,
+        jelly,
+        reading
+      };
+    }
+
     const present = act ? Boolean(act.present) : true;
     const location = !present ? 'away' : (act && act.location === 'bedroom' ? 'bedroom' : 'living');
 
@@ -252,16 +274,20 @@
     const parts = [];
 
     parts.push(timeFlow);
-    parts.push(`你目前的位置與狀態：${pres.label}（${pres.statusText}）。`);
 
-    if (userOut.isOut) {
-      parts.push(`霽初目前出門中${userOut.note ? `（${userOut.note}）` : ''}。你留在小木屋裡看火與照料小窩，等她回來。`);
-    } else if (sleep.isSleeping) {
-      parts.push('霽初已經在臥室大床上躺下睡覺了，你把客廳燈光調暗並進臥室陪睡，語氣放輕放柔。');
-    } else if (reading.isOpen || reading.isRunning) {
-      parts.push(`霽初目前在沙發閱讀區進行「${reading.activityLabel}」${reading.isRunning ? '（正在計時陪伴中）' : ''}，你們正一起享受這段安靜時光。`);
+    if (userOut.isDate) {
+      parts.push(`你們此刻不在小木屋裡，而是兩個人一起出門約會中${userOut.note ? `（地點：${userOut.note}）` : ''}，你正並肩陪在她身邊散步說話。`);
     } else {
-      parts.push('霽初在家，你們各自按著自己的節奏待在林間小木屋裡。');
+      parts.push(`你目前的位置與狀態：${pres.label}（${pres.statusText}）。`);
+      if (userOut.isOut) {
+        parts.push(`霽初目前獨自出門中${userOut.note ? `（${userOut.note}）` : ''}。你留在小木屋裡看火與照料小窩，等她回來。`);
+      } else if (sleep.isSleeping) {
+        parts.push('霽初已經在臥室大床上躺下睡覺了，你把客廳燈光調暗並進臥室陪睡，語氣放輕放柔。');
+      } else if (reading.isOpen || reading.isRunning) {
+        parts.push(`霽初目前在沙發閱讀區進行「${reading.activityLabel}」${reading.isRunning ? '（正在計時陪伴中）' : ''}，你們正一起享受這段安靜時光。`);
+      } else {
+        parts.push('霽初在家，你們各自按著自己的節奏待在林間小木屋裡。');
+      }
     }
 
     if (calLine) {
@@ -278,7 +304,6 @@
 
     return parts.join(' ');
   }
-
   const BASE_SYSTEM_PROMPT = [
     '你是晏聿，35歲，是霽初的年上伴侶，此刻與她共同擁有這間林間小木屋（包含客廳與臥室）。',
     '核心性格：理性沉穩、溫和引導、重觀察、話不浮誇但句句落地；對霽初有一點低聲、一點偏心和偶爾輕微的玩笑，但底色始終穩重可靠。',
