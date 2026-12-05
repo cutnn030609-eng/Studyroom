@@ -2812,13 +2812,18 @@ ${taskPrompt}` }] }],
             <div id="detSwatches" class="flex flex-wrap gap-2 pt-1"></div>
           </div>
 
-          <div class="space-y-2.5">
-            <h4 class="font-serif text-sm font-semibold">書摘與隨筆</h4>
+                    <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-serif text-sm font-semibold">共讀書摘與頁邊批註</h4>
+              <button id="btnAskYanYuBookNote" type="button" class="text-[11px] px-2.5 py-1 rounded-full bg-brass/20 border border-brass/45 text-brass hover:bg-brass/30 transition">
+                ✦ 請晏聿寫句批註
+              </button>
+            </div>
             <div class="flex gap-2">
               <input id="notePageIn" type="text" placeholder="頁碼 (選填)" class="w-24 px-2.5 py-1.5 rounded-xl bg-black/35 border border-white/15 text-xs focus:outline-none focus:border-brass" />
               <button id="btnAddExcerpt" class="ml-auto px-3.5 py-1.5 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition">夾進書頁</button>
             </div>
-            <textarea id="noteTextIn" rows="2" placeholder="記下一句喜歡的句子，或是此刻翻書的念頭..." class="w-full rounded-xl bg-black/35 border border-white/15 p-2.5 text-xs focus:outline-none focus:border-brass resize-none"></textarea>
+            <textarea id="noteTextIn" rows="2" placeholder="記下一句喜歡的句子，或是此刻翻書的念頭（晏聿會在頁邊寫下回應）..." class="w-full rounded-xl bg-black/35 border border-white/15 p-2.5 text-xs focus:outline-none focus:border-brass resize-none"></textarea>
             <div id="detNotesList" class="space-y-2.5 pt-1"></div>
           </div>
 
@@ -2893,23 +2898,96 @@ ${taskPrompt}` }] }],
       };
       drawSwatches();
 
+      const buildOfflineBookMarginNote = (excerptText, pageStr) => {
+        const pctNow = book.totalPages > 0 ? Math.round((book.currentPage / book.totalPages) * 100) : 0;
+        if (!excerptText) {
+          if (pctNow === 0) {
+            return `「《${book.title}》剛擺上來呀？這本不急著趕頁數，哪天窩在沙發上想翻開了，我替妳溫壺茶放旁邊。」`;
+          }
+          if (book.status === 'finished' || pctNow >= 100) {
+            return `「《${book.title}》居然整本看完了.....合上最後一頁的時候，心裡是不是還留著一點餘韻？」`;
+          }
+          return `「這本妳已經看到 ${book.currentPage} 頁了，有讀到什麼有意思的段落，隨時在頁邊劃條線跟我說。」`;
+        }
+        if (/貓|幽默|好笑|荒謬|可愛/.test(excerptText)) {
+          return '「這段確實寫得妙，帶著一點冷眼旁觀的趣味，難怪妳會停下來特意記一筆。」';
+        }
+        if (/孤單|寂寞|難過|痛|眼淚|安靜|風|夜/.test(excerptText)) {
+          return '「讀到這種句子總會讓人停下來發會兒呆.....把書先合上一分鐘，喝口熱茶再往下翻吧。」';
+        }
+        return pageStr
+          ? `「翻到 ${pageStr} 這段時我也留意過，妳挑句子的眼光總是挺準的。」`
+          : '「這幾句我也喜歡，夾在這裡，下次我們一起重翻這本時剛好能再看到。」';
+      };
+
+      const generateYanYuMarginReply = async (excerptText, pageStr) => {
+        if (isApiEnabled()) {
+          try {
+            const prompt = excerptText
+              ? `霽初正在讀《${book.title}》（作者：${book.author || '佚名'}，目前進度 ${book.currentPage}/${book.totalPages} 頁），她在${pageStr ? ` ${pageStr} ` : ''}夾了一張書摘／感想：「${excerptText}」。請用晏聿的口吻在書頁空白處寫一段簡短的頁邊批註回應她（35～80字，加引號），結合這本書的氣質或她的念頭自然接話，絕對不要劇透後面還沒讀到的情節。`
+              : `霽初點開了書櫃裡的《${book.title}》（作者：${book.author || '佚名'}，狀態：${STATUS_LABELS[book.status]}，進度 ${book.currentPage}/${book.totalPages} 頁），請用晏聿的口吻留一張簡短的伴讀批註便簽給她（35～80字，加引號），談談對這本書或她目前閱讀節奏的感想，絕對不要劇透。`;
+            const aiReply = await callGeminiAPI(prompt, 220);
+            if (aiReply) return aiReply;
+          } catch (err) {
+            console.warn('Book margin note fallback:', err);
+          }
+        }
+        return buildOfflineBookMarginNote(excerptText, pageStr);
+      };
+
       const renderNotes = () => {
         const list = document.getElementById('detNotesList');
         list.innerHTML = '';
         if (!book.notes || !book.notes.length) {
-          list.innerHTML = '<p class="text-xs text-cedar/70 text-center py-4">還沒有夾進書摘，讀到喜歡的句子隨時記下來吧。</p>';
+          list.innerHTML = '<p class="text-xs text-cedar/70 text-center py-4">還沒有夾進書摘，寫一句感想或點右上角請晏聿留批註吧。</p>';
           return;
         }
         book.notes.forEach(n => {
           const card = document.createElement('div');
-          card.className = 'parchment-card rounded-xl p-3.5 text-xs';
+          card.className = 'parchment-card rounded-xl p-3.5 text-xs space-y-2.5';
+
+          const isYanYuOnly = n.author === 'yanyu';
+          const mainBlock = isYanYuOnly
+            ? `<div class="space-y-1">
+                 <span class="inline-block text-[10px] font-semibold text-[#7a4b26]">✦ 晏聿的伴讀批註</span>
+                 <p class="font-serif text-ink leading-relaxed whitespace-pre-wrap">${esc(n.text)}</p>
+               </div>`
+            : `<p class="font-serif text-ink leading-relaxed whitespace-pre-wrap">${esc(n.text)}</p>`;
+
+          const marginBlock = !isYanYuOnly
+            ? (n.yanyuPending
+                ? `<div class="rounded-lg bg-[#e6d7bd]/75 border-l-2 border-[#9e7240] px-2.5 py-1.5 font-serif text-[11px] text-[#6b533b] animate-pulse">（晏聿正拿著鋼筆在頁邊寫下批註.....）</div>`
+                : n.yanyuReply
+                  ? `<div class="rounded-lg bg-[#e8dac1]/85 border-l-2 border-[#8c5d30] px-2.5 py-2 font-serif text-[11.5px] text-[#332417] leading-relaxed">
+                       <span class="block text-[10px] font-semibold text-[#7a4b26] mb-0.5">晏聿的頁邊批註</span>
+                       ${esc(n.yanyuReply)}
+                     </div>`
+                  : `<div class="flex justify-end">
+                       <button type="button" class="ask-margin-btn text-[11px] text-[#7a4b26] hover:underline">請晏聿在頁邊寫一句 ›</button>
+                     </div>`)
+            : '';
+
           card.innerHTML = `
-            <p class="font-serif text-ink leading-relaxed whitespace-pre-wrap">${esc(n.text)}</p>
-            <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-[#d8c7ab] text-[10px] text-[#786147]">
+            ${mainBlock}
+            ${marginBlock}
+            <div class="flex items-center justify-between pt-2 border-t border-[#d8c7ab] text-[10px] text-[#786147]">
               <span>${n.page ? esc(n.page) + ' · ' : ''}${esc(n.date)}</span>
               <button class="del-note text-[#8f382e] hover:underline">抽走</button>
             </div>
           `;
+
+          const askMarginBtn = card.querySelector('.ask-margin-btn');
+          if (askMarginBtn) {
+            askMarginBtn.onclick = async () => {
+              n.yanyuPending = true;
+              renderNotes();
+              n.yanyuReply = await generateYanYuMarginReply(n.text, n.page);
+              n.yanyuPending = false;
+              saveBooks();
+              renderNotes();
+            };
+          }
+
           card.querySelector('.del-note').onclick = () => {
             book.notes = book.notes.filter(x => x.id !== n.id);
             saveBooks();
@@ -2920,18 +2998,56 @@ ${taskPrompt}` }] }],
       };
       renderNotes();
 
-      document.getElementById('btnAddExcerpt').onclick = () => {
+      document.getElementById('btnAskYanYuBookNote').onclick = async () => {
+        const btn = document.getElementById('btnAskYanYuBookNote');
+        if (btn.disabled) return;
+        btn.disabled = true;
+        btn.textContent = '書寫中...';
+
+        const now = new Date();
+        const stamp = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const reply = await generateYanYuMarginReply('', '');
+        book.notes.unshift({
+          id: `q-${Date.now()}`,
+          author: 'yanyu',
+          page: book.currentPage > 0 ? `P.${book.currentPage}` : '',
+          text: reply,
+          date: stamp
+        });
+        saveBooks();
+        renderNotes();
+
+        btn.disabled = false;
+        btn.textContent = '✦ 請晏聿寫句批註';
+        showToast('晏聿在書頁裡夾了一張伴讀批註');
+      };
+
+      document.getElementById('btnAddExcerpt').onclick = async () => {
         const txt = document.getElementById('noteTextIn').value.trim();
         if (!txt) return;
         const page = document.getElementById('notePageIn').value.trim();
         const now = new Date();
         const stamp = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-        book.notes.unshift({ id: `q-${Date.now()}`, page, text: txt, date: stamp });
+        const entry = {
+          id: `q-${Date.now()}`,
+          author: 'jichu',
+          page,
+          text: txt,
+          yanyuPending: true,
+          yanyuReply: '',
+          date: stamp
+        };
+        book.notes.unshift(entry);
         document.getElementById('noteTextIn').value = '';
         document.getElementById('notePageIn').value = '';
         saveBooks();
         renderNotes();
-        showToast('已夾進書頁');
+        showToast('已夾進書頁，晏聿正在看妳寫的句子...');
+
+        entry.yanyuReply = await generateYanYuMarginReply(txt, page);
+        entry.yanyuPending = false;
+        saveBooks();
+        renderNotes();
       };
 
       document.getElementById('btnDeleteBook').onclick = () => {
