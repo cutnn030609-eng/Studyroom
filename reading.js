@@ -1,13 +1,12 @@
 /* =========================================================================
-   reading.js — 霽初與晏聿的林間小木屋 · 沙發陪伴角落模組
-   功能：沙發雙人合照底圖永久保存、同步客廳天色光影、兩段式陪伴互動彈窗、
-         畫面上方留白處倒數計時、底部雙按鈕控制暫停與重選、時間到內建溫柔音效提醒
+   reading.js — 霽初與晏聿的林間小木屋 · 沙發陪伴角落模組（含暖黃立燈開關）
    ========================================================================= */
 (function () {
   'use strict';
 
   const STORAGE = {
-    fallbackImg: 'jichu_sofa_img_fb_v1'
+    fallbackImg: 'jichu_sofa_img_fb_v1',
+    lampPref: 'jichu_sofa_lamp_on_v1'
   };
 
   const ACTIVITIES = [
@@ -57,9 +56,18 @@
     { min: 0,  label: '不限時',  sub: '自由窩著' }
   ];
 
+  function loadInitialLampState() {
+    try {
+      const saved = localStorage.getItem(STORAGE.lampPref);
+      if (saved === '0') return false;
+    } catch (e) {}
+    return true;
+  }
+
   const state = {
     isOpen: false,
-    step: 'activity', // 'activity' | 'duration'
+    lampOn: loadInitialLampState(),
+    step: 'activity',
     selectedAct: ACTIVITIES[0],
     selectedMin: 25,
     remainingSec: 25 * 60,
@@ -89,9 +97,6 @@
     }));
   }
 
-  /* -----------------------------------------------------------------------
-     1. 內建溫柔提示音效（免外部 MP3，時間到自動響起）
-     ----------------------------------------------------------------------- */
   function playCompletionSound(type = 'chime') {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -125,9 +130,6 @@
     } catch (e) {}
   }
 
-  /* -----------------------------------------------------------------------
-     2. INDEXEDDB 沙發合照底圖永久保存
-     ----------------------------------------------------------------------- */
   const sofaPhotoDB = {
     open() {
       return new Promise((resolve, reject) => {
@@ -195,9 +197,6 @@
     }
   }
 
-  /* -----------------------------------------------------------------------
-     3. 樣式與 DOM 建立
-     ----------------------------------------------------------------------- */
   function injectStyles() {
     if (document.getElementById('cabin-sofa-styles')) return;
     const style = document.createElement('style');
@@ -249,18 +248,28 @@
         object-position: center center;
         display: block;
         pointer-events: none;
-        transition: filter 1.1s ease;
+        transition: filter 0.75s ease;
       }
 
       #sofaGrade, #sofaTint {
         position: absolute;
         inset: 0;
         pointer-events: none;
-        transition: background 1.1s ease, opacity 1.1s ease;
+        transition: background 0.75s ease, opacity 0.75s ease;
       }
       #sofaGrade { mix-blend-mode: multiply; }
 
-      /* 畫面中上方計時膠囊（避開頂部狀態列與音樂按鈕） */
+      #sofaWarmLampGlow {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(circle at 62% 28%, rgba(255, 214, 145, 0.44) 0%, rgba(235, 172, 88, 0.22) 34%, rgba(217, 152, 68, 0) 68%),
+          radial-gradient(circle at 46% 52%, rgba(255, 224, 172, 0.26) 0%, rgba(255, 224, 172, 0) 62%);
+        mix-blend-mode: screen;
+        transition: opacity 0.65s ease;
+      }
+
       #sofaTopTimerBar {
         position: fixed;
         top: calc(env(safe-area-inset-top, 0px) + 64px);
@@ -269,7 +278,6 @@
         z-index: 42;
       }
 
-      /* 底部控制雙按鈕（重選 + 暫停／繼續） */
       #sofaBottomActionBar {
         position: fixed;
         left: 50%;
@@ -320,14 +328,12 @@
     overlay.setAttribute('aria-label', '沙發陪伴角落');
 
     overlay.innerHTML = `
-      <!-- 畫面中上方：只顯示活動與倒數時間 -->
       <div id="sofaTopTimerBar" class="hidden glass-pill rounded-full px-4 py-1.5 flex items-center gap-2 text-xs text-parchment shadow-xl">
         <span id="sofaTopIcon">📖</span>
         <span id="sofaTopActLabel" class="font-serif text-cedar">一起看書</span>
         <span id="sofaTopCountdown" class="font-serif text-sm sm:text-base font-semibold tabular-nums text-brass">25:00</span>
       </div>
 
-      <!-- 底部：重選與暫停兩個按鈕 -->
       <div id="sofaBottomActionBar" class="hidden">
         <button id="btnSofaTopChange" type="button" class="glass-pill py-2.5 px-3 rounded-2xl text-xs font-serif font-medium text-parchment hover:bg-white/15 transition text-center shadow-lg">
           重選
@@ -337,13 +343,23 @@
         </button>
       </div>
 
-      <button id="btnSofaPhotoSettings" class="fixed top-28 right-3 z-[43] glass-pill rounded-full w-9 h-9 flex items-center justify-center text-parchment hover:bg-white/10 transition" title="更換沙發合照底圖" aria-label="設定沙發底圖">
-        <svg class="w-4 h-4 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-          <circle cx="8.5" cy="8.5" r="1.5" />
-          <polyline points="21 15 16 10 5 21" />
-        </svg>
-      </button>
+      <div class="fixed top-28 right-3 z-[43] flex flex-col gap-2">
+        <button id="btnSofaLampToggle" type="button" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center transition" title="開關沙發暖黃立燈" aria-label="開關沙發暖黃立燈">
+          <svg id="sofaLampSvg" class="w-4 h-4 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18h6" />
+            <path d="M10 22h4" />
+            <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
+          </svg>
+        </button>
+
+        <button id="btnSofaPhotoSettings" type="button" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center text-parchment hover:bg-white/10 transition" title="更換沙發合照底圖" aria-label="設定沙發底圖">
+          <svg class="w-4 h-4 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <polyline points="21 15 16 10 5 21" />
+          </svg>
+        </button>
+      </div>
 
       <input id="sofaImageInput" type="file" accept="image/*" class="hidden" />
 
@@ -368,6 +384,7 @@
 
           <div id="sofaGrade"></div>
           <div id="sofaTint"></div>
+          <div id="sofaWarmLampGlow"></div>
         </div>
       </div>
 
@@ -417,9 +434,6 @@
     document.body.appendChild(overlay);
   }
 
-  /* -----------------------------------------------------------------------
-     4. 底圖與天色光影同步
-     ----------------------------------------------------------------------- */
   async function initSofaImage() {
     const img = document.getElementById('sofaBgImg');
     const fallback = document.getElementById('sofaFallbackBg');
@@ -458,35 +472,73 @@
     reader.readAsDataURL(file);
   }
 
+  function updateSofaLampButtonUI() {
+    const btn = document.getElementById('btnSofaLampToggle');
+    const svg = document.getElementById('sofaLampSvg');
+    if (!btn || !svg) return;
+    if (state.lampOn) {
+      btn.style.borderColor = 'rgba(217, 167, 96, 0.78)';
+      btn.style.boxShadow = '0 0 14px rgba(217, 167, 96, 0.38)';
+      svg.classList.remove('text-cedar');
+      svg.classList.add('text-brass');
+    } else {
+      btn.style.borderColor = 'rgba(217, 167, 96, 0.25)';
+      btn.style.boxShadow = 'none';
+      svg.classList.remove('text-brass');
+      svg.classList.add('text-cedar');
+    }
+  }
+
   function syncAtmosphereFromLivingRoom() {
     const { timeOfDay, weather } = getLivingRoomState();
     const img = document.getElementById('sofaBgImg');
     const grade = document.getElementById('sofaGrade');
     const tint = document.getElementById('sofaTint');
+    const glow = document.getElementById('sofaWarmLampGlow');
     if (!img || !grade || !tint) return;
 
+    const lampOn = Boolean(state.lampOn);
+    updateSofaLampButtonUI();
+
+    if (glow) {
+      glow.style.opacity = lampOn
+        ? (timeOfDay === 'night' || timeOfDay === 'dusk' ? '1' : '0.68')
+        : '0';
+    }
+
     if (timeOfDay === 'morning') {
-      img.style.filter = 'brightness(1.05) contrast(0.98) saturate(0.98)';
-      grade.style.background = 'linear-gradient(180deg, rgba(185, 212, 222, 0.18), rgba(235, 224, 208, 0.05))';
-      tint.style.background = 'rgba(205, 225, 230, 0.05)';
+      img.style.filter = lampOn
+        ? 'brightness(1.06) contrast(0.99) saturate(1.02)'
+        : 'brightness(1.02) contrast(0.98) saturate(0.98)';
+      grade.style.background = 'linear-gradient(180deg, rgba(185, 212, 222, 0.14), rgba(235, 224, 208, 0.04))';
+      tint.style.background = lampOn ? 'rgba(255, 212, 150, 0.08)' : 'rgba(205, 225, 230, 0.05)';
     } else if (timeOfDay === 'afternoon') {
-      img.style.filter = 'brightness(1.0) contrast(1.0) saturate(1.0)';
+      img.style.filter = lampOn
+        ? 'brightness(1.04) contrast(1.01) saturate(1.04)'
+        : 'brightness(0.98) contrast(1.0) saturate(1.0)';
       grade.style.background = 'transparent';
-      tint.style.background = weather === 'breeze' ? 'rgba(255, 224, 175, 0.08)' : 'transparent';
+      tint.style.background = lampOn
+        ? 'rgba(255, 210, 145, 0.10)'
+        : (weather === 'breeze' ? 'rgba(255, 224, 175, 0.08)' : 'transparent');
     } else if (timeOfDay === 'dusk') {
-      img.style.filter = 'brightness(0.86) contrast(1.05) saturate(1.08)';
-      grade.style.background = 'linear-gradient(180deg, rgba(98, 58, 40, 0.36), rgba(35, 24, 20, 0.3))';
-      tint.style.background = 'rgba(232, 138, 68, 0.1)';
+      img.style.filter = lampOn
+        ? 'brightness(0.98) contrast(1.04) saturate(1.12)'
+        : 'brightness(0.76) contrast(1.05) saturate(1.02)';
+      grade.style.background = lampOn
+        ? 'linear-gradient(180deg, rgba(84, 52, 34, 0.22), rgba(35, 24, 18, 0.18))'
+        : 'linear-gradient(180deg, rgba(98, 58, 40, 0.42), rgba(35, 24, 20, 0.36))';
+      tint.style.background = lampOn ? 'rgba(242, 165, 82, 0.14)' : 'rgba(232, 138, 68, 0.08)';
     } else {
-      img.style.filter = 'brightness(0.64) contrast(1.1) saturate(0.94)';
-      grade.style.background = 'linear-gradient(180deg, rgba(16, 22, 38, 0.65), rgba(12, 16, 26, 0.56))';
-      tint.style.background = 'rgba(18, 25, 42, 0.2)';
+      img.style.filter = lampOn
+        ? 'brightness(0.90) contrast(1.04) saturate(1.08)'
+        : 'brightness(0.56) contrast(1.08) saturate(0.90)';
+      grade.style.background = lampOn
+        ? 'linear-gradient(180deg, rgba(38, 28, 22, 0.32), rgba(22, 18, 16, 0.28))'
+        : 'linear-gradient(180deg, rgba(16, 22, 38, 0.68), rgba(12, 16, 26, 0.60))';
+      tint.style.background = lampOn ? 'rgba(245, 175, 92, 0.15)' : 'rgba(18, 25, 42, 0.22)';
     }
   }
 
-  /* -----------------------------------------------------------------------
-     5. 兩段式選擇彈窗 & 計時控制
-     ----------------------------------------------------------------------- */
   function formatMMSS(sec) {
     const s = Math.max(0, Math.floor(sec));
     return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
@@ -623,11 +675,15 @@
     }, 1000);
   }
 
-  /* -----------------------------------------------------------------------
-     6. 事件綁定與對外介面
-     ----------------------------------------------------------------------- */
   function bindEvents() {
     document.getElementById('btnBackFromSofa').onclick = () => closeSofa();
+
+    document.getElementById('btnSofaLampToggle').onclick = () => {
+      state.lampOn = !state.lampOn;
+      try { localStorage.setItem(STORAGE.lampPref, state.lampOn ? '1' : '0'); } catch (e) {}
+      syncAtmosphereFromLivingRoom();
+      notify(state.lampOn ? '已點亮沙發旁的暖黃立燈' : '已調暗沙發立燈');
+    };
 
     const imgInput = document.getElementById('sofaImageInput');
     const pickPhoto = () => imgInput.click();
