@@ -1,5 +1,5 @@
 /* ============================================================================
- * yanyu.js — 霽初與晏聿的林間小木屋・晏聿人設與日常作息腦庫（獨立作息版）
+ * yanyu.js — 霽初與晏聿的林間小木屋・晏聿人設與日常作息腦庫（單一狀態主控版）
  * ============================================================================ */
 
 (function () {
@@ -8,7 +8,10 @@
   const SLEEP_KEY = 'jichu_cabin_sleep_state';
   const JELLY_KEY = 'jichu_cabin_jellyfish_v1';
   const USER_PRESENCE_KEY = 'jichu_cabin_user_presence';
+  const ACTIVE_ACTIVITY_KEY = 'jichu_cabin_yanyu_activity_v1';
   const HUNGER_MS = 4 * 60 * 60 * 1000;
+
+  let currentHubActivity = null;
 
   function getTodayIso() {
     const d = new Date();
@@ -58,10 +61,48 @@
     return { isOut: false, note: '' };
   }
 
+  function setActiveActivity(activity) {
+    if (!activity || typeof activity !== 'object') return;
+    currentHubActivity = { ...activity };
+    try {
+      localStorage.setItem(ACTIVE_ACTIVITY_KEY, JSON.stringify({
+        activity: currentHubActivity,
+        savedAt: Date.now()
+      }));
+    } catch (e) {}
+  }
+
+  function getPresenceState() {
+    const { sleep, jelly } = readBedroomLiveState();
+    const userOut = readUserOutState();
+    const act = currentHubActivity;
+    const present = act ? Boolean(act.present) : true;
+    const location = !present ? 'away' : (act && act.location === 'bedroom' ? 'bedroom' : 'living');
+
+    let label = '在客廳';
+    if (!present) label = '暫時出門';
+    else if (location === 'bedroom') label = '在臥室';
+
+    return {
+      present,
+      location,
+      label,
+      statusText: act ? act.statusText : '在客廳原木書桌旁看書',
+      activityDetail: act ? (act.activityDetail || '') : '',
+      whispers: act && Array.isArray(act.whispers) ? act.whispers : [],
+      userOut,
+      sleep,
+      jelly
+    };
+  }
+
   function buildCabinContextLine() {
     const { sleep, jelly } = readBedroomLiveState();
     const userOut = readUserOutState();
+    const pres = getPresenceState();
     const parts = [];
+
+    parts.push(`你目前的位置與狀態：${pres.label}（${pres.statusText}）。`);
 
     if (userOut.isOut) {
       parts.push(`霽初目前出門中${userOut.note ? `（${userOut.note}）` : ''}。你留在小木屋裡看火與照料小窩，等她回來。`);
@@ -90,7 +131,10 @@
   ].join('\n');
 
   const YANYU_DATA = {
-    version: '3.0-independent-presence',
+    version: '3.1-single-source-hub',
+
+    setActiveActivity,
+    getPresenceState,
 
     persona: {
       name: '晏聿',
