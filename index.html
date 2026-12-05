@@ -1566,14 +1566,14 @@
       setUserPresence: setGlobalUserPresence
     };
 
-    /* =========================================================================
-       2. GLOBAL USER PRESENCE (在窩裡 / 出門中)
+        /* =========================================================================
+       2. GLOBAL USER PRESENCE (在窩裡 / 自己出門 / 一起約會)
        ========================================================================= */
     function loadGlobalUserPresence() {
       const today = getTodayStr();
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.userPresence) || 'null');
-        if (raw && raw.date === today && (raw.mode === 'home' || raw.mode === 'out')) {
+        if (raw && raw.date === today && (raw.mode === 'home' || raw.mode === 'out' || raw.mode === 'date')) {
           state.userPresence = { mode: raw.mode, note: String(raw.note || ''), date: today };
         } else {
           state.userPresence = { mode: 'home', note: '', date: today };
@@ -1586,9 +1586,10 @@
 
     function setGlobalUserPresence(mode, note = '') {
       const today = getTodayStr();
+      const validMode = (mode === 'out' || mode === 'date') ? mode : 'home';
       state.userPresence = {
-        mode: mode === 'out' ? 'out' : 'home',
-        note: mode === 'out' ? String(note || '').trim() : '',
+        mode: validMode,
+        note: validMode === 'home' ? '' : String(note || '').trim(),
         date: today
       };
       try {
@@ -1600,22 +1601,35 @@
       }));
       if (state.userPresence.mode === 'out' && window.CabinOutside && typeof window.CabinOutside.open === 'function') {
         window.CabinOutside.open();
+      } else if (state.userPresence.mode === 'date' && window.CabinDate && typeof window.CabinDate.open === 'function') {
+        window.CabinDate.open(state.userPresence.note);
       }
     }
 
     function updateGlobalUserPresenceUI() {
       const dot = document.getElementById('userPresenceDot');
       const lbl = document.getElementById('userPresenceLabel');
-      const isOut = state.userPresence.mode === 'out' && state.userPresence.date === getTodayStr();
+      const isToday = state.userPresence.date === getTodayStr();
+      const isOut = isToday && state.userPresence.mode === 'out';
+      const isDate = isToday && state.userPresence.mode === 'date';
+
       if (dot) {
-        dot.className = isOut
-          ? 'w-2 h-2 rounded-full bg-amber-400 inline-block shadow-[0_0_6px_rgba(251,191,36,0.85)]'
-          : 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
+        if (isDate) {
+          dot.className = 'w-2 h-2 rounded-full bg-rose-300 inline-block shadow-[0_0_7px_rgba(253,164,175,0.9)]';
+        } else if (isOut) {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400 inline-block shadow-[0_0_6px_rgba(251,191,36,0.85)]';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
+        }
       }
       if (lbl) {
-        lbl.textContent = isOut
-          ? (state.userPresence.note ? `出門 · ${state.userPresence.note}` : '出門中')
-          : '在窩裡';
+        if (isDate) {
+          lbl.textContent = state.userPresence.note ? `約會 · ${state.userPresence.note}` : '約會中';
+        } else if (isOut) {
+          lbl.textContent = state.userPresence.note ? `出門 · ${state.userPresence.note}` : '出門中';
+        } else {
+          lbl.textContent = '在窩裡';
+        }
       }
     }
 
