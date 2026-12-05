@@ -77,15 +77,22 @@
     }
   }
 
+  function getTodayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
   function getUserPresence() {
+    const today = getTodayStr();
     if (window.CabinRooms && typeof window.CabinRooms.getUserPresence === 'function') {
-      return window.CabinRooms.getUserPresence();
+      const up = window.CabinRooms.getUserPresence();
+      if (up && up.date === today && up.mode === 'out') return up;
     }
     try {
       const raw = JSON.parse(localStorage.getItem('jichu_cabin_user_presence') || 'null');
-      if (raw && raw.mode === 'out') return raw;
+      if (raw && raw.date === today && raw.mode === 'out') return raw;
     } catch (e) {}
-    return { mode: 'home', note: '' };
+    return { mode: 'home', note: '', date: today };
   }
 
   /* -----------------------------------------------------------------------
@@ -276,7 +283,7 @@
       const dot = document.getElementById('outsidePhoneUnreadDot');
       if (dot) dot.classList.add('hidden');
       if (window.CabinPhone && typeof window.CabinPhone.open === 'function') {
-        window.CabinPhone.open();
+        window.CabinPhone.open('messages');
       } else {
         window.dispatchEvent(new CustomEvent('cabin:open-phone'));
       }
@@ -339,13 +346,24 @@
 
     refreshOutsideInfo();
     const overlay = document.getElementById('outsideOverlay');
-    overlay.classList.add('open');
+    if (overlay) {
+      overlay.style.display = 'flex';
+      requestAnimationFrame(() => overlay.classList.add('open'));
+    }
     state.isOpen = true;
   }
 
   function closeOutside() {
+    const photoModal = document.getElementById('outsidePhotoModal');
+    if (photoModal) {
+      photoModal.classList.add('hidden');
+      photoModal.classList.remove('flex');
+    }
     const overlay = document.getElementById('outsideOverlay');
-    if (overlay) overlay.classList.remove('open');
+    if (overlay) {
+      overlay.classList.remove('open');
+      overlay.style.display = 'none';
+    }
     state.isOpen = false;
   }
 
@@ -354,11 +372,12 @@
     close: closeOutside
   };
 
-  // 若重新整理頁面時本來就處於「出門中」，自動恢復外出模式畫面
   window.addEventListener('load', () => {
-    const pres = getUserPresence();
-    if (pres && pres.mode === 'out') {
-      openOutside();
-    }
+    setTimeout(() => {
+      const pres = getUserPresence();
+      if (pres && pres.mode === 'out') {
+        openOutside();
+      }
+    }, 250);
   });
 })();
