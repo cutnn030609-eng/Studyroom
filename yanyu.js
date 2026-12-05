@@ -181,7 +181,12 @@
 
   function readReadingLiveState() {
     if (window.CabinSofa && typeof window.CabinSofa.getReadingState === 'function') {
-      return window.CabinSofa.getReadingState();
+      const sofa = window.CabinSofa.getReadingState();
+      if (sofa && (sofa.isOpen || sofa.isRunning)) return sofa;
+    }
+    if (window.CabinPhone && typeof window.CabinPhone.getVideoStudyState === 'function') {
+      const vid = window.CabinPhone.getVideoStudyState();
+      if (vid && (vid.isOpen || vid.isRunning)) return vid;
     }
     return {
       isOpen: false,
@@ -195,7 +200,7 @@
     };
   }
 
-    function readUserOutState() {
+  function readUserOutState() {
     try {
       const raw = JSON.parse(localStorage.getItem(USER_PRESENCE_KEY) || 'null');
       if (raw && raw.date === getTodayIso()) {
@@ -221,6 +226,13 @@
     } catch (e) {}
   }
 
+  function hasYanYuWokenUpFromSleep(sleep) {
+    if (!sleep || !sleep.isSleeping) return true;
+    const nowHour = new Date().getHours();
+    const sleptMs = sleep.sleepSince ? (Date.now() - new Date(sleep.sleepSince).getTime()) : 0;
+    return sleptMs >= 7 * 3600 * 1000 || (nowHour >= 8 && nowHour < 23);
+  }
+
   function getPresenceState() {
     const { sleep, jelly } = readBedroomLiveState();
     const reading = readReadingLiveState();
@@ -236,6 +248,24 @@
         statusText: `正陪著霽初${placeDesc}`,
         activityDetail: '他正並肩走在妳身側，步調放得很慢。',
         whispers: ['「難得一起出來走走，不用趕行程，想看什麼就停下來看。」'],
+        userOut,
+        sleep,
+        jelly,
+        reading
+      };
+    }
+
+    if (sleep && sleep.isSleeping && !hasYanYuWokenUpFromSleep(sleep)) {
+      return {
+        present: true,
+        location: 'bedroom',
+        label: '在臥室陪睡',
+        statusText: '已關掉客廳的燈，在臥室大床旁陪妳睡覺',
+        activityDetail: '客廳的壁爐壓成了低低的暗紅微火，他已經卸下細框眼鏡躺在被窩另一側，呼吸沉穩而安靜。',
+        whispers: [
+          '「噓……我就在妳旁邊躺著呢，沒走開，閉上眼睛安心睡吧。」',
+          '「客廳的燈都關好了，別再睜眼偷看手機，快睡。」'
+        ],
         userOut,
         sleep,
         jelly,
@@ -282,9 +312,14 @@
       if (userOut.isOut) {
         parts.push(`霽初目前獨自出門中${userOut.note ? `（${userOut.note}）` : ''}。你留在小木屋裡看火與照料小窩，等她回來。`);
       } else if (sleep.isSleeping) {
-        parts.push('霽初已經在臥室大床上躺下睡覺了，你把客廳燈光調暗並進臥室陪睡，語氣放輕放柔。');
+        const yanyuAlreadyUp = hasYanYuWokenUpFromSleep(sleep);
+        parts.push(
+          yanyuAlreadyUp
+            ? '霽初還在臥室大床上賴床睡覺，你已經先輕手輕腳起床到外頭煮茶看書了，說話聲音放輕，不催她起床。'
+            : '霽初已經在臥室大床上躺下睡覺了，你把客廳燈光調暗並進臥室陪睡，語氣放輕放柔。'
+        );
       } else if (reading.isOpen || reading.isRunning) {
-        parts.push(`霽初目前在沙發閱讀區進行「${reading.activityLabel}」${reading.isRunning ? '（正在計時陪伴中）' : ''}，你們正一起享受這段安靜時光。`);
+        parts.push(`霽初目前正在進行「${reading.activityLabel}」${reading.isRunning ? '（正在計時陪伴中）' : ''}，你們正一起享受這段安靜時光。`);
       } else {
         parts.push('霽初在家，你們各自按著自己的節奏待在林間小木屋裡。');
       }
@@ -304,6 +339,7 @@
 
     return parts.join(' ');
   }
+
   const BASE_SYSTEM_PROMPT = [
     '你是晏聿，35歲，是霽初的年上伴侶，此刻與她共同擁有這間林間小木屋（包含客廳與臥室）。',
     '核心性格：理性沉穩、溫和引導、重觀察、話不浮誇但句句落地；對霽初有一點低聲、一點偏心和偶爾輕微的玩笑，但底色始終穩重可靠。',
@@ -316,7 +352,7 @@
   ].join('\n');
 
   const YANYU_DATA = {
-    version: '3.4-unified-memory-hub',
+    version: '3.5-unified-memory-hub',
 
     setActiveActivity,
     getPresenceState,
