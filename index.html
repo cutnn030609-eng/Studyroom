@@ -3627,18 +3627,7 @@ ${taskPrompt}` }] }],
         }
       });
 
-      // 監聽來自手機月曆的狀態同步
-      window.addEventListener('cabin:user-presence-change', e => {
-        const detail = (e && e.detail) || {};
-        if (detail.mode === 'home' || detail.mode === 'out') {
-          state.userPresence = {
-            mode: detail.mode,
-            note: String(detail.note || ''),
-            date: detail.date || getTodayStr()
-          };
-          updateGlobalUserPresenceUI();
-        }
-      });
+    
 
       document.querySelectorAll('.pan-pill').forEach(btn => {
         btn.addEventListener('click', () => {
