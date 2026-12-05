@@ -1674,7 +1674,17 @@ ${ctx.promptBlock}`;
                 這裡會直接讀取妳在「月曆」寫下的作息、頂部狀態牌與晏聿的動態，隨時傳句話或照片過來都行。
               </p>
             </div>
-          ` : phoneState.messages.map(m => {
+         ` : phoneState.messages.map(m => {
+            const delBtnHtml = `
+              <button type="button" data-del-msg="${escHtml(m.id)}" title="刪除這句訊息" class="del-single-msg-btn text-[10px] px-1.5 py-0.5 rounded transition ${
+                phoneState.chatDelMsgId === m.id
+                  ? 'bg-rose-500 text-white font-semibold'
+                  : `${subTone} hover:text-rose-400`
+              }">
+                ${phoneState.chatDelMsgId === m.id ? '確認刪句' : '✕'}
+              </button>
+            `;
+
             if (m.sender === 'yanyu') {
               return `
                 <div class="flex items-end gap-2.5">
@@ -1685,7 +1695,10 @@ ${ctx.promptBlock}`;
                     <div class="rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-[13px] leading-relaxed ${yanyuBubbleCls}">
                       ${escHtml(m.text)}
                     </div>
-                    <div class="text-[10px] ${subTone} pl-1 tabular-nums">${formatMsgTime(m.ts)}</div>
+                    <div class="flex items-center gap-2 pl-1">
+                      <span class="text-[10px] ${subTone} tabular-nums">${formatMsgTime(m.ts)}</span>
+                      ${delBtnHtml}
+                    </div>
                   </div>
                 </div>
               `;
@@ -1697,7 +1710,10 @@ ${ctx.promptBlock}`;
                       ${m.imageData ? `<img src="${m.imageData}" alt="傳送的照片" class="rounded-xl max-h-48 w-auto object-cover" />` : ''}
                       ${m.text ? `<div>${escHtml(m.text)}</div>` : ''}
                     </div>
-                    <div class="text-[10px] ${subTone} text-right pr-1 tabular-nums">${formatMsgTime(m.ts)}</div>
+                    <div class="flex items-center justify-end gap-2 pr-1">
+                      ${delBtnHtml}
+                      <span class="text-[10px] ${subTone} tabular-nums">${formatMsgTime(m.ts)}</span>
+                    </div>
                   </div>
                 </div>
               `;
