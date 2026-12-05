@@ -1,7 +1,5 @@
 /* =========================================================================
-   chat.js — 霽初與晏聿的林間小木屋 · 在家面對面劇情聊天模組
-   功能：客廳與臥室全屋通用入口、細膩動作與氛圍描寫、
-         在家主動搭話與未讀小金點提示、與手機私訊記憶互通、單則刪除與清空
+   chat.js — 霽初與晏聿的林間小木屋 · 面對面與約會劇情聊天模組（含圖片傳送）
    ========================================================================= */
 (function () {
   'use strict';
@@ -10,27 +8,19 @@
     history: 'jichu_cabin_face_chat_v1',
     unread: 'jichu_cabin_face_chat_unread_v1',
     faceSync: 'jichu_cabin_recent_face_chat_v1',
-    phoneSync: 'jichu_cabin_recent_phone_chat_v1'
+    phoneSync: 'jichu_cabin_recent_phone_chat_v1',
+    apiCfg: 'jichu_cabin_api_cfg_v1'
   };
 
   const state = {
     isOpen: false,
     messages: [],
+    draftImage: '',
     isTyping: false,
     unread: false,
     deleteConfirmId: null,
     clearAllConfirm: false
   };
-
-  function detectCurrentRoom() {
-    const bd = document.getElementById('bedroomOverlay');
-    if (bd && bd.classList.contains('open')) return 'bedroom';
-    return 'living';
-  }
-
-  function getRoomLabelZh(room) {
-    return room === 'bedroom' ? '臥室' : '客廳';
-  }
 
   function getYanYuHubPresence() {
     if (window.YANYU_DATA && typeof window.YANYU_DATA.getPresenceState === 'function') {
@@ -41,26 +31,33 @@
       location: 'living',
       label: '在客廳',
       statusText: '在客廳原木書桌旁看書',
-      userOut: { isOut: false, note: '' },
+      userOut: { isOut: false, isDate: false, note: '' },
       sleep: { isSleeping: false }
     };
+  }
+
+  function detectCurrentScene() {
+    const hub = getYanYuHubPresence();
+    if ((hub && hub.location === 'date') || (hub && hub.userOut && hub.userOut.isDate)) {
+      return 'date';
+    }
+    const bd = document.getElementById('bedroomOverlay');
+    if (bd && bd.classList.contains('open')) return 'bedroom';
+    return 'living';
+  }
+
+  function getSceneLabelZh(scene) {
+    if (scene === 'date') {
+      const hub = getYanYuHubPresence();
+      const place = hub && hub.userOut && hub.userOut.note ? hub.userOut.note : '';
+      return place ? `約會 · ${place}` : '約會中';
+    }
+    return scene === 'bedroom' ? '臥室' : '客廳';
   }
 
   function getYanYuCurrentLocationLabel() {
     const hub = getYanYuHubPresence();
     if (hub && hub.label) return hub.label;
-
-    const badge = document.getElementById('companionPresenceBadge');
-    const statusEl = document.getElementById('companionStatusText');
-    const badgeTxt = badge ? badge.textContent.trim() : '';
-    const statusTxt = statusEl ? statusEl.textContent.trim() : '';
-
-    if (badgeTxt.includes('出門') || /步道|採買|散步|出門|不在屋裡/.test(statusTxt)) {
-      return '暫時出門';
-    }
-    if (/臥室|水母缸|床頭|被褥/.test(statusTxt)) {
-      return '在臥室';
-    }
     return '在客廳';
   }
 
@@ -79,14 +76,14 @@
   }
 
   function saveHistory() {
-    if (state.messages.length > 60) {
-      state.messages = state.messages.slice(-60);
+    if (state.messages.length > 50) {
+      state.messages = state.messages.slice(-50);
     }
     try {
       localStorage.setItem(STORAGE.history, JSON.stringify(state.messages));
       const recentSync = state.messages.slice(-6).map(m => ({
         sender: m.sender,
-        text: m.text || '',
+        text: m.text || (m.imageData ? '（給晏聿看了一張照片）' : ''),
         ts: m.ts || Date.now()
       }));
       localStorage.setItem(STORAGE.faceSync, JSON.stringify(recentSync));
@@ -121,10 +118,60 @@
     }
   }
 
-  function buildOfflineSceneReply(userText, room) {
+  function compressChatImageFile(file, maxSide = 560, quality = 0.84) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function buildOfflineSceneReply(userText, scene, hasImage) {
     const txt = (userText || '').trim();
     const hub = getYanYuHubPresence();
-    const isBedroom = room === 'bedroom';
+    const isBedroom = scene === 'bedroom';
+    const isDate = scene === 'date';
+    const datePlace = (hub && hub.userOut && hub.userOut.note) ? hub.userOut.note : '';
+
+    if (isDate) {
+      if (hasImage) {
+        return '他順著妳遞過來的手機螢幕或視線看了一眼，唇角微微揚起，跟著放慢了腳步。\n\n「挺好看的.....既然難得出來走走，喜歡就多停一會兒看看，我不趕時間。」';
+      }
+      if (/冷|風|涼|外套/.test(txt)) {
+        return '他側過身替妳擋住迎面吹來的一陣風，伸手替妳把圍巾或衣領往裡攏了攏，指尖帶著一點暖意。\n\n「外頭風確實涼了些，靠我這邊走一點，要是吹夠了我們就進旁邊的店裡坐會兒。」';
+      }
+      if (/吃|餓|喝|咖啡|湯|宵夜|章魚燒|點心/.test(txt)) {
+        return '他順著妳目光看過去的方向掃了一眼，細框眼鏡後的眼瞳帶著一點縱容的笑意，自然地往那邊轉了半步。\n\n「想吃就去買一份吧，難得出來約會，不用特意忍著，慢慢挑妳喜歡的。」';
+      }
+      if (/累|腳酸|走不動|休息|坐/.test(txt)) {
+        return '他聞言便停下腳步環顧了一下四周，很快找到一處安靜不吵鬧的長椅或角落，伸手輕輕扶了妳一把。\n\n「走這半天也該歇會兒了.....先坐下來喘口氣，我去買兩杯熱飲過來。」';
+      }
+      return `外頭的微風與街燈落在他肩頭，他始終配合著妳的步幅走在身側，聽見妳說話便微側過頭看過來，神情溫和而專注。\n\n「${datePlace ? `在${datePlace}這邊` : '在外面'}就照妳最舒服的步調逛就好.....想去哪邊，我陪妳過去。」`;
+    }
 
     if (hub && hub.present === false) {
       return '屋裡這會兒暫時沒有他的身影，桌上留著一點他剛才離開前的痕跡。\n\n（他這會兒出門走動去了，等回來看到妳說的話，應該會順手接一句吧。）';
@@ -137,6 +184,12 @@
         return '他起身往廚房與小爐邊走去，把蓋著保溫蓋的熱湯端過來放在矮桌上，白氣順著杯緣慢慢散開。\n\n「記得妳稍早在手機上說想喝湯.....我算著妳回來的時間先溫好了，趁熱喝吧。」';
       }
     } catch (e) {}
+
+    if (hasImage) {
+      return isBedroom
+        ? '他靠在床頭借著暖黃小燈的微光仔細看了看妳遞過來的畫面，灰色的眼瞳裡帶著幾分溫和的笑意。\n\n「挺有意思的.....妳平時總能留意到這些細碎的小地方。」'
+        : '他放下手裡的書，接過來看了一眼，細框眼鏡的鏡片上映出一點微光，唇角微微彎起。\n\n「原來妳剛才在看這個.....拍得挺好看的，要不要再跟我說說當時的事？」';
+    }
 
     if (/水母|豐年蝦|餵/.test(txt)) {
       return isBedroom
@@ -169,39 +222,90 @@
     return '壁爐的火光在木地板上投出搖曳的暖影，他放下手邊的書抬眼看向妳，細框眼鏡後的目光沉穩而專注，安靜地接住了妳的每一句話。\n\n「我聽著呢.....待在木屋裡的時候不用急著趕進度，妳想怎麼說、想怎麼待著都行。」';
   }
 
-  async function generateSceneReply(userText, room) {
-    const roomName = getRoomLabelZh(room);
-    const hub = getYanYuHubPresence();
-    if (window.CabinRooms && typeof window.CabinRooms.isApiEnabled === 'function' && window.CabinRooms.isApiEnabled()) {
-      try {
-        const recent = state.messages.slice(-6).map(m =>
-          `${m.sender === 'jichu' ? '霽初' : '晏聿'}：${m.text}`
-        ).join('\n');
-
-        const prompt = `現在你們兩個人一起待在林間小木屋裡。霽初目前在【${roomName}】，晏聿目前的位置狀態是【${hub.label}：${hub.statusText}】。
-請用晏聿的視角與口吻回覆霽初剛才說的話或做的動作。
-【格式與文風要求】
-1. 總字數約 90～180 字，分成 2 到 3 個短段落，段落之間空一行。
-2. 結合現場環境細節（${room === 'bedroom' ? '床頭暖光燈、深藍被窩、窗台發光水母缸' : '壁爐柴火、暖黃立燈、熱焙茶、針織毛毯'}）描寫晏聿的眼神、細微動作與氛圍，對話用「」標示，可自然使用「.....」。
-3. 絕對禁止說教、禁止霸道命令，語氣溫柔沉穩、貼近有呼吸感，不使用任何 Markdown 符號。
-
-【最近幾句現場對話】
-${recent}
-
-【霽初剛剛說／做】
-${userText}`;
-
-        const aiReply = await window.CabinRooms.callGeminiAPI(prompt, 360);
-        if (aiReply) return aiReply;
-      } catch (err) {
-        console.warn('Face-to-face chat fallback:', err);
-      }
+  function getSavedApiConfig() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE.apiCfg) || '{}');
+      return {
+        apiKey: typeof raw.apiKey === 'string' ? raw.apiKey.trim() : '',
+        model: typeof raw.model === 'string' && raw.model.trim() ? raw.model.trim() : 'gemini-2.5-flash',
+        privatePersona: typeof raw.privatePersona === 'string' ? raw.privatePersona : ''
+      };
+    } catch (e) {
+      return { apiKey: '', model: 'gemini-2.5-flash', privatePersona: '' };
     }
-    return buildOfflineSceneReply(userText, room);
+  }
+
+  async function generateSceneReply(userMsgObj, scene) {
+    const cfg = getSavedApiConfig();
+    const hub = getYanYuHubPresence();
+    const hasImage = Boolean(userMsgObj.imageData);
+
+    if (!cfg.apiKey || cfg.apiKey.length <= 10) {
+      return buildOfflineSceneReply(userMsgObj.text, scene, hasImage);
+    }
+
+    try {
+      const basePersona = (window.YANYU_DATA && window.YANYU_DATA.persona && window.YANYU_DATA.persona.systemPrompt)
+        ? window.YANYU_DATA.persona.systemPrompt
+        : '你是晏聿，35歲，是霽初的年上伴侶。性格理性沉穩、溫和引導、重觀察，語氣自然有溫度，不說教、不用 Markdown 符號。';
+      const extraPersona = cfg.privatePersona.trim() ? `\n【私密補充】\n${cfg.privatePersona.trim()}` : '';
+
+      const placeName = getSceneLabelZh(scene);
+      const envHint = scene === 'date'
+        ? `你們兩個人現在一起在外面約會（${placeName}），請描寫街燈、微風、並肩走路或眼前景物的互動細節`
+        : scene === 'bedroom'
+          ? '你們在木屋臥室裡，請結合床頭暖光燈、深藍被窩、窗台發光水母缸等細節'
+          : '你們在木屋客廳裡，請結合壁爐柴火、暖黃立燈、熱焙茶、針織毛毯等細節';
+
+      const sysText = `${basePersona}${extraPersona}
+
+【面對面／約會劇情對話規則】
+1. 當前場景：【${placeName}】（晏聿狀態：${hub.label} · ${hub.statusText}）。${envHint}。
+2. 總字數約 90～180 字，分成 2 到 3 個短段落，段落之間空一行。
+3. 描寫晏聿的眼神、細微動作與氛圍，對話用「」標示，可自然使用「.....」。若霽初附上了照片，請仔細觀察照片內容並自然融入回應中。
+4. 絕對禁止說教、禁止霸道命令，不使用任何 Markdown 符號。`;
+
+      const recent = state.messages.slice(-8);
+      const contents = recent.map(m => {
+        const parts = [];
+        if (m.text) parts.push({ text: m.text });
+        if (m.imageData) {
+          const match = m.imageData.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+          if (match) {
+            parts.push({ inlineData: { mimeType: match[1], data: match[2] } });
+          }
+        }
+        if (parts.length === 0) parts.push({ text: '（給晏聿看了一張照片）' });
+        return {
+          role: m.sender === 'jichu' ? 'user' : 'model',
+          parts
+        };
+      });
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sysText }] },
+          contents,
+          generationConfig: { temperature: 0.88, maxOutputTokens: 380 }
+        })
+      });
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+      const clean = rawText.replace(/[*#_`>]/g, '').trim();
+      return clean || buildOfflineSceneReply(userMsgObj.text, scene, hasImage);
+    } catch (err) {
+      console.warn('Face-to-face chat fallback:', err);
+      return buildOfflineSceneReply(userMsgObj.text, scene, hasImage);
+    }
   }
 
   /* -----------------------------------------------------------------------
-     在家主動搭話機制（只在「在窩裡」且晏聿在屋內、未睡覺時觸發）
+     主動搭話機制（在家或約會中、且晏聿在身邊時觸發）
      ----------------------------------------------------------------------- */
   async function maybeSendProactiveFaceChat() {
     const hub = getYanYuHubPresence();
@@ -214,18 +318,20 @@ ${userText}`;
     const gapMs = lastMsg ? (now - (lastMsg.ts || 0)) : Infinity;
     if (gapMs < 3 * 3600 * 1000) return;
 
-    const room = detectCurrentRoom();
-    const roomName = getRoomLabelZh(room);
+    const scene = detectCurrentScene();
+    const sceneName = getSceneLabelZh(scene);
     const hour = new Date().getHours();
 
     let offlineText = '';
-    if (hub.jelly && hub.jelly.isHungry) {
+    if (scene === 'date') {
+      offlineText = '他配合著妳的腳步慢悠悠走在身側，留意到路邊燈影映在妳髮梢上，順手替妳理了一下被風吹亂的碎髮。\n\n「難得一起出來走走，前面那邊看起來挺安靜的，要不要過去看看？」';
+    } else if (hub.jelly && hub.jelly.isHungry) {
       offlineText = '他剛從臥室窗台那邊看了一眼回來，順手把桌上那小瓶濾好的豐年蝦往顯眼處挪了挪。\n\n「那幾隻小水母剛才貼在缸壁邊慢悠悠轉圈，看樣子是又該開飯了。」';
     } else if (hour >= 22 || hour < 5) {
       offlineText = '夜深之後屋裡只剩兩盞暖黃小燈還亮著，他把壁爐裡的柴火壓成低低的暗紅微光，抬眼看向還沒休息的妳。\n\n「時間不早了.....要是看書看得眼睛發酸，就別再硬撐著，早點回臥室歇息。」';
     } else if (hour < 11) {
       offlineText = '清晨的薄霧還貼在落地窗玻璃外頭，他替妳倒了一杯剛溫好的焙茶放在手邊，指腹輕輕碰了碰溫熱的陶杯壁。\n\n「早安。剛煮好的茶還燙，先捧著暖暖手，慢慢醒透再說。」';
-    } else if (room === 'bedroom') {
+    } else if (scene === 'bedroom') {
       offlineText = '臥室窗台的水母缸透著一圈淡淡的微光，他替妳把滑落到床沿的針織毯重新折好搭在手邊。\n\n「待在房間裡要是覺得安靜過頭，隨時喊我一聲就行，我就在外頭書桌那邊。」';
     } else {
       offlineText = '壁爐裡的松木輕輕爆出一聲細響，他合上手裡剛翻過一章的書，透過細框眼鏡溫和地看了妳一眼。\n\n「屋裡這會兒挺暖和的，妳那邊在忙什麼呢？累了就靠過來歇會兒。」';
@@ -234,8 +340,8 @@ ${userText}`;
     let finalText = offlineText;
     if (window.CabinRooms && typeof window.CabinRooms.isApiEnabled === 'function' && window.CabinRooms.isApiEnabled()) {
       try {
-        const prompt = `現在你們兩個人都在林間小木屋裡（霽初在【${roomName}】，晏聿【${hub.label}：${hub.statusText}】），距離上次開口已經過了一段時間。
-請你（晏聿）主動開口跟霽初搭一句自然的話（80～150字，分成 2 個短段落，包含他當下的微動作與屋內光影細節，對話用「」標示，不使用任何 Markdown 符號）。`;
+        const prompt = `現在你們兩個人在一起（場景：【${sceneName}】，晏聿【${hub.label}：${hub.statusText}】），距離上次開口已經過了一段時間。
+請你（晏聿）主動開口跟霽初搭一句自然的話（80～150字，分成 2 個短段落，包含他當下的微動作與環境細節，對話用「」標示，不使用任何 Markdown 符號）。`;
         const aiText = await window.CabinRooms.callGeminiAPI(prompt, 300);
         if (aiText) finalText = aiText;
       } catch (_) {}
@@ -244,7 +350,7 @@ ${userText}`;
     state.messages.push({
       id: 'fc-' + Date.now() + '-p',
       sender: 'yanyu',
-      room,
+      room: scene,
       text: finalText,
       ts: Date.now()
     });
@@ -288,7 +394,7 @@ ${userText}`;
     const btn = document.createElement('button');
     btn.id = 'btnTopFaceChat';
     btn.className = 'glass-pill rounded-full w-9 h-9 flex items-center justify-center text-parchment hover:bg-brass/15 transition relative';
-    btn.title = '跟晏聿面對面聊天（含劇情描寫）';
+    btn.title = '跟晏聿面對面聊天（含劇情描寫與照片）';
     btn.setAttribute('aria-label', '跟晏聿面對面說話');
     btn.innerHTML = `
       <span id="topFaceChatUnreadDot" class="${state.unread ? '' : 'hidden'} absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-amber-300 border border-espresso shadow-[0_0_8px_rgba(252,211,77,0.9)]"></span>
@@ -299,6 +405,21 @@ ${userText}`;
 
     companionBtn.parentNode.insertBefore(btn, companionBtn);
     btn.onclick = openFaceChat;
+  }
+
+  function renderDraftImageBar() {
+    const bar = document.getElementById('faceChatDraftImgBar');
+    const thumb = document.getElementById('faceChatDraftImgThumb');
+    if (!bar || !thumb) return;
+    if (state.draftImage) {
+      thumb.src = state.draftImage;
+      bar.classList.remove('hidden');
+      bar.classList.add('flex');
+    } else {
+      thumb.src = '';
+      bar.classList.add('hidden');
+      bar.classList.remove('flex');
+    }
   }
 
   function buildChatModalDOM() {
@@ -319,9 +440,9 @@ ${userText}`;
             <div class="min-w-0">
               <div class="flex items-center gap-2">
                 <h3 class="font-serif text-sm sm:text-base font-semibold text-parchment">與晏聿交談</h3>
-                <span id="faceChatRoomBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-sage/35 border border-sage/65 text-parchment">在客廳</span>
+                <span id="faceChatRoomBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-sage/35 border border-sage/65 text-parchment truncate max-w-[130px]">在客廳</span>
               </div>
-              <p class="text-[11px] text-cedar truncate">面對面相處對話 · 支援動作與氛圍描寫</p>
+              <p class="text-[11px] text-cedar truncate">面對面與約會對話 · 支援動作描寫與傳照片</p>
             </div>
           </div>
 
@@ -337,9 +458,25 @@ ${userText}`;
 
         <div id="faceChatViewport" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-5 space-y-4"></div>
 
+        <!-- 待傳送照片預覽條 -->
+        <div id="faceChatDraftImgBar" class="hidden px-4 py-2 border-t border-brass/20 bg-espresso/90 items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2.5">
+            <img id="faceChatDraftImgThumb" src="" alt="待傳照片" class="w-11 h-11 rounded-lg object-cover border border-brass/50" />
+            <span class="text-xs text-cedar">已選取一張要給晏聿看的照片</span>
+          </div>
+          <button id="btnRemoveFaceDraftImg" type="button" class="text-xs text-rose-300 hover:underline px-2">移除</button>
+        </div>
+
         <div class="p-3.5 sm:p-4 border-t border-brass/20 bg-espresso/75 space-y-2 shrink-0">
           <div class="flex items-end gap-2">
-            <textarea id="faceChatInput" rows="2" placeholder="開口跟他說句話，或寫下妳的動作（例如：靠過去把頭枕在他肩上.....）" class="flex-1 rounded-xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-xs sm:text-sm text-parchment placeholder:text-cedar/55 focus:outline-none focus:border-brass resize-none leading-relaxed"></textarea>
+            <button id="btnAttachFacePhoto" type="button" class="w-10 h-10 rounded-xl bg-white/8 hover:bg-brass/20 border border-white/15 text-brass flex items-center justify-center shrink-0 transition" title="傳送照片給晏聿看" aria-label="傳送照片">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+            </button>
+            <textarea id="faceChatInput" rows="2" placeholder="開口跟他說句話、傳張照片，或寫下動作（例如：把手機畫面遞過去給他看.....）" class="flex-1 rounded-xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-xs sm:text-sm text-parchment placeholder:text-cedar/55 focus:outline-none focus:border-brass resize-none leading-relaxed"></textarea>
             <button id="btnSendFaceChat" type="button" class="px-4 py-2.5 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition shrink-0">
               說話
             </button>
@@ -350,6 +487,8 @@ ${userText}`;
           </div>
         </div>
       </div>
+
+      <input id="faceChatFileInput" type="file" accept="image/*" class="hidden" />
     `;
 
     document.body.appendChild(modal);
@@ -358,6 +497,27 @@ ${userText}`;
       if (e.target === modal) closeFaceChat();
     });
     document.getElementById('btnCloseFaceChat').onclick = closeFaceChat;
+
+    document.getElementById('btnAttachFacePhoto').onclick = () => {
+      document.getElementById('faceChatFileInput').click();
+    };
+
+    document.getElementById('faceChatFileInput').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        state.draftImage = await compressChatImageFile(file, 560, 0.84);
+        renderDraftImageBar();
+      } catch (err) {
+        notify('照片讀取失敗，換一張試試看');
+      }
+    });
+
+    document.getElementById('btnRemoveFaceDraftImg').onclick = () => {
+      state.draftImage = '';
+      renderDraftImageBar();
+    };
 
     document.getElementById('btnClearFaceChat').onclick = () => {
       if (state.messages.length === 0) return;
@@ -380,28 +540,33 @@ ${userText}`;
       if (state.isTyping) return;
       const inp = document.getElementById('faceChatInput');
       const txt = inp ? inp.value.trim() : '';
-      if (!txt) return;
+      const img = state.draftImage;
+      if (!txt && !img) return;
 
-      const room = detectCurrentRoom();
-      state.messages.push({
+      const scene = detectCurrentScene();
+      const userMsg = {
         id: 'fc-' + Date.now() + '-u',
         sender: 'jichu',
-        room,
+        room: scene,
         text: txt,
+        imageData: img || '',
         ts: Date.now()
-      });
+      };
+      state.messages.push(userMsg);
       inp.value = '';
+      state.draftImage = '';
+      renderDraftImageBar();
       state.isTyping = true;
       state.deleteConfirmId = null;
       state.clearAllConfirm = false;
       saveHistory();
       renderMessages();
 
-      const replyText = await generateSceneReply(txt, room);
+      const replyText = await generateSceneReply(userMsg, scene);
       state.messages.push({
         id: 'fc-' + Date.now() + '-y',
         sender: 'yanyu',
-        room,
+        room: scene,
         text: replyText,
         ts: Date.now()
       });
@@ -426,7 +591,8 @@ ${userText}`;
     const roomBadge = document.getElementById('faceChatRoomBadge');
     if (!vp) return;
 
-    const yanyuLoc = getYanYuCurrentLocationLabel();
+    const scene = detectCurrentScene();
+    const yanyuLoc = scene === 'date' ? getSceneLabelZh('date') : getYanYuCurrentLocationLabel();
     if (roomBadge) {
       roomBadge.textContent = yanyuLoc;
     }
@@ -443,7 +609,7 @@ ${userText}`;
         <div class="h-full flex flex-col items-center justify-center text-center px-6 py-10 space-y-2.5">
           <p class="font-serif text-sm text-parchment/90">晏聿目前：${escHtml(yanyuLoc)}</p>
           <p class="text-xs text-cedar leading-relaxed">
-            跟手機私訊不同，這裡是面對面的相處空間。可以直接開口跟他說話，也可以加上動作或神態描寫。
+            跟手機私訊不同，這裡是面對面的相處空間。可以直接開口說話、傳照片給他看，也可以加上動作描寫。
           </p>
         </div>
       `;
@@ -452,7 +618,7 @@ ${userText}`;
 
     vp.innerHTML = state.messages.map(m => {
       const isConfirmingDel = state.deleteConfirmId === m.id;
-      const roomTag = m.room ? getRoomLabelZh(m.room) : '木屋';
+      const roomTag = m.room ? getSceneLabelZh(m.room) : '木屋';
 
       if (m.sender === 'yanyu') {
         return `
@@ -460,7 +626,7 @@ ${userText}`;
             <div class="flex items-center justify-between gap-2 text-[11px] text-cedar">
               <div class="flex items-center gap-2">
                 <span class="font-serif font-semibold text-brass">晏聿</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-cedar/85">${roomTag}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-cedar/85">${escHtml(roomTag)}</span>
                 <span class="tabular-nums opacity-75">${formatTimeStamp(m.ts)}</span>
               </div>
               <button type="button" data-del-msg="${m.id}" class="del-face-msg px-1.5 py-0.5 rounded text-[11px] transition ${
@@ -474,7 +640,7 @@ ${userText}`;
         `;
       } else {
         return `
-          <div class="rounded-2xl bg-brass/12 border border-brass/35 p-3.5 ml-6 sm:ml-10 space-y-1.5">
+          <div class="rounded-2xl bg-brass/12 border border-brass/35 p-3.5 ml-6 sm:ml-10 space-y-2">
             <div class="flex items-center justify-between gap-2 text-[11px] text-cedar">
               <div class="flex items-center gap-2">
                 <span class="font-serif font-semibold text-parchment">霽初</span>
@@ -486,7 +652,8 @@ ${userText}`;
                 ${isConfirmingDel ? '確認刪除' : '✕'}
               </button>
             </div>
-            <div class="font-serif text-[13.5px] sm:text-sm text-parchment leading-[1.8] whitespace-pre-wrap">${escHtml(m.text)}</div>
+            ${m.imageData ? `<img src="${m.imageData}" alt="給晏聿看的照片" class="rounded-xl max-h-56 w-auto object-cover border border-brass/30" />` : ''}
+            ${m.text ? `<div class="font-serif text-[13.5px] sm:text-sm text-parchment leading-[1.8] whitespace-pre-wrap">${escHtml(m.text)}</div>` : ''}
           </div>
         `;
       }
@@ -523,6 +690,7 @@ ${userText}`;
     state.deleteConfirmId = null;
     state.clearAllConfirm = false;
     setChatUnread(false);
+    renderDraftImageBar();
     renderMessages();
     document.getElementById('faceChatModal').classList.add('open');
   }
