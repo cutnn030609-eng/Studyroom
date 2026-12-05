@@ -1,7 +1,7 @@
 /* =========================================================================
    reading.js — 霽初與晏聿的林間小木屋 · 沙發陪伴角落模組
    功能：沙發雙人合照底圖永久保存、同步客廳天色光影、兩段式陪伴互動彈窗、
-         畫面頂部置中倒數計時、時間到內建溫柔音效提醒
+         畫面頂部置中倒數計時、時間到內建溫柔音效提醒、提供閱讀區狀態查詢
    ========================================================================= */
 (function () {
   'use strict';
@@ -69,6 +69,26 @@
     audioCtx: null
   };
 
+  function getReadingState() {
+    const act = state.selectedAct || ACTIVITIES[0];
+    return {
+      isOpen: Boolean(state.isOpen),
+      isRunning: Boolean(state.isRunning),
+      activityId: act ? act.id : 'read',
+      activityLabel: act ? act.label : '一起看書',
+      activityIcon: act ? act.icon : '📖',
+      durationMin: Number(state.selectedMin || 0),
+      remainingSec: Number(state.remainingSec || 0),
+      elapsedSec: Number(state.elapsedSec || 0)
+    };
+  }
+
+  function emitReadingChange() {
+    window.dispatchEvent(new CustomEvent('cabin:reading-change', {
+      detail: getReadingState()
+    }));
+  }
+
   /* -----------------------------------------------------------------------
      1. 內建溫柔提示音效（免外部 MP3，時間到自動響起）
      ----------------------------------------------------------------------- */
@@ -82,10 +102,10 @@
 
       const now = ctx.currentTime;
       const notes = type === 'soft'
-        ? [523.25, 392.00]       // C5 -> G4 輕柔喚醒
+        ? [523.25, 392.00]
         : type === 'bright'
-          ? [587.33, 783.99, 987.77] // D5 -> G5 -> B5 清亮提示
-          : [659.25, 523.25];      // E5 -> C5 溫潤雙音
+          ? [587.33, 783.99, 987.77]
+          : [659.25, 523.25];
 
       notes.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
@@ -240,7 +260,6 @@
       }
       #sofaGrade { mix-blend-mode: multiply; }
 
-      /* 左側返回客廳箭頭 */
       .sofa-back-btn {
         position: fixed;
         left: 14px;
@@ -279,7 +298,6 @@
     overlay.setAttribute('aria-label', '沙發陪伴角落');
 
     overlay.innerHTML = `
-      <!-- 畫面最上方正中間：倒數計時膠囊 -->
       <div id="sofaTopTimerBar" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[44] glass-pill rounded-full px-3.5 py-1.5 flex items-center gap-2.5 text-xs text-parchment shadow-xl">
         <span id="sofaTopIcon">📖</span>
         <span id="sofaTopActLabel" class="font-serif text-cedar hidden sm:inline">一起看書</span>
@@ -288,7 +306,6 @@
         <button id="btnSofaTopChange" type="button" class="text-[11px] text-cedar hover:text-parchment transition" title="重新選擇活動與時間">重選</button>
       </div>
 
-      <!-- 右上角：更換沙發合照底圖按鈕 -->
       <button id="btnSofaPhotoSettings" class="fixed top-14 right-3 z-[43] glass-pill rounded-full w-9 h-9 flex items-center justify-center text-parchment hover:bg-white/10 transition" title="更換沙發合照底圖" aria-label="設定沙發底圖">
         <svg class="w-4 h-4 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
@@ -299,7 +316,6 @@
 
       <input id="sofaImageInput" type="file" accept="image/*" class="hidden" />
 
-      <!-- 左側返回客廳箭頭 -->
       <button id="btnBackFromSofa" class="sofa-back-btn" aria-label="回到客廳" title="回到客廳">
         <svg class="w-4 h-4 text-brass shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M15 18l-6-6 6-6" />
@@ -307,12 +323,10 @@
         <span class="sofa-back-text font-serif text-xs tracking-wider">回到客廳</span>
       </button>
 
-      <!-- 沙發主視覺舞台 -->
       <div id="sofaViewport">
         <div id="sofaStage">
           <img id="sofaBgImg" alt="霽初與晏聿的沙發角落" draggable="false" />
 
-          <!-- 尚未上傳合照時的柔和引導底圖 -->
           <div id="sofaFallbackBg" class="hidden absolute inset-0 w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#231913] via-[#1a130e] to-[#120d09]">
             <p class="font-serif text-base text-parchment/90 mb-2">還沒放上你們一起坐在沙發上的照片</p>
             <p class="text-xs text-cedar mb-4">選取照片後會永久保存在瀏覽器裡，隨時都能窩在這裡</p>
@@ -326,7 +340,6 @@
         </div>
       </div>
 
-      <!-- 互動選擇彈窗（步驟一：想一起做什麼 → 步驟二：要進行幾分鐘） -->
       <div id="sofaChoiceModal" class="fixed inset-0 z-[52] hidden items-center justify-center p-4 bg-black/62 backdrop-blur-[4px]">
         <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-4 text-sm">
           <div class="flex items-center justify-between border-b border-brass/20 pb-3">
@@ -337,10 +350,8 @@
             <button id="btnCloseSofaChoice" class="p-1 rounded-lg hover:bg-white/10 text-cedar" title="先單純看看合照">✕</button>
           </div>
 
-          <!-- 步驟一：選擇活動 -->
           <div id="sofaStepActivity" class="space-y-2"></div>
 
-          <!-- 步驟二：選擇時間 -->
           <div id="sofaStepDuration" class="hidden space-y-3">
             <div class="grid grid-cols-2 gap-2" id="sofaDurationGrid"></div>
             <div class="flex items-center justify-between pt-1">
@@ -351,7 +362,6 @@
         </div>
       </div>
 
-      <!-- 沙發底圖設定彈窗 -->
       <div id="sofaPhotoModal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-black/68 backdrop-blur-[4px]">
         <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-4 text-sm">
           <div class="flex items-center justify-between border-b border-brass/20 pb-3">
@@ -479,6 +489,7 @@
         btn.onclick = () => {
           const found = ACTIVITIES.find(a => a.id === btn.dataset.actId);
           if (found) state.selectedAct = found;
+          emitReadingChange();
           openChoiceModal('duration');
         };
       });
@@ -553,6 +564,7 @@
     state.isRunning = true;
 
     updateTopTimerBarUI();
+    emitReadingChange();
     notify(state.selectedAct.startWhisper);
 
     state.timerId = setInterval(() => {
@@ -568,6 +580,7 @@
         if (state.remainingSec <= 0) {
           stopSofaTimer();
           updateTopTimerBarUI();
+          emitReadingChange();
           playCompletionSound(state.selectedAct.chimeType);
           notify(state.selectedAct.endWhisper);
         }
@@ -620,6 +633,7 @@
 
     document.getElementById('btnSofaTopChange').onclick = () => {
       stopSofaTimer();
+      emitReadingChange();
       openChoiceModal('activity');
     };
 
@@ -630,6 +644,7 @@
       }
       state.isRunning = !state.isRunning;
       updateTopTimerBarUI();
+      emitReadingChange();
     };
 
     window.addEventListener('cabin:atmosphere-change', syncAtmosphereFromLivingRoom);
@@ -648,6 +663,7 @@
     overlay.classList.add('open');
     state.isOpen = true;
     syncAtmosphereFromLivingRoom();
+    emitReadingChange();
 
     if (!state.isRunning && state.elapsedSec === 0) {
       openChoiceModal('activity');
@@ -658,10 +674,12 @@
     const overlay = document.getElementById('sofaOverlay');
     if (overlay) overlay.classList.remove('open');
     state.isOpen = false;
+    emitReadingChange();
   }
 
   window.CabinSofa = {
     open: openSofa,
-    close: closeSofa
+    close: closeSofa,
+    getReadingState
   };
 })();
