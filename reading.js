@@ -489,7 +489,7 @@
     }
   }
 
-    function syncAtmosphereFromLivingRoom() {
+      function syncAtmosphereFromLivingRoom() {
     const { timeOfDay, weather } = getLivingRoomState();
     const img = document.getElementById('sofaBgImg');
     const grade = document.getElementById('sofaGrade');
@@ -503,17 +503,17 @@
     if (glow) glow.style.opacity = '0';
 
     if (lampOn) {
-      // 開燈狀態：整間閱讀室均勻明亮，帶一點暖黃室內燈色溫（不分深夜都清楚柔和）
+      // 開燈狀態：對齊客廳「黃昏」的溫潤低眩光暖調，不過亮也不死黑
       const isNightLike = timeOfDay === 'night' || timeOfDay === 'dusk';
       img.style.filter = isNightLike
-        ? 'brightness(1.02) contrast(1.01) saturate(1.05)'
-        : 'brightness(1.06) contrast(1.0) saturate(1.03)';
+        ? 'brightness(0.86) contrast(1.04) saturate(1.06)'
+        : 'brightness(0.96) contrast(1.01) saturate(1.04)';
       grade.style.background = isNightLike
-        ? 'linear-gradient(180deg, rgba(62, 42, 26, 0.14), rgba(42, 28, 18, 0.10))'
-        : 'transparent';
+        ? 'linear-gradient(180deg, rgba(92, 56, 36, 0.34), rgba(44, 28, 18, 0.28))'
+        : 'linear-gradient(180deg, rgba(98, 62, 42, 0.14), rgba(42, 26, 18, 0.10))';
       tint.style.background = isNightLike
-        ? 'rgba(255, 214, 156, 0.12)'
-        : 'rgba(255, 224, 178, 0.08)';
+        ? 'rgba(235, 152, 78, 0.11)'
+        : 'rgba(235, 165, 92, 0.06)';
     } else {
       // 關燈狀態：跟隨窗外真實天色暗下來
       if (timeOfDay === 'morning') {
