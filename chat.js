@@ -1,19 +1,21 @@
 /* =========================================================================
    chat.js — 霽初與晏聿的林間小木屋 · 在家面對面劇情聊天模組
    功能：客廳與臥室全屋通用入口、細膩動作與氛圍描寫、
-         單則對話刪除與一鍵清空紀錄（直接讀取主控狀態，不干擾其他面板）
+         在家主動搭話與未讀小金點提示、單則對話刪除與一鍵清空紀錄
    ========================================================================= */
 (function () {
   'use strict';
 
   const STORAGE = {
-    history: 'jichu_cabin_face_chat_v1'
+    history: 'jichu_cabin_face_chat_v1',
+    unread: 'jichu_cabin_face_chat_unread_v1'
   };
 
   const state = {
     isOpen: false,
     messages: [],
     isTyping: false,
+    unread: false,
     deleteConfirmId: null,
     clearAllConfirm: false
   };
@@ -36,7 +38,9 @@
       present: true,
       location: 'living',
       label: '在客廳',
-      statusText: '在客廳原木書桌旁看書'
+      statusText: '在客廳原木書桌旁看書',
+      userOut: { isOut: false, note: '' },
+      sleep: { isSleeping: false }
     };
   }
 
@@ -65,6 +69,11 @@
     } catch (e) {
       state.messages = [];
     }
+    try {
+      state.unread = localStorage.getItem(STORAGE.unread) === '1';
+    } catch (e) {
+      state.unread = false;
+    }
   }
 
   function saveHistory() {
@@ -74,6 +83,15 @@
     try {
       localStorage.setItem(STORAGE.history, JSON.stringify(state.messages));
     } catch (e) {}
+  }
+
+  function setChatUnread(flag) {
+    state.unread = Boolean(flag);
+    try {
+      localStorage.setItem(STORAGE.unread, state.unread ? '1' : '0');
+    } catch (e) {}
+    const dot = document.getElementById('topFaceChatUnreadDot');
+    if (dot) dot.classList.toggle('hidden', !state.unread);
   }
 
   function formatTimeStamp(ts) {
@@ -166,6 +184,63 @@ ${userText}`;
     return buildOfflineSceneReply(userText, room);
   }
 
+  /* -----------------------------------------------------------------------
+     在家主動搭話機制（只在「在窩裡」且晏聿在屋內、未睡覺時觸發）
+     ----------------------------------------------------------------------- */
+  async function maybeSendProactiveFaceChat() {
+    const hub = getYanYuHubPresence();
+    if (!hub || hub.present === false) return;
+    if (hub.userOut && hub.userOut.isOut) return;
+    if (hub.sleep && hub.sleep.isSleeping) return;
+
+    const now = Date.now();
+    const lastMsg = state.messages[state.messages.length - 1];
+    const gapMs = lastMsg ? (now - (lastMsg.ts || 0)) : Infinity;
+    if (gapMs < 3 * 3600 * 1000) return;
+
+    const room = detectCurrentRoom();
+    const roomName = getRoomLabelZh(room);
+    const hour = new Date().getHours();
+
+    let offlineText = '';
+    if (hub.jelly && hub.jelly.isHungry) {
+      offlineText = '他剛從臥室窗台那邊看了一眼回來，順手把桌上那小瓶濾好的豐年蝦往顯眼處挪了挪。\n\n「那幾隻小水母剛才貼在缸壁邊慢悠悠轉圈，看樣子是又該開飯了。」';
+    } else if (hour >= 22 || hour < 5) {
+      offlineText = '夜深之後屋裡只剩兩盞暖黃小燈還亮著，他把壁爐裡的柴火壓成低低的暗紅微光，抬眼看向還沒休息的妳。\n\n「時間不早了.....要是看書看得眼睛發酸，就別再硬撐著，早點回臥室歇息。」';
+    } else if (hour < 11) {
+      offlineText = '清晨的薄霧還貼在落地窗玻璃外頭，他替妳倒了一杯剛溫好的焙茶放在手邊，指腹輕輕碰了碰溫熱的陶杯壁。\n\n「早安。剛煮好的茶還燙，先捧著暖暖手，慢慢醒透再說。」';
+    } else if (room === 'bedroom') {
+      offlineText = '臥室窗台的水母缸透著一圈淡淡的微光，他替妳把滑落到床沿的針織毯重新折好搭在手邊。\n\n「待在房間裡要是覺得安靜過頭，隨時喊我一聲就行，我就在外頭書桌那邊。」';
+    } else {
+      offlineText = '壁爐裡的松木輕輕爆出一聲細響，他合上手裡剛翻過一章的書，透過細框眼鏡溫和地看了妳一眼。\n\n「屋裡這會兒挺暖和的，妳那邊在忙什麼呢？累了就靠過來歇會兒。」';
+    }
+
+    let finalText = offlineText;
+    if (window.CabinRooms && typeof window.CabinRooms.isApiEnabled === 'function' && window.CabinRooms.isApiEnabled()) {
+      try {
+        const prompt = `現在你們兩個人都在林間小木屋裡（霽初在【${roomName}】，晏聿【${hub.label}：${hub.statusText}】），距離上次開口已經過了一段時間。
+請你（晏聿）主動開口跟霽初搭一句自然的話（80～150字，分成 2 個短段落，包含他當下的微動作與屋內光影細節，對話用「」標示，不使用任何 Markdown 符號）。`;
+        const aiText = await window.CabinRooms.callGeminiAPI(prompt, 300);
+        if (aiText) finalText = aiText;
+      } catch (_) {}
+    }
+
+    state.messages.push({
+      id: 'fc-' + Date.now() + '-p',
+      sender: 'yanyu',
+      room,
+      text: finalText,
+      ts: Date.now()
+    });
+    saveHistory();
+
+    if (state.isOpen) {
+      renderMessages();
+    } else {
+      setChatUnread(true);
+    }
+  }
+
   function injectStyles() {
     if (document.getElementById('cabin-face-chat-styles')) return;
     const style = document.createElement('style');
@@ -200,6 +275,7 @@ ${userText}`;
     btn.title = '跟晏聿面對面聊天（含劇情描寫）';
     btn.setAttribute('aria-label', '跟晏聿面對面說話');
     btn.innerHTML = `
+      <span id="topFaceChatUnreadDot" class="${state.unread ? '' : 'hidden'} absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-amber-300 border border-espresso shadow-[0_0_8px_rgba(252,211,77,0.9)]"></span>
       <svg class="w-4 h-4 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
       </svg>
@@ -430,6 +506,7 @@ ${userText}`;
     state.isOpen = true;
     state.deleteConfirmId = null;
     state.clearAllConfirm = false;
+    setChatUnread(false);
     renderMessages();
     document.getElementById('faceChatModal').classList.add('open');
   }
@@ -449,5 +526,7 @@ ${userText}`;
     injectStyles();
     loadHistory();
     injectHeaderChatButton();
+    setTimeout(maybeSendProactiveFaceChat, 2500);
+    setInterval(maybeSendProactiveFaceChat, 15 * 60 * 1000);
   });
 })();
