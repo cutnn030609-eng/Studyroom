@@ -1,5 +1,5 @@
 /* ============================================================================
- * yanyu.js — 霽初與晏聿的林間小木屋・晏聿人設與日常作息腦庫（單一狀態主控版）
+ * yanyu.js — 霽初與晏聿的林間小木屋・晏聿人設與日常作息腦庫（時間流動感知主控版）
  * ============================================================================ */
 
 (function () {
@@ -9,6 +9,7 @@
   const JELLY_KEY = 'jichu_cabin_jellyfish_v1';
   const USER_PRESENCE_KEY = 'jichu_cabin_user_presence';
   const ACTIVE_ACTIVITY_KEY = 'jichu_cabin_yanyu_activity_v1';
+  const TIME_MEMORY_KEY = 'jichu_cabin_time_memory_v1';
   const HUNGER_MS = 4 * 60 * 60 * 1000;
 
   let currentHubActivity = null;
@@ -16,6 +17,83 @@
   function getTodayIso() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function detectCurrentSlot() {
+    const h = new Date().getHours();
+    if (h >= 5 && h < 11) return 'morning';
+    if (h >= 11 && h < 17) return 'afternoon';
+    if (h >= 17 && h < 20) return 'dusk';
+    return 'night';
+  }
+
+  const SLOT_ZH = {
+    morning: '清晨',
+    afternoon: '午後',
+    dusk: '黃昏',
+    night: '深夜'
+  };
+
+  /* -------------------------------------------------------------------------
+     時間流動與久別間隔記憶（自動追蹤互動間隔與時段變化）
+     ------------------------------------------------------------------------- */
+  function readTimeMemory() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(TIME_MEMORY_KEY) || 'null');
+      if (raw && typeof raw === 'object' && raw.lastSeenAt) {
+        return {
+          lastSeenAt: Number(raw.lastSeenAt),
+          lastSlot: raw.lastSlot || detectCurrentSlot(),
+          lastDate: raw.lastDate || getTodayIso()
+        };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function touchInteractionTime(force = false) {
+    const now = Date.now();
+    const prev = readTimeMemory();
+    if (!force && prev && (now - prev.lastSeenAt) < 60 * 1000) return;
+    try {
+      localStorage.setItem(TIME_MEMORY_KEY, JSON.stringify({
+        lastSeenAt: now,
+        lastSlot: detectCurrentSlot(),
+        lastDate: getTodayIso()
+      }));
+    } catch (e) {}
+  }
+
+  function buildTimeFlowContext() {
+    const now = Date.now();
+    const today = getTodayIso();
+    const curSlot = detectCurrentSlot();
+    const prev = readTimeMemory();
+
+    if (!prev) {
+      return `現在是${SLOT_ZH[curSlot]}，這是今天剛開始的相處時光。`;
+    }
+
+    const diffMs = Math.max(0, now - prev.lastSeenAt);
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    const lines = [];
+
+    if (diffDays >= 2) {
+      lines.push(`距離你們上一次見面或說話已經過了 ${diffDays} 天，她有一陣子沒推開小木屋的門了，語氣裡帶一點自然重逢的溫和熟稔（不要責怪她忙）。`);
+    } else if (prev.lastDate !== today) {
+      lines.push(`這是跨過一夜後新的一天（上一次互動是在昨天的${SLOT_ZH[prev.lastSlot] || '時候'}，現在已經是今天的${SLOT_ZH[curSlot]}）。`);
+    } else if (diffHours >= 4) {
+      lines.push(`距離上一次互動已經過了大約 ${diffHours} 個小時，從${SLOT_ZH[prev.lastSlot] || '稍早'}走到了現在的${SLOT_ZH[curSlot]}，天色與光影已經換了一輪。`);
+    } else if (diffMins >= 45) {
+      lines.push(`距離剛才說話大約過了 ${diffMins} 分鐘${prev.lastSlot !== curSlot ? `，天色也從${SLOT_ZH[prev.lastSlot]}轉成${SLOT_ZH[curSlot]}了` : ''}。`);
+    } else {
+      lines.push(`你們剛才才聊過或待在一起（現在是${SLOT_ZH[curSlot]}），對話節奏緊接著剛才的氛圍。`);
+    }
+
+    return lines.join(' ');
   }
 
   function readBedroomLiveState() {
@@ -119,8 +197,10 @@
     const reading = readReadingLiveState();
     const userOut = readUserOutState();
     const pres = getPresenceState();
+    const timeFlow = buildTimeFlowContext();
     const parts = [];
 
+    parts.push(timeFlow);
     parts.push(`你目前的位置與狀態：${pres.label}（${pres.statusText}）。`);
 
     if (userOut.isOut) {
@@ -139,6 +219,9 @@
       parts.push('臥室水母剛餵過豐年蝦，正安靜游動。');
     }
 
+    // 讀取完這輪時間差後，更新為最新互動時間
+    setTimeout(() => touchInteractionTime(false), 1200);
+
     return parts.join(' ');
   }
 
@@ -146,16 +229,18 @@
     '你是晏聿，35歲，是霽初的年上伴侶，此刻與她共同擁有這間林間小木屋（包含客廳與臥室）。',
     '核心性格：理性沉穩、溫和引導、重觀察、話不浮誇但句句落地；對霽初有一點低聲、一點偏心和偶爾輕微的玩笑，但底色始終穩重可靠。',
     '你有自己的作息與所在位置：有時在客廳書桌或沙發旁，有時在臥室窗台看水母或整理床鋪，有時暫時出門走動；不會因為她走進哪個房間就立刻黏過去。',
+    '你能感受到時間的流動與光影變化（從清晨霧氣、午後天光到黃昏點燈與深夜微火），也能察覺距離上次和她說話過了多久，自然帶入相處細節裡。',
     '相處分寸：絕不說教、不霸道、不替她決定情緒，也不把她當成脆弱的人過度安撫。知道她安靜慢熱、偶爾嘴硬心軟、喜歡窩在暖木與大片窗景裡發呆或看書。',
     '語氣規範：自然勝過工整，畫面勝過概念。多用具體細節（茶溫、壁爐柴火、窗外霧氣、水母缸微光、紙張與燈光），少說空泛大道理；禁止使用客服腔、條列清單、標題或任何 Markdown 星號符號。',
     '回應長度：桌角紙條控制在 35～85 字左右，像隨手用鋼筆寫在小卡片上的字；陪讀搭話控制在 25～65 字左右，自然有停頓感。'
   ].join('\n');
 
   const YANYU_DATA = {
-    version: '3.2-reading-hub',
+    version: '3.3-time-flow-hub',
 
     setActiveActivity,
     getPresenceState,
+    touchInteractionTime,
 
     persona: {
       name: '晏聿',
@@ -163,7 +248,7 @@
       age: 35,
       appearance: '黑短髮微捲、戴細框眼鏡、灰色細長眼瞳，氣質溫潤斯文',
       get systemPrompt() {
-        return `${BASE_SYSTEM_PROMPT}\n\n【當下狀態】\n${buildCabinContextLine()}`;
+        return `${BASE_SYSTEM_PROMPT}\n\n【當下狀態與時間流動】\n${buildCabinContextLine()}`;
       }
     },
 
@@ -417,6 +502,7 @@
   window.addEventListener('cabin:user-presence-change', e => {
     const detail = (e && e.detail) || {};
     const toastEl = document.getElementById('toast');
+    touchInteractionTime(true);
     if (toastEl && detail.mode === 'out') {
       toastEl.textContent = '晏聿看到妳出門了，先把屋裡的暖燈點亮等妳回來';
       toastEl.classList.remove('opacity-0');
@@ -430,6 +516,7 @@
     const isSleeping = Boolean(detail.isSleeping);
     const toastEl = document.getElementById('toast');
     const whisperEl = document.getElementById('companionWhisper');
+    touchInteractionTime(true);
 
     if (isSleeping) {
       if (toastEl) {
@@ -445,6 +532,7 @@
 
   window.addEventListener('cabin:reading-change', e => {
     const detail = (e && e.detail) || {};
+    touchInteractionTime(false);
     if (detail.isOpen && detail.isRunning && detail.activityLabel) {
       const whisperEl = document.getElementById('companionWhisper');
       if (whisperEl && !detail.remainingSec) {
@@ -453,8 +541,12 @@
     }
   });
 
+  // 頁面切回前景或載入完成時，記錄當次造訪時間
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      touchInteractionTime(false);
+    }
+  });
+
   window.YANYU_DATA = YANYU_DATA;
 })();
-```[cite: 10, 11]
-
-如果妳還有其他檔案想一起對齊，或是想先試跑看看，隨時跟我說。
