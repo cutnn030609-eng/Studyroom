@@ -231,7 +231,7 @@
   }
 
   /* -----------------------------------------------------------------------
-     3. 樣式與 DOM 注入
+     3. 樣式與 DOM 注入（頂部狀態與晏聿按鈕交由全域 index.html 統一顯示）
      ----------------------------------------------------------------------- */
   function injectStyles() {
     if (document.getElementById('cabin-bedroom-styles')) return;
@@ -320,7 +320,6 @@
         opacity: 1;
       }
 
-      /* 睡覺專屬畫面（蓋在臥室上方，只留自訂睡覺背景、換圖鈕、起床鈕與去客廳鈕） */
       #sleepScreenOverlay {
         position: fixed;
         inset: 0;
@@ -431,129 +430,129 @@
   }
 
   function buildDOM() {
-    if (!document.getElementById('bedroomOverlay')) {
-      const overlay = document.createElement('div');
-      overlay.id = 'bedroomOverlay';
-      overlay.setAttribute('aria-label', '霽初與晏聿的臥室');
+    if (document.getElementById('bedroomOverlay')) return;
 
-      overlay.innerHTML = `
-        <div class="fixed top-14 right-3 z-[43] flex flex-col gap-2">
-          <button id="btnBedroomSettings" type="button" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center text-parchment hover:bg-white/10 transition" title="臥室底圖與水母設定" aria-label="臥室設定">
-            <svg class="w-4 h-4 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-              <circle cx="8.5" cy="8.5" r="1.5" />
-              <polyline points="21 15 16 10 5 21" />
-            </svg>
-          </button>
+    const overlay = document.createElement('div');
+    overlay.id = 'bedroomOverlay';
+    overlay.setAttribute('aria-label', '霽初與晏聿的臥室');
 
-          <button id="btnBedroomLampToggle" type="button" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center transition" title="開關臥室床頭暖光燈" aria-label="開關臥室床頭暖光燈">
-            <svg id="bedroomLampSvg" class="w-4 h-4 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 18h6" />
-              <path d="M10 22h4" />
-              <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
-            </svg>
-          </button>
-        </div>
-
-        <div id="bdLoadPhotoBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[43] glass-pill rounded-full pl-3.5 pr-2.5 py-1.5 flex items-center gap-2 text-xs text-parchment max-w-[92vw]">
-          <button id="btnBdBannerUpload" class="flex items-center gap-1.5 hover:text-brass transition truncate">
-            <span class="text-brass">✦</span>
-            <span class="truncate">點此放入妳準備好的臥室照片</span>
-          </button>
-          <button id="btnBdBannerClose" class="p-1 rounded-full hover:bg-white/10 text-cedar shrink-0" aria-label="關閉">✕</button>
-        </div>
-
-        <input id="bedroomImageInput" type="file" accept="image/*" class="hidden" />
-
-        <button id="btnBackToLiving" class="living-arrow-btn" aria-label="回到客廳" title="回到客廳">
-          <span class="living-arrow-text font-serif text-xs tracking-wider">回到客廳</span>
-          <svg class="w-4 h-4 text-brass shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 18l6-6-6-6" />
+    overlay.innerHTML = `
+      <div class="fixed top-14 right-3 z-[43] flex flex-col gap-2">
+        <button id="btnBedroomSettings" type="button" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center text-parchment hover:bg-white/10 transition" title="臥室底圖與水母設定" aria-label="臥室設定">
+          <svg class="w-4 h-4 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <polyline points="21 15 16 10 5 21" />
           </svg>
         </button>
 
-        <div id="bedroomViewport">
-          <div id="bedroomStage">
-            <img id="bedroomBgImg" alt="霽初與晏聿的臥室" draggable="false" />
+        <button id="btnBedroomLampToggle" type="button" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center transition" title="開關臥室床頭暖光燈" aria-label="開關臥室床頭暖光燈">
+          <svg id="bedroomLampSvg" class="w-4 h-4 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18h6" />
+            <path d="M10 22h4" />
+            <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
+          </svg>
+        </button>
+      </div>
 
-            <div id="bedroomFallbackBg" class="hidden absolute inset-0 w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#1c2326] via-[#171412] to-[#110d0b]">
-              <p class="font-serif text-base text-parchment/90 mb-2">臥室底圖尚未放入</p>
-              <p class="text-xs text-cedar mb-4">點擊右上角相片圖示，選取房間照片即可永久保存</p>
-              <button id="btnBdFallbackPick" class="px-4 py-2 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition">
-                選取房間照片
-              </button>
-            </div>
+      <div id="bdLoadPhotoBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[43] glass-pill rounded-full pl-3.5 pr-2.5 py-1.5 flex items-center gap-2 text-xs text-parchment max-w-[92vw]">
+        <button id="btnBdBannerUpload" class="flex items-center gap-1.5 hover:text-brass transition truncate">
+          <span class="text-brass">✦</span>
+          <span class="truncate">點此放入妳準備好的臥室照片</span>
+        </button>
+        <button id="btnBdBannerClose" class="p-1 rounded-full hover:bg-white/10 text-cedar shrink-0" aria-label="關閉">✕</button>
+      </div>
 
-            <div id="bedroomGrade"></div>
-            <div id="bedroomTint"></div>
-            <div id="bedroomWarmLampGlow"></div>
-            <canvas id="bedroomWeatherCanvas"></canvas>
-            <div id="bedroomSleepVeil"></div>
+      <input id="bedroomImageInput" type="file" accept="image/*" class="hidden" />
 
-            <button id="hsBdJellyfish" class="hotspot-btn" style="left: 11%; top: 48%;" aria-label="水母缸">
-              <span id="bdJellyHungryBubble" class="jelly-hungry-bubble hidden">
-                <span>🦐</span>
-                <span>肚子餓了</span>
-              </span>
-              <span class="hotspot-dot" style="background: radial-gradient(circle, #f0f9ff 20%, #7cc4fa 85%);"></span>
-              <span class="hotspot-label font-serif">
-                <span id="bdJellyLabelText">水母缸</span>
-              </span>
-            </button>
+      <button id="btnBackToLiving" class="living-arrow-btn" aria-label="回到客廳" title="回到客廳">
+        <span class="living-arrow-text font-serif text-xs tracking-wider">回到客廳</span>
+        <svg class="w-4 h-4 text-brass shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18l6-6-6-6" />
+        </svg>
+      </button>
 
-            <button id="hsBdBed" class="hotspot-btn" style="left: 58%; top: 63%;" aria-label="大床睡眠狀態">
-              <span class="hotspot-dot"></span>
-              <span class="hotspot-label font-serif">
-                <span id="bdBedLabelText">大床 · 準備睡覺</span>
-              </span>
-            </button>
+      <div id="bedroomViewport">
+        <div id="bedroomStage">
+          <img id="bedroomBgImg" alt="霽初與晏聿的臥室" draggable="false" />
 
-            <button id="hsBdPhone" class="hotspot-btn" style="left: 88%; top: 83%;" aria-label="打開床頭手機">
-              <span id="bdPhoneMsgBubble" class="hidden absolute -top-6 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[11px] whitespace-nowrap bg-[#362028]/92 border border-[#f2a3b8]/70 text-[#ffe6ee] shadow-lg animate-bounce">
-                💬 新訊息
-              </span>
-              <span class="hotspot-label font-serif">床頭手機</span>
-              <span class="hotspot-dot"></span>
+          <div id="bedroomFallbackBg" class="hidden absolute inset-0 w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#1c2326] via-[#171412] to-[#110d0b]">
+            <p class="font-serif text-base text-parchment/90 mb-2">臥室底圖尚未放入</p>
+            <p class="text-xs text-cedar mb-4">點擊右上角相片圖示，選取房間照片即可永久保存</p>
+            <button id="btnBdFallbackPick" class="px-4 py-2 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition">
+              選取房間照片
             </button>
           </div>
+
+          <div id="bedroomGrade"></div>
+          <div id="bedroomTint"></div>
+          <div id="bedroomWarmLampGlow"></div>
+          <canvas id="bedroomWeatherCanvas"></canvas>
+          <div id="bedroomSleepVeil"></div>
+
+          <button id="hsBdJellyfish" class="hotspot-btn" style="left: 11%; top: 48%;" aria-label="水母缸">
+            <span id="bdJellyHungryBubble" class="jelly-hungry-bubble hidden">
+              <span>🦐</span>
+              <span>肚子餓了</span>
+            </span>
+            <span class="hotspot-dot" style="background: radial-gradient(circle, #f0f9ff 20%, #7cc4fa 85%);"></span>
+            <span class="hotspot-label font-serif">
+              <span id="bdJellyLabelText">水母缸</span>
+            </span>
+          </button>
+
+          <button id="hsBdBed" class="hotspot-btn" style="left: 58%; top: 63%;" aria-label="大床睡眠狀態">
+            <span class="hotspot-dot"></span>
+            <span class="hotspot-label font-serif">
+              <span id="bdBedLabelText">大床 · 準備睡覺</span>
+            </span>
+          </button>
+
+          <button id="hsBdPhone" class="hotspot-btn" style="left: 88%; top: 83%;" aria-label="打開床頭手機">
+            <span id="bdPhoneMsgBubble" class="hidden absolute -top-6 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[11px] whitespace-nowrap bg-[#362028]/92 border border-[#f2a3b8]/70 text-[#ffe6ee] shadow-lg animate-bounce">
+              💬 新訊息
+            </span>
+            <span class="hotspot-label font-serif">床頭手機</span>
+            <span class="hotspot-dot"></span>
+          </button>
         </div>
+      </div>
 
-        <div id="bedroomSettingsModal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-black/68 backdrop-blur-[4px]">
-          <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-4 text-sm">
-            <div class="flex items-center justify-between border-b border-brass/20 pb-3">
-              <h3 class="font-serif text-base font-semibold text-parchment">臥室設定與狀態</h3>
-              <button id="btnCloseBdSettings" class="p-1 rounded-lg hover:bg-white/10 text-cedar">✕</button>
+      <div id="bedroomSettingsModal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-black/68 backdrop-blur-[4px]">
+        <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-4 text-sm">
+          <div class="flex items-center justify-between border-b border-brass/20 pb-3">
+            <h3 class="font-serif text-base font-semibold text-parchment">臥室設定與狀態</h3>
+            <button id="btnCloseBdSettings" class="p-1 rounded-lg hover:bg-white/10 text-cedar">✕</button>
+          </div>
+
+          <div class="rounded-xl bg-black/28 border border-white/12 p-3.5 space-y-2.5">
+            <h4 class="font-serif text-sm font-semibold text-brass">房間底圖</h4>
+            <p class="text-[11px] text-cedar leading-relaxed">
+              選取房間照片後會以原解析度永久保存在瀏覽器（IndexedDB），重新整理不會消失。
+            </p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="btnBdPickPhoto" class="px-3.5 py-1.5 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition">
+                選取／更換房間照片
+              </button>
+              <button id="btnBdResetPhoto" class="px-3.5 py-1.5 rounded-xl border border-white/15 hover:bg-white/10 text-xs text-cedar hover:text-parchment transition">
+                清除底圖
+              </button>
             </div>
+          </div>
 
-            <div class="rounded-xl bg-black/28 border border-white/12 p-3.5 space-y-2.5">
-              <h4 class="font-serif text-sm font-semibold text-brass">房間底圖</h4>
-              <p class="text-[11px] text-cedar leading-relaxed">
-                選取房間照片後會以原解析度永久保存在瀏覽器（IndexedDB），重新整理不會消失。
-              </p>
-              <div class="flex flex-wrap gap-2 pt-1">
-                <button id="btnBdPickPhoto" class="px-3.5 py-1.5 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition">
-                  選取／更換房間照片
-                </button>
-                <button id="btnBdResetPhoto" class="px-3.5 py-1.5 rounded-xl border border-white/15 hover:bg-white/10 text-xs text-cedar hover:text-parchment transition">
-                  清除底圖
-                </button>
-              </div>
+          <div class="rounded-xl bg-black/28 border border-white/12 p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="font-serif text-sm font-semibold text-parchment">小水母照顧紀錄</h4>
+              <span id="bdSettingsJellyStatus" class="text-[11px] text-sky-300">狀態良好</span>
             </div>
-
-            <div class="rounded-xl bg-black/28 border border-white/12 p-3.5 space-y-2">
-              <div class="flex items-center justify-between">
-                <h4 class="font-serif text-sm font-semibold text-parchment">小水母照顧紀錄</h4>
-                <span id="bdSettingsJellyStatus" class="text-[11px] text-sky-300">狀態良好</span>
-              </div>
-              <p id="bdSettingsJellyMeta" class="text-[11px] text-cedar">累積餵食 0 次</p>
-              <div class="pt-1 flex gap-2">
-                <button id="btnBdSettingsFeedNow" class="px-3 py-1.5 rounded-lg bg-sky-400/20 border border-sky-300/40 text-sky-200 text-xs hover:bg-sky-400/30 transition">
-                  現在餵豐年蝦
-                </button>
-                <button id="btnBdSettingsTestHungry" class="px-3 py-1.5 rounded-lg border border-white/15 text-cedar hover:text-parchment text-xs transition">
-                  測試飢餓氣泡
-                </button>
-              </div>
+            <p id="bdSettingsJellyMeta" class="text-[11px] text-cedar">累積餵食 0 次</p>
+            <div class="pt-1 flex gap-2">
+              <button id="btnBdSettingsFeedNow" class="px-3 py-1.5 rounded-lg bg-sky-400/20 border border-sky-300/40 text-sky-200 text-xs hover:bg-sky-400/30 transition">
+                現在餵豐年蝦
+              </button>
+              <button id="btnBdSettingsTestHungry" class="px-3 py-1.5 rounded-lg border border-white/15 text-cedar hover:text-parchment text-xs transition">
+                測試飢餓氣泡
+              </button>
             </div>
           </div>
         </div>
@@ -575,7 +574,6 @@
       <img id="sleepBgImg" class="hidden" alt="睡覺背景畫面" draggable="false" />
       <div id="sleepScreenVignette"></div>
 
-      <!-- 右上角換睡覺背景按鈕（避開全域 HUD 列） -->
       <div class="relative z-10 pt-16 px-4 flex items-center justify-end gap-2">
         <button id="btnPickSleepBg" type="button" class="glass-pill rounded-full px-3 py-1.5 text-xs text-parchment hover:text-brass hover:bg-white/10 transition flex items-center gap-1.5" title="選取睡覺背景圖">
           <svg class="w-3.5 h-3.5 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -590,7 +588,6 @@
         </button>
       </div>
 
-      <!-- 底部操作列：起床 ＋ 去客廳 -->
       <div class="relative z-10 px-5 pb-7 flex items-center justify-center">
         <div class="w-full max-w-xs grid grid-cols-2 gap-3">
           <button id="btnSleepGoLiving" type="button" class="glass-pill py-3 px-4 rounded-2xl font-serif text-xs sm:text-sm font-medium text-parchment hover:bg-white/15 transition text-center">
