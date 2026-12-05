@@ -51,6 +51,22 @@
     return { sleep, jelly };
   }
 
+  function readReadingLiveState() {
+    if (window.CabinSofa && typeof window.CabinSofa.getReadingState === 'function') {
+      return window.CabinSofa.getReadingState();
+    }
+    return {
+      isOpen: false,
+      isRunning: false,
+      activityId: 'read',
+      activityLabel: '一起看書',
+      activityIcon: '📖',
+      durationMin: 0,
+      remainingSec: 0,
+      elapsedSec: 0
+    };
+  }
+
   function readUserOutState() {
     try {
       const raw = JSON.parse(localStorage.getItem(USER_PRESENCE_KEY) || 'null');
@@ -74,6 +90,7 @@
 
   function getPresenceState() {
     const { sleep, jelly } = readBedroomLiveState();
+    const reading = readReadingLiveState();
     const userOut = readUserOutState();
     const act = currentHubActivity;
     const present = act ? Boolean(act.present) : true;
@@ -92,12 +109,14 @@
       whispers: act && Array.isArray(act.whispers) ? act.whispers : [],
       userOut,
       sleep,
-      jelly
+      jelly,
+      reading
     };
   }
 
   function buildCabinContextLine() {
     const { sleep, jelly } = readBedroomLiveState();
+    const reading = readReadingLiveState();
     const userOut = readUserOutState();
     const pres = getPresenceState();
     const parts = [];
@@ -108,6 +127,8 @@
       parts.push(`霽初目前出門中${userOut.note ? `（${userOut.note}）` : ''}。你留在小木屋裡看火與照料小窩，等她回來。`);
     } else if (sleep.isSleeping) {
       parts.push('霽初已經在臥室大床上躺下睡覺了，你把客廳燈光調暗並進臥室陪睡，語氣放輕放柔。');
+    } else if (reading.isOpen || reading.isRunning) {
+      parts.push(`霽初目前在沙發閱讀區進行「${reading.activityLabel}」${reading.isRunning ? '（正在計時陪伴中）' : ''}，你們正一起享受這段安靜時光。`);
     } else {
       parts.push('霽初在家，你們各自按著自己的節奏待在林間小木屋裡。');
     }
@@ -131,7 +152,7 @@
   ].join('\n');
 
   const YANYU_DATA = {
-    version: '3.1-single-source-hub',
+    version: '3.2-reading-hub',
 
     setActiveActivity,
     getPresenceState,
@@ -422,5 +443,18 @@
     }
   });
 
+  window.addEventListener('cabin:reading-change', e => {
+    const detail = (e && e.detail) || {};
+    if (detail.isOpen && detail.isRunning && detail.activityLabel) {
+      const whisperEl = document.getElementById('companionWhisper');
+      if (whisperEl && !detail.remainingSec) {
+        whisperEl.textContent = `「看妳在沙發那邊開始「${detail.activityLabel}」了，安靜待著就好。」`;
+      }
+    }
+  });
+
   window.YANYU_DATA = YANYU_DATA;
 })();
+```[cite: 10, 11]
+
+如果妳還有其他檔案想一起對齊，或是想先試跑看看，隨時跟我說。
