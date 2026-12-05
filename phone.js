@@ -3441,6 +3441,23 @@ ${ctx.promptBlock}`;
               已登錄 <span class="font-semibold ${backBtnTone}">${phoneState.earrings.length}</span> 副耳飾、<span class="font-semibold ${backBtnTone}">${phoneState.yanyuCamPool.length}</span> 張視訊照片、<span class="font-semibold ${backBtnTone}">${phoneState.events.length}</span> 項月曆行程、累積 <span class="font-semibold ${backBtnTone}">${phoneState.expenses.length}</span> 筆記帳紀錄，均保存在本機資料庫中。
             </p>
           </div>
+          <div class="${cardClass} rounded-2xl p-4 space-y-2.5">
+            <div>
+              <h4 class="font-serif text-sm font-semibold ${headingTone}">手機資料打包與搬移</h4>
+              <p class="text-[11px] ${subTone} mt-0.5">
+                打包月曆、記帳、耳環輪值與目前留存的聊天紀錄（.json），換手機可一鍵還原
+              </p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
+              <button id="btnExportPhonePack" type="button" class="pink-btn-primary py-2 rounded-xl text-xs font-semibold">
+                打包手機存檔
+              </button>
+              <button id="btnImportPhonePack" type="button" class="py-2 rounded-xl border ${isDark ? 'border-[#5a3b46] text-[#d6bcc4] hover:bg-white/5' : 'border-[#dfb8c3] text-[#7c5a64] hover:bg-white/70'} text-xs font-medium transition">
+                還原手機存檔
+              </button>
+            </div>
+            <input id="phonePackFileInput" type="file" accept="application/json,.json" class="hidden" />
+          </div>
         </div>
       </div>
     `;
