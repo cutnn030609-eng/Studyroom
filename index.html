@@ -1240,18 +1240,54 @@
     </div>
   </div>
 
-  <!-- 10. MODAL: 霽初外出備註輸入（全屋共用） -->
+    <!-- 10. MODAL: 霽初出門 / 約會選擇彈窗（全屋共用） -->
   <div id="userOutModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/62 backdrop-blur-[3px]">
-    <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-3.5 text-sm">
+    <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-4 text-sm">
       <div class="flex items-center justify-between">
-        <h3 class="font-serif text-base font-semibold text-parchment">出門走走 · 留個備註給晏聿</h3>
+        <h3 id="userPresenceModalTitle" class="font-serif text-base font-semibold text-parchment">準備出門了嗎？</h3>
         <button id="btnCloseUserOutModal" class="p-1 rounded-lg hover:bg-white/10 text-cedar">✕</button>
       </div>
-      <p class="text-xs text-cedar leading-relaxed">切換成「出門中」後，晏聿會留在小木屋替妳看火與照料水母，等妳回來。</p>
-      <input id="globalUserOutNoteInput" type="text" placeholder="去哪裡呢？（選填，例如：去文化大學上課、打工…）" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-xs text-parchment placeholder:text-cedar/50 focus:outline-none focus:border-brass" />
-      <div class="flex justify-end gap-2 pt-1">
-        <button id="btnCancelUserOut" class="px-3.5 py-1.5 rounded-xl border border-white/15 text-xs text-cedar hover:text-parchment transition">取消</button>
-        <button id="btnConfirmUserOut" class="px-4 py-1.5 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition">切換為出門中</button>
+
+      <!-- 第一步：選擇自己出門 or 一起約會 -->
+      <div id="presenceStepChoice" class="space-y-2.5">
+        <p class="text-xs text-cedar leading-relaxed">選擇今天要自己出門走走，還是拉著晏聿一起出去約會：</p>
+        <button id="btnChooseSoloOut" type="button" class="w-full text-left rounded-xl bg-black/35 hover:bg-white/10 border border-white/15 p-3.5 transition space-y-1">
+          <div class="font-serif text-sm font-semibold text-parchment">🚶‍♀️ 自己出門</div>
+          <div class="text-[11px] text-cedar">留個備註給他，晏聿會留在小木屋看火等妳回來</div>
+        </button>
+        <button id="btnChooseDateOut" type="button" class="w-full text-left rounded-xl bg-brass/15 hover:bg-brass/25 border border-brass/45 p-3.5 transition space-y-1">
+          <div class="font-serif text-sm font-semibold text-brass">✦ 跟晏聿一起約會</div>
+          <div class="text-[11px] text-parchment/85">並肩出門走走，隨時可以用「聊天」邊走邊說話</div>
+        </button>
+      </div>
+
+      <!-- 第二步 A：自己出門（填寫要去哪裡） -->
+      <div id="presenceStepSolo" class="hidden space-y-3">
+        <p class="text-xs text-cedar leading-relaxed">切換成「出門中」後，晏聿會留在小木屋替妳看火與照料水母，等妳回來。</p>
+        <input id="globalUserOutNoteInput" type="text" placeholder="去哪裡呢？（選填，例如：去文化大學上課、打工…）" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-xs text-parchment placeholder:text-cedar/50 focus:outline-none focus:border-brass" />
+        <div class="flex justify-between items-center gap-2 pt-1">
+          <button id="btnBackPresenceChoiceFromSolo" type="button" class="text-xs text-cedar hover:text-parchment transition">‹ 返回重選</button>
+          <div class="flex gap-2">
+            <button id="btnCancelUserOut" type="button" class="px-3.5 py-1.5 rounded-xl border border-white/15 text-xs text-cedar hover:text-parchment transition">取消</button>
+            <button id="btnConfirmUserOut" type="button" class="px-4 py-1.5 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition">切換為出門中</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第二步 B：跟晏聿一起約會（可選或填約會地點） -->
+      <div id="presenceStepDate" class="hidden space-y-3">
+        <p class="text-xs text-cedar leading-relaxed">今天想去哪裡約會呢？（選填，直接出發也可以）</p>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-date-preset="河濱散步" class="date-preset-pill px-2.5 py-1 rounded-full bg-white/8 hover:bg-brass/20 border border-white/15 text-[11px] text-parchment transition">河濱散步</button>
+          <button type="button" data-date-preset="書店逛逛" class="date-preset-pill px-2.5 py-1 rounded-full bg-white/8 hover:bg-brass/20 border border-white/15 text-[11px] text-parchment transition">書店逛逛</button>
+          <button type="button" data-date-preset="安靜咖啡廳" class="date-preset-pill px-2.5 py-1 rounded-full bg-white/8 hover:bg-brass/20 border border-white/15 text-[11px] text-parchment transition">安靜咖啡廳</button>
+          <button type="button" data-date-preset="夜市吃宵夜" class="date-preset-pill px-2.5 py-1 rounded-full bg-white/8 hover:bg-brass/20 border border-white/15 text-[11px] text-parchment transition">夜市吃宵夜</button>
+        </div>
+        <input id="globalDatePlaceInput" type="text" placeholder="輸入約會地點（選填…）" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-xs text-parchment placeholder:text-cedar/50 focus:outline-none focus:border-brass" />
+        <div class="flex justify-between items-center gap-2 pt-1">
+          <button id="btnBackPresenceChoiceFromDate" type="button" class="text-xs text-cedar hover:text-parchment transition">‹ 返回重選</button>
+          <button id="btnConfirmDateOut" type="button" class="px-4 py-1.5 rounded-xl bg-brass text-espresso text-xs font-semibold hover:opacity-90 transition">一起出門約會</button>
+        </div>
       </div>
     </div>
   </div>
