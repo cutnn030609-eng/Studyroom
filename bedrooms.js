@@ -1,6 +1,5 @@
 /* =========================================================================
-   bedrooms.js — 霽初與晏聿的林間小木屋 · 臥室模組
-   功能：同步客廳天色與天氣、水母缸飢餓餵食、睡眠狀態連動、床頭手機直連、底圖永久保存
+   bedrooms.js — 霽初與晏聿的林間小木屋 · 臥室模組（含床頭暖光燈開關）
    ========================================================================= */
 (function () {
   'use strict';
@@ -8,14 +7,23 @@
   const STORAGE = {
     sleepState: 'jichu_cabin_sleep_state',
     jellyfish: 'jichu_cabin_jellyfish_v1',
-    fallbackImg: 'jichu_bedroom_img_fb_v1'
+    fallbackImg: 'jichu_bedroom_img_fb_v1',
+    lampPref: 'jichu_bedroom_lamp_on_v1'
   };
 
-  // 每 4 小時提醒一次餵食豐年蝦
   const HUNGER_INTERVAL_MS = 4 * 60 * 60 * 1000;
+
+  function loadInitialBdLampState() {
+    try {
+      const saved = localStorage.getItem(STORAGE.lampPref);
+      if (saved === '0') return false;
+    } catch (e) {}
+    return true;
+  }
 
   const state = {
     isOpen: false,
+    lampOn: loadInitialBdLampState(),
     isSleeping: false,
     sleepSince: null,
     jelly: {
@@ -31,9 +39,6 @@
     animFrame: null
   };
 
-  /* -----------------------------------------------------------------------
-     1. INDEXEDDB 臥室底圖永久保存
-     ----------------------------------------------------------------------- */
   const bedroomPhotoDB = {
     open() {
       return new Promise((resolve, reject) => {
@@ -88,9 +93,6 @@
     }
   };
 
-  /* -----------------------------------------------------------------------
-     2. 狀態讀取與跨檔案連動（水母 & 睡眠 & 天氣）
-     ----------------------------------------------------------------------- */
   function loadState() {
     try {
       const s = JSON.parse(localStorage.getItem(STORAGE.sleepState) || 'null');
@@ -147,9 +149,6 @@
     }
   }
 
-  /* -----------------------------------------------------------------------
-     3. 樣式與 DOM 注入（頂部狀態與晏聿按鈕交由全域 index.html 統一顯示）
-     ----------------------------------------------------------------------- */
   function injectStyles() {
     if (document.getElementById('cabin-bedroom-styles')) return;
     const style = document.createElement('style');
@@ -199,16 +198,28 @@
         object-position: center center;
         display: block;
         pointer-events: none;
-        transition: filter 1.1s ease;
+        transition: filter 0.75s ease;
       }
 
       #bedroomGrade, #bedroomTint {
         position: absolute;
         inset: 0;
         pointer-events: none;
-        transition: background 1.1s ease, opacity 1.1s ease;
+        transition: background 0.75s ease, opacity 0.75s ease;
       }
       #bedroomGrade { mix-blend-mode: multiply; }
+
+      /* 床頭暖黃小燈光暈池（低眩光） */
+      #bedroomWarmLampGlow {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(circle at 68% 46%, rgba(255, 212, 142, 0.44) 0%, rgba(235, 168, 84, 0.20) 36%, rgba(217, 152, 68, 0) 68%),
+          radial-gradient(circle at 52% 16%, rgba(255, 224, 168, 0.28) 0%, rgba(255, 224, 168, 0) 55%);
+        mix-blend-mode: screen;
+        transition: opacity 0.65s ease;
+      }
 
       #bedroomWeatherCanvas {
         position: absolute;
@@ -218,7 +229,6 @@
         pointer-events: none;
       }
 
-      /* 睡眠暗燈遮罩 */
       #bedroomSleepVeil {
         position: absolute;
         inset: 0;
@@ -231,7 +241,6 @@
         opacity: 1;
       }
 
-      /* 飢餓氣泡跳動動畫 */
       @keyframes hungryFloat {
         0%, 100% { transform: translate(-50%, 0); }
         50% { transform: translate(-50%, -5px); }
@@ -258,7 +267,6 @@
         display: none !important;
       }
 
-      /* 餵食飄浮粒子 */
       @keyframes shrimpRise {
         0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
         100% { opacity: 0; transform: translate(-50%, -28px) scale(0.85); }
@@ -275,7 +283,6 @@
         z-index: 25;
       }
 
-      /* 回到客廳按鈕 */
       .living-arrow-btn {
         position: fixed;
         right: 14px;
@@ -314,16 +321,25 @@
     overlay.setAttribute('aria-label', '霽初與晏聿的臥室');
 
     overlay.innerHTML = `
-      <!-- 臥室專屬底圖設定按鈕（位於全域設定鈕下方，避免遮擋頂部共用列） -->
-      <button id="btnBedroomSettings" class="fixed top-14 right-3 z-[43] glass-pill rounded-full w-9 h-9 flex items-center justify-center text-parchment hover:bg-white/10 transition" title="臥室底圖與水母設定" aria-label="臥室設定">
-        <svg class="w-4 h-4 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-          <circle cx="8.5" cy="8.5" r="1.5" />
-          <polyline points="21 15 16 10 5 21" />
-        </svg>
-      </button>
+      <!-- 右上角工具按鈕：換底圖 ＋ 床頭暖光燈開關 -->
+      <div class="fixed top-14 right-3 z-[43] flex flex-col gap-2">
+        <button id="btnBedroomSettings" type="button" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center text-parchment hover:bg-white/10 transition" title="臥室底圖與水母設定" aria-label="臥室設定">
+          <svg class="w-4 h-4 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <polyline points="21 15 16 10 5 21" />
+          </svg>
+        </button>
 
-      <!-- 尚未載入房間照片提示條 -->
+        <button id="btnBedroomLampToggle" type="button" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center transition" title="開關臥室床頭暖光燈" aria-label="開關臥室床頭暖光燈">
+          <svg id="bedroomLampSvg" class="w-4 h-4 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18h6" />
+            <path d="M10 22h4" />
+            <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
+          </svg>
+        </button>
+      </div>
+
       <div id="bdLoadPhotoBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[43] glass-pill rounded-full pl-3.5 pr-2.5 py-1.5 flex items-center gap-2 text-xs text-parchment max-w-[92vw]">
         <button id="btnBdBannerUpload" class="flex items-center gap-1.5 hover:text-brass transition truncate">
           <span class="text-brass">✦</span>
@@ -334,7 +350,6 @@
 
       <input id="bedroomImageInput" type="file" accept="image/*" class="hidden" />
 
-      <!-- 右側返回客廳箭頭 -->
       <button id="btnBackToLiving" class="living-arrow-btn" aria-label="回到客廳" title="回到客廳">
         <span class="living-arrow-text font-serif text-xs tracking-wider">回到客廳</span>
         <svg class="w-4 h-4 text-brass shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -342,12 +357,10 @@
         </svg>
       </button>
 
-      <!-- 臥室主視覺舞台 -->
       <div id="bedroomViewport">
         <div id="bedroomStage">
           <img id="bedroomBgImg" alt="霽初與晏聿的臥室" draggable="false" />
 
-          <!-- 尚未上傳底圖時的備用柔和背景 -->
           <div id="bedroomFallbackBg" class="hidden absolute inset-0 w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#1c2326] via-[#171412] to-[#110d0b]">
             <p class="font-serif text-base text-parchment/90 mb-2">臥室底圖尚未放入</p>
             <p class="text-xs text-cedar mb-4">點擊右上角相片圖示，選取房間照片即可永久保存</p>
@@ -358,6 +371,7 @@
 
           <div id="bedroomGrade"></div>
           <div id="bedroomTint"></div>
+          <div id="bedroomWarmLampGlow"></div>
           <canvas id="bedroomWeatherCanvas"></canvas>
           <div id="bedroomSleepVeil"></div>
 
@@ -392,7 +406,6 @@
         </div>
       </div>
 
-      <!-- 臥室設定彈窗 -->
       <div id="bedroomSettingsModal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-black/68 backdrop-blur-[4px]">
         <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-4 text-sm">
           <div class="flex items-center justify-between border-b border-brass/20 pb-3">
@@ -437,9 +450,6 @@
     document.body.appendChild(overlay);
   }
 
-  /* -----------------------------------------------------------------------
-     4. 底圖載入與處理
-     ----------------------------------------------------------------------- */
   async function initBedroomImage() {
     const img = document.getElementById('bedroomBgImg');
     const fallback = document.getElementById('bedroomFallbackBg');
@@ -481,33 +491,72 @@
     reader.readAsDataURL(file);
   }
 
-  /* -----------------------------------------------------------------------
-     5. 同步客廳光影與窗外天氣粒子
-     ----------------------------------------------------------------------- */
+  function updateBedroomLampButtonUI() {
+    const btn = document.getElementById('btnBedroomLampToggle');
+    const svg = document.getElementById('bedroomLampSvg');
+    if (!btn || !svg) return;
+    const effectiveOn = Boolean(state.lampOn) && !state.isSleeping;
+    if (effectiveOn) {
+      btn.style.borderColor = 'rgba(217, 167, 96, 0.78)';
+      btn.style.boxShadow = '0 0 14px rgba(217, 167, 96, 0.38)';
+      svg.classList.remove('text-cedar');
+      svg.classList.add('text-brass');
+    } else {
+      btn.style.borderColor = 'rgba(217, 167, 96, 0.25)';
+      btn.style.boxShadow = 'none';
+      svg.classList.remove('text-brass');
+      svg.classList.add('text-cedar');
+    }
+  }
+
   function syncAtmosphereFromLivingRoom() {
     const { timeOfDay, weather } = getLivingRoomState();
     const img = document.getElementById('bedroomBgImg');
     const grade = document.getElementById('bedroomGrade');
     const tint = document.getElementById('bedroomTint');
+    const glow = document.getElementById('bedroomWarmLampGlow');
 
     if (!img || !grade || !tint) return;
 
+    const lampOn = Boolean(state.lampOn) && !state.isSleeping;
+    updateBedroomLampButtonUI();
+
+    if (glow) {
+      glow.style.opacity = lampOn
+        ? (timeOfDay === 'night' || timeOfDay === 'dusk' ? '1' : '0.68')
+        : '0';
+    }
+
     if (timeOfDay === 'morning') {
-      img.style.filter = 'brightness(1.06) contrast(0.98) saturate(0.98)';
-      grade.style.background = 'linear-gradient(180deg, rgba(185, 212, 222, 0.2), rgba(235, 224, 208, 0.06))';
-      tint.style.background = 'rgba(205, 225, 230, 0.06)';
+      img.style.filter = lampOn
+        ? 'brightness(1.07) contrast(0.99) saturate(1.02)'
+        : 'brightness(1.03) contrast(0.98) saturate(0.98)';
+      grade.style.background = 'linear-gradient(180deg, rgba(185, 212, 222, 0.16), rgba(235, 224, 208, 0.05))';
+      tint.style.background = lampOn ? 'rgba(255, 212, 150, 0.08)' : 'rgba(205, 225, 230, 0.06)';
     } else if (timeOfDay === 'afternoon') {
-      img.style.filter = 'brightness(1.0) contrast(1.0) saturate(1.0)';
+      img.style.filter = lampOn
+        ? 'brightness(1.04) contrast(1.01) saturate(1.04)'
+        : 'brightness(0.98) contrast(1.0) saturate(1.0)';
       grade.style.background = 'transparent';
-      tint.style.background = weather === 'breeze' ? 'rgba(255, 224, 175, 0.08)' : 'transparent';
+      tint.style.background = lampOn
+        ? 'rgba(255, 210, 145, 0.10)'
+        : (weather === 'breeze' ? 'rgba(255, 224, 175, 0.08)' : 'transparent');
     } else if (timeOfDay === 'dusk') {
-      img.style.filter = 'brightness(0.84) contrast(1.06) saturate(1.08)';
-      grade.style.background = 'linear-gradient(180deg, rgba(98, 58, 40, 0.42), rgba(35, 24, 20, 0.35))';
-      tint.style.background = 'rgba(232, 138, 68, 0.1)';
+      img.style.filter = lampOn
+        ? 'brightness(0.96) contrast(1.04) saturate(1.10)'
+        : 'brightness(0.76) contrast(1.05) saturate(1.02)';
+      grade.style.background = lampOn
+        ? 'linear-gradient(180deg, rgba(84, 52, 34, 0.24), rgba(35, 24, 18, 0.20))'
+        : 'linear-gradient(180deg, rgba(98, 58, 40, 0.42), rgba(35, 24, 20, 0.35))';
+      tint.style.background = lampOn ? 'rgba(242, 165, 82, 0.13)' : 'rgba(232, 138, 68, 0.08)';
     } else {
-      img.style.filter = 'brightness(0.58) contrast(1.12) saturate(0.92)';
-      grade.style.background = 'linear-gradient(180deg, rgba(16, 22, 38, 0.72), rgba(12, 16, 26, 0.62))';
-      tint.style.background = 'rgba(18, 25, 42, 0.24)';
+      img.style.filter = lampOn
+        ? 'brightness(0.88) contrast(1.04) saturate(1.06)'
+        : 'brightness(0.54) contrast(1.1) saturate(0.90)';
+      grade.style.background = lampOn
+        ? 'linear-gradient(180deg, rgba(36, 28, 22, 0.34), rgba(20, 18, 16, 0.28))'
+        : 'linear-gradient(180deg, rgba(16, 22, 38, 0.72), rgba(12, 16, 26, 0.62))';
+      tint.style.background = lampOn ? 'rgba(245, 175, 92, 0.14)' : 'rgba(18, 25, 42, 0.24)';
     }
   }
 
@@ -631,9 +680,6 @@
     state.animFrame = requestAnimationFrame(renderBedroomWeatherLoop);
   }
 
-  /* -----------------------------------------------------------------------
-     6. 水母缸飢餓判斷與餵食互動 + 睡眠狀態 + 手機連接
-     ----------------------------------------------------------------------- */
   function updateJellyfishUI() {
     const hungry = isJellyHungry();
     const bubble = document.getElementById('bdJellyHungryBubble');
@@ -693,6 +739,10 @@
   function toggleSleepState() {
     state.isSleeping = !state.isSleeping;
     state.sleepSince = state.isSleeping ? new Date().toISOString() : null;
+    if (!state.isSleeping && !state.lampOn) {
+      state.lampOn = true;
+      try { localStorage.setItem(STORAGE.lampPref, '1'); } catch (e) {}
+    }
     saveSleepState();
     updateSleepUI();
 
@@ -722,11 +772,19 @@
     notify('正在拿起床頭櫃上的手機...');
   }
 
-  /* -----------------------------------------------------------------------
-     7. 事件綁定與對外介面
-     ----------------------------------------------------------------------- */
   function bindEvents() {
     document.getElementById('btnBackToLiving').onclick = () => closeBedroom();
+
+    document.getElementById('btnBedroomLampToggle').onclick = () => {
+      if (state.isSleeping) {
+        notify('睡覺中燈光已調暗，點大床起床後就會亮燈囉');
+        return;
+      }
+      state.lampOn = !state.lampOn;
+      try { localStorage.setItem(STORAGE.lampPref, state.lampOn ? '1' : '0'); } catch (e) {}
+      syncAtmosphereFromLivingRoom();
+      notify(state.lampOn ? '已點亮床頭暖黃小燈' : '已關上床頭暖黃小燈');
+    };
 
     const imgInput = document.getElementById('bedroomImageInput');
     const pickPhoto = () => imgInput.click();
