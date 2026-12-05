@@ -3510,6 +3510,84 @@ ${ctx.promptBlock}`;
         notifyToast('已恢復預設柔霧櫻粉桌布');
       };
     }
+    const exportPackBtn = document.getElementById('btnExportPhonePack');
+    if (exportPackBtn) {
+      exportPackBtn.onclick = () => {
+        const d = new Date();
+        const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const packPayload = {
+          type: 'jichu_pink_phone_pack_v1',
+          exportedAt: new Date().toISOString(),
+          events: phoneState.events,
+          expenses: phoneState.expenses,
+          earrings: phoneState.earrings,
+          messages: phoneState.messages,
+          themeMode: phoneState.themeMode,
+          wallpaper: phoneState.wallpaper
+        };
+        const blob = new Blob([JSON.stringify(packPayload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `jichu_phone_pack_${stamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        notifyToast('已打包月曆、記帳、耳環與目前聊天紀錄');
+      };
+    }
+
+    const packFileInput = document.getElementById('phonePackFileInput');
+    const importPackBtn = document.getElementById('btnImportPhonePack');
+    if (importPackBtn && packFileInput) {
+      importPackBtn.onclick = () => packFileInput.click();
+      packFileInput.onchange = async e => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (!data || typeof data !== 'object') {
+            notifyToast('這份檔案格式不對喔');
+            return;
+          }
+          if (Array.isArray(data.events)) {
+            phoneState.events = data.events;
+            await saveEvents();
+          }
+          if (Array.isArray(data.expenses)) {
+            phoneState.expenses = data.expenses;
+            await saveExpenses();
+          }
+          if (Array.isArray(data.earrings)) {
+            phoneState.earrings = data.earrings;
+            const cur = phoneState.earrings.find(x => x.isCurrentPick);
+            phoneState.currentPickId = cur ? cur.id : null;
+            phoneState.currentRemark = cur ? (cur.lastRemark || '') : '';
+            await saveEarrings();
+          }
+          if (Array.isArray(data.messages)) {
+            phoneState.messages = data.messages;
+            await saveChatMessages();
+          }
+          if (data.themeMode === 'light' || data.themeMode === 'dark') {
+            phoneState.themeMode = data.themeMode;
+            await saveThemeMode();
+          }
+          if (data.wallpaper && data.wallpaper.type && data.wallpaper.value) {
+            phoneState.wallpaper = data.wallpaper;
+            await saveWallpaper();
+          }
+          applyPhoneWallpaper();
+          renderPhoneScreen();
+          notifyToast('已還原這支手機的存檔資料');
+        } catch (err) {
+          notifyToast('讀取手機存檔失敗，請確認檔案是否完整');
+        }
+      };
+    }
   }
 
   /* =========================================================================
