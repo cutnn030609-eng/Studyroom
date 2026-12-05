@@ -120,7 +120,7 @@
       #dateSceneOverlay {
         position: fixed;
         inset: 0;
-        z-index: 38;
+        z-index: 40;
         display: none;
         flex-direction: column;
         justify-content: space-between;
@@ -247,7 +247,6 @@
 
     document.body.appendChild(overlay);
 
-    // 換背景底圖
     document.getElementById('btnPickDateBg').onclick = () => {
       document.getElementById('dateSceneBgInput').click();
     };
@@ -273,7 +272,6 @@
       notify('已恢復預設約會背景');
     };
 
-    // 底部三顆按鈕
     document.getElementById('btnDateChat').onclick = () => {
       if (window.CabinChat && typeof window.CabinChat.open === 'function') {
         window.CabinChat.open();
@@ -370,7 +368,6 @@
         : '晏聿就走在妳身側，不疾不徐地陪著妳';
     }
 
-    // 同步手機未讀氣泡與聊天未讀小點
     let phoneUnread = false;
     let chatUnread = false;
     try { phoneUnread = localStorage.getItem(KEY_UNREAD_LS) === '1'; } catch (e) {}
@@ -389,6 +386,15 @@
   function openDateScene(placeNote = '') {
     injectStyles();
     buildDOM();
+
+    // 若正待在臥室或沙發閱讀室，先收起該畫面，避免回家後還停留在子房間
+    if (window.CabinBedroom && typeof window.CabinBedroom.close === 'function') {
+      window.CabinBedroom.close();
+    }
+    if (window.CabinSofa && typeof window.CabinSofa.close === 'function') {
+      window.CabinSofa.close();
+    }
+
     if (typeof placeNote === 'string') {
       state.placeNote = placeNote.trim();
     } else if (window.CabinRooms && typeof window.CabinRooms.getUserPresence === 'function') {
@@ -420,7 +426,6 @@
     state.bgDataUrl = await dateBgDB.load();
     applyBackground();
 
-    // 若頁面重整時仍處於約會狀態，自動恢復約會畫面
     if (window.CabinRooms && typeof window.CabinRooms.getUserPresence === 'function') {
       const up = window.CabinRooms.getUserPresence();
       if (up && up.mode === 'date') {
