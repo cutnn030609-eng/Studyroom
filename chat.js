@@ -1,7 +1,7 @@
 /* =========================================================================
    chat.js — 霽初與晏聿的林間小木屋 · 在家面對面劇情聊天模組
    功能：客廳與臥室全屋通用入口、細膩動作與氛圍描寫、
-         單則對話刪除與一鍵清空紀錄（不干擾晏聿獨立作息文案）
+         單則對話刪除與一鍵清空紀錄（直接讀取主控狀態，不干擾其他面板）
    ========================================================================= */
 (function () {
   'use strict';
@@ -28,13 +28,28 @@
     return room === 'bedroom' ? '臥室' : '客廳';
   }
 
+  function getYanYuHubPresence() {
+    if (window.YANYU_DATA && typeof window.YANYU_DATA.getPresenceState === 'function') {
+      return window.YANYU_DATA.getPresenceState();
+    }
+    return {
+      present: true,
+      location: 'living',
+      label: '在客廳',
+      statusText: '在客廳原木書桌旁看書'
+    };
+  }
+
   function getYanYuCurrentLocationLabel() {
+    const hub = getYanYuHubPresence();
+    if (hub && hub.label) return hub.label;
+
     const badge = document.getElementById('companionPresenceBadge');
     const statusEl = document.getElementById('companionStatusText');
     const badgeTxt = badge ? badge.textContent.trim() : '';
     const statusTxt = statusEl ? statusEl.textContent.trim() : '';
 
-    if (badgeTxt.includes('出門') || /走進|步道|採買|散步|出門|不在屋裡/.test(statusTxt)) {
+    if (badgeTxt.includes('出門') || /步道|採買|散步|出門|不在屋裡/.test(statusTxt)) {
       return '暫時出門';
     }
     if (/臥室|水母缸|床頭|被褥/.test(statusTxt)) {
@@ -82,7 +97,12 @@
 
   function buildOfflineSceneReply(userText, room) {
     const txt = (userText || '').trim();
+    const hub = getYanYuHubPresence();
     const isBedroom = room === 'bedroom';
+
+    if (hub && hub.present === false) {
+      return '屋裡這會兒暫時沒有他的身影，桌上留著一點他剛才離開前的痕跡。\n\n（他這會兒出門走動去了，等回來看到妳說的話，應該會順手接一句吧。）';
+    }
 
     if (/水母|豐年蝦|餵/.test(txt)) {
       return isBedroom
@@ -117,13 +137,14 @@
 
   async function generateSceneReply(userText, room) {
     const roomName = getRoomLabelZh(room);
+    const hub = getYanYuHubPresence();
     if (window.CabinRooms && typeof window.CabinRooms.isApiEnabled === 'function' && window.CabinRooms.isApiEnabled()) {
       try {
         const recent = state.messages.slice(-6).map(m =>
           `${m.sender === 'jichu' ? '霽初' : '晏聿'}：${m.text}`
         ).join('\n');
 
-        const prompt = `現在你們兩個人「面對面」一起待在林間小木屋的【${roomName}】裡。
+        const prompt = `現在你們兩個人一起待在林間小木屋裡。霽初目前在【${roomName}】，晏聿目前的位置狀態是【${hub.label}：${hub.statusText}】。
 請用晏聿的視角與口吻回覆霽初剛才說的話或做的動作。
 【格式與文風要求】
 1. 總字數約 90～180 字，分成 2 到 3 個短段落，段落之間空一行。
@@ -328,7 +349,7 @@ ${userText}`;
     if (state.messages.length === 0 && !state.isTyping) {
       vp.innerHTML = `
         <div class="h-full flex flex-col items-center justify-center text-center px-6 py-10 space-y-2.5">
-          <p class="font-serif text-sm text-parchment/90">晏聿目前：${yanyuLoc}</p>
+          <p class="font-serif text-sm text-parchment/90">晏聿目前：${escHtml(yanyuLoc)}</p>
           <p class="text-xs text-cedar leading-relaxed">
             跟手機私訊不同，這裡是面對面的相處空間。可以直接開口跟他說話，也可以加上動作或神態描寫。
           </p>
