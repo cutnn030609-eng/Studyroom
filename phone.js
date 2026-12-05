@@ -15,6 +15,8 @@
   const KEY_CHAT = 'chat_messages_v1';
   const KEY_EVENTS = 'calendar_events_v1';
   const KEY_USER_PRESENCE = 'jichu_cabin_user_presence';
+  const KEY_UNREAD_LS = 'jichu_cabin_phone_unread_v1';
+  const KEY_CAL_SYNC_LS = 'jichu_cabin_calendar_summary_v1';
   const API_CFG_KEY = 'jichu_cabin_api_cfg_v1';
 
   const EXPENSE_CATEGORIES = ['食費', '娛樂', '必須', '固定'];
@@ -123,6 +125,14 @@
     return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`;
   }
 
+  function readStoredUnreadFlag() {
+    try {
+      return localStorage.getItem(KEY_UNREAD_LS) === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
   const phoneState = {
     isOpen: false,
     screen: 'home',
@@ -130,7 +140,7 @@
     messages: [],
     chatDraftImage: '',
     chatIsTyping: false,
-    chatUnread: false,
+    chatUnread: readStoredUnreadFlag(),
     chatClearConfirm: false,
     events: [],
     presence: { mode: 'home', note: '', date: getTodayIsoDate() },
@@ -166,7 +176,62 @@
   };
 
   /* =========================================================================
-     1. INDEXEDDB STORAGE
+     1. UNREAD BADGE SYNC ACROSS ALL 3 SCENES (LIVING ROOM, BEDROOM, OUTSIDE)
+     ========================================================================= */
+  function syncUnreadIndicatorsAcrossScenes() {
+    const unread = Boolean(phoneState.chatUnread);
+    try {
+      localStorage.setItem(KEY_UNREAD_LS, unread ? '1' : '0');
+    } catch (e) {}
+
+    // 1. 客廳茶几手機按鈕
+    const deskBubble = document.getElementById('deskPhoneMsgBubble');
+    if (deskBubble) deskBubble.classList.toggle('hidden', !unread);
+
+    // 2. 臥室床頭手機按鈕（bedrooms.js 的 #hsBedroomPhone）
+    const bdPhoneBtn = document.getElementById('hsBedroomPhone');
+    if (bdPhoneBtn) {
+      let bdBubble = document.getElementById('bedroomPhoneMsgBubble');
+      if (!bdBubble) {
+        bdBubble = document.createElement('span');
+        bdBubble.id = 'bedroomPhoneMsgBubble';
+        bdBubble.className = 'hidden absolute -top-6 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[11px] whitespace-nowrap bg-[#362028]/92 border border-[#f2a3b8]/75 text-[#ffe6ee] shadow-lg animate-bounce pointer-events-none z-20';
+        bdBubble.textContent = '💬 新訊息';
+        bdPhoneBtn.appendChild(bdBubble);
+      }
+      bdBubble.classList.toggle('hidden', !unread);
+    }
+
+    // 3. 出門在外畫面底部「📱 手機」大按鈕（outside.js 的 #btnOutsidePhone）
+    const outPhoneBtn = document.getElementById('btnOutsidePhone');
+    if (outPhoneBtn) {
+      if (getComputedStyle(outPhoneBtn).position === 'static') {
+        outPhoneBtn.style.position = 'relative';
+      }
+      let outBadge = document.getElementById('outsidePhoneMsgBadge');
+      if (!outBadge) {
+        outBadge = document.createElement('span');
+        outBadge.id = 'outsidePhoneMsgBadge';
+        outBadge.className = 'hidden absolute -top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap bg-[#d95374] border border-[#ffd6e0] text-white shadow-md animate-bounce pointer-events-none z-20';
+        outBadge.textContent = '💬 新訊息';
+        outPhoneBtn.appendChild(outBadge);
+      }
+      outBadge.classList.toggle('hidden', !unread);
+    }
+
+    // 通知其他監聽模組（如 bedrooms.js 原有紅點）
+    window.dispatchEvent(new CustomEvent('cabin:phone-unread', {
+      detail: { unread }
+    }));
+  }
+
+  function setPhoneUnread(flag) {
+    phoneState.chatUnread = Boolean(flag);
+    syncUnreadIndicatorsAcrossScenes();
+  }
+
+  /* =========================================================================
+     2. INDEXEDDB STORAGE & SHARED CALENDAR SUMMARY SYNC
      ========================================================================= */
   const phoneDB = {
     open() {
@@ -217,6 +282,21 @@
       }
     }
   };
+
+  function syncCalendarSummaryToSharedHub() {
+    try {
+      const todayStr = getTodayIsoDate();
+      const tomorrowStr = getTomorrowIsoDate();
+      const todayList = getEventsForDate(todayStr).map(describeEventLine);
+      const tomorrowList = getEventsForDate(tomorrowStr).map(describeEventLine);
+      localStorage.setItem(KEY_CAL_SYNC_LS, JSON.stringify({
+        date: todayStr,
+        today: todayList,
+        tomorrow: tomorrowList,
+        updatedAt: Date.now()
+      }));
+    } catch (e) {}
+  }
 
   function syncPresenceFromSharedHub() {
     const todayStr = getTodayIsoDate();
@@ -276,6 +356,7 @@
     if (Array.isArray(savedEvents)) {
       phoneState.events = savedEvents;
     }
+    syncCalendarSummaryToSharedHub();
 
     syncPresenceFromSharedHub();
 
@@ -295,7 +376,10 @@
 
   async function saveEarrings() { await phoneDB.set(KEY_EARRINGS, phoneState.earrings); }
   async function saveExpenses() { await phoneDB.set(KEY_EXPENSES, phoneState.expenses); }
-  async function saveEvents() { await phoneDB.set(KEY_EVENTS, phoneState.events); }
+  async function saveEvents() {
+    await phoneDB.set(KEY_EVENTS, phoneState.events);
+    syncCalendarSummaryToSharedHub();
+  }
   async function saveChatMessages() {
     if (phoneState.messages.length > 80) {
       phoneState.messages = phoneState.messages.slice(-80);
@@ -306,7 +390,7 @@
   async function saveThemeMode() { await phoneDB.set(KEY_THEME, phoneState.themeMode); }
 
   /* =========================================================================
-     2. CALENDAR QUERY & LIVE PRESENCE RESOLVER (ALIGNED WITH YANYU HUB)
+     3. CALENDAR QUERY & LIVE PRESENCE RESOLVER (ALIGNED WITH YANYU HUB)
      ========================================================================= */
   function getEventsForDate(dateStr) {
     const [y, m, d] = dateStr.split('-').map(Number);
@@ -416,7 +500,7 @@
   }
 
   /* =========================================================================
-     3. IMAGE COMPRESSION HELPERS
+     4. IMAGE COMPRESSION HELPERS
      ========================================================================= */
   function compressImageFile(file, maxSide = 520, quality = 0.84) {
     return new Promise((resolve, reject) => {
@@ -451,7 +535,7 @@
   }
 
   /* =========================================================================
-     4. YAN YU AI ENGINE (MESSAGES, PROACTIVE CHECK-IN, EARRINGS, LEDGER)
+     5. YAN YU AI ENGINE (MESSAGES, PROACTIVE CHECK-IN ONLY WHEN OUTSIDE)
      ========================================================================= */
   function getSavedApiConfig() {
     try {
@@ -570,41 +654,44 @@ ${ctx.promptBlock}`;
   }
 
   async function maybeSendProactiveMessage() {
+    const ctx = getJichuLiveContext();
+    // 只有當霽初在「出門中」時，晏聿才會主動傳手機私訊；人在家時改用面對面聊天
+    if (!ctx.manualOut) return;
+
     const now = Date.now();
     const lastMsg = phoneState.messages[phoneState.messages.length - 1];
     const gapMs = lastMsg ? (now - (lastMsg.ts || 0)) : Infinity;
     if (gapMs < 3 * 3600 * 1000) return;
 
-    const ctx = getJichuLiveContext();
     const hour = new Date().getHours();
 
     let offlineProactive = '';
     if (ctx.activeNow.length > 0) {
       offlineProactive = `看妳這會兒應該在「${ctx.activeNow[0].title}」，先不打擾妳忙，有空檔再回我就好。`;
     } else if (ctx.upcomingToday.length > 0) {
-      offlineProactive = `等會兒 ${ctx.upcomingToday[0].startTime} 就要「${ctx.upcomingToday[0].title}」了吧？東西先順手收進包裡，別臨出門才急著找。`;
+      offlineProactive = `等會兒 ${ctx.upcomingToday[0].startTime} 就要「${ctx.upcomingToday[0].title}」了吧？在外面別趕太急，注意安全。`;
     } else if (ctx.finishedToday.length > 0) {
-      offlineProactive = `今天「${ctx.finishedToday[ctx.finishedToday.length - 1].title}」應該結束了，人已經回到窩裡歇著了嗎？`;
-    } else if (hour >= 22 || hour < 5) {
-      offlineProactive = '夜深了，要是還窩在被窩裡滑手機，記得把燈調暗一點，早些休息。';
+      offlineProactive = `今天「${ctx.finishedToday[ctx.finishedToday.length - 1].title}」應該結束了，準備要回小木屋了嗎？`;
+    } else if (hour >= 21 || hour < 5) {
+      offlineProactive = '這麼晚還在外面嗎？回程路上多留意，屋裡的立燈我一直替妳亮著。';
     } else if (hour < 11) {
-      offlineProactive = '早安，看今天月曆挺清閒的，要是還沒醒透就在被窩裡多賴一會兒。';
+      offlineProactive = '早安，看妳一大早就出門了，早餐記得吃點熱的，別空著胃忙。';
     } else {
-      offlineProactive = '剛泡了杯熱茶，看妳今天都在窩裡待著，這會兒在忙什麼呢？';
+      offlineProactive = '在外面忙得還順利嗎？屋裡壁爐跟茶都溫著，忙完隨時回來歇著。';
     }
 
     let finalText = offlineProactive;
     const cfg = getSavedApiConfig();
     if (cfg.apiKey && cfg.apiKey.length > 10) {
       try {
-        const sysText = `${getYanYuBasePrompt()}\n\n規則：主動傳一則簡短自然的手機私訊關心霽初（20～45字，不加引號，不用 Markdown）。參考她此刻的月曆狀態：\n${ctx.promptBlock}`;
+        const sysText = `${getYanYuBasePrompt()}\n\n規則：霽初現在人不在家（出門在外），請主動傳一則簡短自然的手機私訊關心她（20～45字，不加引號，不用 Markdown）。參考她此刻的月曆狀態：\n${ctx.promptBlock}`;
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: sysText }] },
-            contents: [{ role: 'user', parts: [{ text: '請根據現在時間與我的月曆狀態，主動傳一句簡短自然的私訊給我。' }] }],
+            contents: [{ role: 'user', parts: [{ text: '我現在出門在外，請根據現在時間與我的月曆狀態，主動傳一句簡短自然的私訊給我。' }] }],
             generationConfig: { temperature: 0.85, maxOutputTokens: 110 }
           })
         });
@@ -623,11 +710,10 @@ ${ctx.promptBlock}`;
       text: finalText,
       ts: Date.now()
     });
-    phoneState.chatUnread = (phoneState.screen !== 'messages');
     await saveChatMessages();
-    window.dispatchEvent(new CustomEvent('cabin:phone-unread', {
-      detail: { unread: phoneState.chatUnread }
-    }));
+    if (!(phoneState.isOpen && phoneState.screen === 'messages')) {
+      setPhoneUnread(true);
+    }
     if (phoneState.isOpen) renderPhoneScreen();
   }
 
@@ -718,7 +804,7 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     5. STYLES & DOM INJECTION (FULL-SCREEN VIRTUAL PHONE OS)
+     6. STYLES & DOM INJECTION (FULL-SCREEN VIRTUAL PHONE OS)
      ========================================================================= */
   function injectPhoneStyles() {
     if (document.getElementById('jichu-pink-phone-styles')) return;
@@ -825,11 +911,6 @@ ${ctx.promptBlock}`;
       openPhoneModal();
     });
 
-    window.addEventListener('cabin:phone-unread', e => {
-      const b = document.getElementById('deskPhoneMsgBubble');
-      if (b) b.classList.toggle('hidden', !(e.detail && e.detail.unread));
-    });
-
     stage.appendChild(btn);
   }
 
@@ -915,7 +996,7 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     6. SCREEN ROUTER & SHARED HELPERS
+     7. SCREEN ROUTER & SHARED HELPERS
      ========================================================================= */
   function notifyToast(msg) {
     const t = document.getElementById('toast');
@@ -927,7 +1008,7 @@ ${ctx.promptBlock}`;
   }
 
   function escHtml(s) {
-    return String(s ?? '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   function fmtMoney(n) {
@@ -1031,7 +1112,7 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     7. HOME SCREEN
+     8. HOME SCREEN
      ========================================================================= */
   function renderHomeScreen(body) {
     const now = new Date();
@@ -1132,12 +1213,12 @@ ${ctx.promptBlock}`;
 
     document.getElementById('btnWidgetQuickMsg').onclick = () => {
       phoneState.screen = 'messages';
-      phoneState.chatUnread = false;
+      setPhoneUnread(false);
       renderPhoneScreen();
     };
     document.getElementById('appIconMessages').onclick = () => {
       phoneState.screen = 'messages';
-      phoneState.chatUnread = false;
+      setPhoneUnread(false);
       renderPhoneScreen();
     };
     document.getElementById('appIconCalendar').onclick = () => {
@@ -1160,13 +1241,10 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     8. APP 1: INSTANT MESSAGING
+     9. APP 1: INSTANT MESSAGING
      ========================================================================= */
   function renderMessagesApp(body) {
-    phoneState.chatUnread = false;
-    window.dispatchEvent(new CustomEvent('cabin:phone-unread', {
-      detail: { unread: false }
-    }));
+    setPhoneUnread(false);
     const isDark = phoneState.themeMode === 'dark';
     const appBg = isDark ? 'bg-[#1e1418]/94 text-[#f8eaee]' : 'bg-[#fdf6f8]/94 text-[#36262b]';
     const navBg = isDark ? 'bg-[#281b20]/92 border-[#4a313a]' : 'bg-white/85 border-[#edd2da]';
@@ -1345,10 +1423,7 @@ ${ctx.promptBlock}`;
       if (phoneState.isOpen && phoneState.screen === 'messages') {
         renderPhoneScreen();
       } else {
-        phoneState.chatUnread = true;
-        window.dispatchEvent(new CustomEvent('cabin:phone-unread', {
-          detail: { unread: true }
-        }));
+        setPhoneUnread(true);
       }
     };
 
@@ -1365,7 +1440,7 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     9. APP 2: CALENDAR
+     10. APP 2: CALENDAR
      ========================================================================= */
   function getSavedTitlePresets() {
     const seen = new Map();
@@ -1739,7 +1814,7 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     10. APP 3: EARRINGS ROTATION
+     11. APP 3: EARRINGS ROTATION
      ========================================================================= */
   function renderEarringsApp(body) {
     const isDark = phoneState.themeMode === 'dark';
@@ -2058,7 +2133,7 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     11. APP 4: POCKET EXPENSE TRACKER
+     12. APP 4: POCKET EXPENSE TRACKER
      ========================================================================= */
   function formatDayHeader(dateStr) {
     const [y, m, d] = dateStr.split('-').map(Number);
@@ -2463,7 +2538,7 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     12. APP 5: PHONE SETTINGS
+     13. APP 5: PHONE SETTINGS
      ========================================================================= */
   function renderSettingsApp(body) {
     const isDark = phoneState.themeMode === 'dark';
@@ -2610,14 +2685,16 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     13. BOOTSTRAP
+     14. BOOTSTRAP
      ========================================================================= */
   async function initPinkPhone() {
     injectPhoneStyles();
     injectDeskPhoneHotspot();
     await loadPhoneData();
+    syncUnreadIndicatorsAcrossScenes();
     setInterval(updatePhoneClock, 15000);
     setInterval(maybeSendProactiveMessage, 15 * 60 * 1000);
+    setInterval(syncUnreadIndicatorsAcrossScenes, 2500);
 
     window.addEventListener('cabin:user-presence-change', e => {
       const detail = (e && e.detail) || {};
@@ -2627,6 +2704,12 @@ ${ctx.promptBlock}`;
           note: String(detail.note || ''),
           date: detail.date || getTodayIsoDate()
         };
+        if (detail.mode === 'out') {
+          setTimeout(() => {
+            syncUnreadIndicatorsAcrossScenes();
+            maybeSendProactiveMessage();
+          }, 400);
+        }
         if (phoneState.isOpen && phoneState.screen === 'home') {
           renderPhoneScreen();
         }
@@ -2637,7 +2720,8 @@ ${ctx.promptBlock}`;
   window.CabinPhone = {
     open: openPhoneModal,
     close: closePhoneModal,
-    setScreen: screenName => openPhoneModal(screenName)
+    setScreen: screenName => openPhoneModal(screenName),
+    getUnread: () => Boolean(phoneState.chatUnread)
   };
   window.addEventListener('cabin:open-phone', () => openPhoneModal());
 
