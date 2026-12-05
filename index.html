@@ -1266,6 +1266,8 @@
   <script src="./bridge.js"></script>
   <script src="./bedrooms.js"></script>
   <script src="./reading.js"></script>
+  <script src="./outside.js"></script>
+  <script src="./chat.js"></script>
 
   <script>
     /* =========================================================================
@@ -1522,7 +1524,9 @@
         }
       },
       openCompanion: openReadingDrawer,
-      getPresence: () => Boolean(state.currentActivity && state.currentActivity.present)
+      getPresence: () => Boolean(state.currentActivity && state.currentActivity.present),
+      getUserPresence: () => ({ ...state.userPresence }),
+      setUserPresence: setGlobalUserPresence
     };
 
     /* =========================================================================
@@ -1557,6 +1561,9 @@
       window.dispatchEvent(new CustomEvent('cabin:user-presence-change', {
         detail: { ...state.userPresence }
       }));
+      if (state.userPresence.mode === 'out' && window.CabinOutside && typeof window.CabinOutside.open === 'function') {
+        window.CabinOutside.open();
+      }
     }
 
     function updateGlobalUserPresenceUI() {
@@ -1636,18 +1643,14 @@
         `你的當下狀態：${presenceDesc}`,
         `她正在讀的書：${bookSummary}`,
         recentReply
-      ].join('
-');
+      ].join('\n');
     }
 
     function sanitizeAiProse(raw) {
       return String(raw || '')
         .replace(/```[\s\S]*?```/g, '')
         .replace(/[*#_`>]/g, '')
-        .replace(/
-{3,}/g, '
-
-')
+        .replace(/\n{3,}/g, '\n\n')
         .trim();
     }
 
@@ -1917,12 +1920,10 @@ ${taskPrompt}` }] }],
           const prompt = `請替晏聿的皮革手帳寫新的一頁隨筆（45～95字），用第三人稱簡短帶出紙頁或墨跡細節，再加上他以鋼筆寫下關於小木屋生活或觀察霽初的小片段。不要重複這些主題：${prevTitles}。第一行只寫 4～8 字的小標題，第二行寫內文。`;
           const raw = await callGeminiAPI(prompt, 260);
           if (raw) {
-            const lines = raw.split('
-').map(s => s.trim()).filter(Boolean);
+            const lines = raw.split('\n').map(s => s.trim()).filter(Boolean);
             if (lines.length >= 2) {
               title = lines[0].slice(0, 14);
-              text = lines.slice(1).join('
-');
+              text = lines.slice(1).join('\n');
             } else {
               title = `${TIME_LABELS[state.timeOfDay]}隨筆`;
               text = raw;
@@ -3551,10 +3552,11 @@ ${taskPrompt}` }] }],
             else if (z === 'window') {
               document.getElementById('atmosphereModal').classList.remove('hidden');
               document.getElementById('atmosphereModal').classList.add('flex');
-           } else if (z === 'reading') {
+            } else if (z === 'reading') {
               if (window.CabinSofa && typeof window.CabinSofa.open === 'function') {
-                window.CabinSofa.open();  
-           }
+                window.CabinSofa.open();
+              }
+            }
           } else {
             panToRatio(parseFloat(btn.dataset.pan));
           }
