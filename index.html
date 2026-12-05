@@ -3847,6 +3847,63 @@ ${taskPrompt}` }] }],
       wireClose('settingsModal', 'btnCloseSettings');
 
       document.getElementById('btnOpenAddBook').onclick = openAddBookSubModal;
+      document.getElementById('btnExportBooksJson').onclick = () => {
+        const payload = {
+          type: 'cabin_bookshelf_pack_v1',
+          exportedAt: new Date().toISOString(),
+          books: state.books
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `cabin_bookshelf_${getTodayStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`已打包 ${state.books.length} 本書櫃藏書與批註`);
+      };
+
+      const bookPackInput = document.getElementById('bookExportImportInput');
+      document.getElementById('btnImportBooksJson').onclick = () => bookPackInput.click();
+      bookPackInput.addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.books) ? parsed.books : null);
+            if (!incoming) {
+              showToast('這份檔案不是書櫃打包檔喔');
+              return;
+            }
+            const existingIds = new Set(state.books.map(b => b.id));
+            let addedCount = 0;
+            incoming.forEach(item => {
+              if (!item || !item.title) return;
+              const targetId = existingIds.has(item.id)
+                ? `${item.id}-imp-${Date.now()}-${Math.floor(Math.random() * 999)}`
+                : (item.id || `bk-${Date.now()}-${Math.floor(Math.random() * 999)}`);
+              existingIds.add(targetId);
+              state.books.push({
+                ...item,
+                id: targetId,
+                notes: Array.isArray(item.notes) ? item.notes : []
+              });
+              addedCount += 1;
+            });
+            saveBooks();
+            renderBookcase();
+            showToast(`已還原 ${addedCount} 本書與書頁批註`);
+          } catch (err) {
+            showToast('讀取打包檔失敗，請確認格式是否正確');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
       document.querySelectorAll('.book-filter-btn').forEach(btn => {
         btn.onclick = () => { state.bookFilter = btn.dataset.filter; renderBookcase(); };
       });
