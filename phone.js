@@ -1,5 +1,5 @@
 /* ============================================================================
- * phone.js — 霽初的淡粉色手機（滿版介面 ＋ 訊息 ＋ 月曆 ＋ 耳環雙向移動 ＋ 記帳 ＋ 深淺色 ＋ 桌布）
+ * phone.js — 霽初的淡粉色手機（滿版介面 ＋ 訊息 ＋ 視訊陪讀 ＋ 月曆 ＋ 耳環 ＋ 記帳 ＋ 設定）
  * ============================================================================ */
 
 (function () {
@@ -14,6 +14,8 @@
   const KEY_EXPENSES = 'expenses_list_v1';
   const KEY_CHAT = 'chat_messages_v1';
   const KEY_EVENTS = 'calendar_events_v1';
+  const KEY_YANYU_CAM_POOL = 'yanyu_video_pool_v1';
+  const KEY_JICHU_CAM_SELF = 'jichu_video_self_v1';
   const KEY_USER_PRESENCE = 'jichu_cabin_user_presence';
   const KEY_UNREAD_LS = 'jichu_cabin_phone_unread_v1';
   const KEY_CAL_SYNC_LS = 'jichu_cabin_calendar_summary_v1';
@@ -21,6 +23,53 @@
   const API_CFG_KEY = 'jichu_cabin_api_cfg_v1';
 
   const EXPENSE_CATEGORIES = ['食費', '娛樂', '必須', '固定'];
+
+  const VIDEO_ACTIVITIES = [
+    {
+      id: 'read',
+      icon: '📖',
+      label: '一起看書',
+      desc: '各拿一本書隔著螢幕安靜翻頁，偶爾抬眼看彼此',
+      startWhisper: '「好，鏡頭我架在書桌角了，妳翻開書就開始吧。」',
+      endWhisper: '「這段時間到了，先停下來喝口水、眨眨眼睛休息一下。」',
+      chimeType: 'chime'
+    },
+    {
+      id: 'anime',
+      icon: '🎬',
+      label: '一起看動漫',
+      desc: '開著視訊同步按下播放鍵，邊看邊分享畫面',
+      startWhisper: '「我這邊也準備好了，妳按下播放鍵我們就一起看。」',
+      endWhisper: '「看完這一段剛好喘口氣，要不要去拿點小點心？」',
+      chimeType: 'bright'
+    },
+    {
+      id: 'nap',
+      icon: '💤',
+      label: '靠著小睡一下',
+      desc: '開著鏡頭讓他在那端守著，安心趴著或閉眼打個盹',
+      startWhisper: '「累了就趴著閉眼睡會兒吧，鏡頭我開著，時間到叫妳。」',
+      endWhisper: '「時間差不多囉，慢慢醒過來伸個懶腰，別著涼了。」',
+      chimeType: 'soft'
+    },
+    {
+      id: 'chill',
+      icon: '☕',
+      label: '什麼都不做發呆',
+      desc: '就這樣開著視訊各自放空，享受安靜陪伴感',
+      startWhisper: '「什麼都不做也行，就這樣掛著視訊待一會兒吧。」',
+      endWhisper: '「發呆時間結束啦，有沒有覺得輕鬆一點？」',
+      chimeType: 'chime'
+    }
+  ];
+
+  const VIDEO_DURATIONS = [
+    { min: 15, label: '15 分鐘', sub: '短短喘口氣' },
+    { min: 25, label: '25 分鐘', sub: '剛好一回合' },
+    { min: 45, label: '45 分鐘', sub: '沉靜陪伴' },
+    { min: 60, label: '60 分鐘', sub: '完整一小時' },
+    { min: 0,  label: '不限時',  sub: '自由掛著' }
+  ];
 
   const EVENT_COLORS = [
     { id: 'blue',   name: '霧藍',   dot: '#5b8fd9', pillLight: 'bg-[#e8f0fc] text-[#2b589c] border-[#c4d8f7]', pillDark: 'bg-[#1d2c45] text-[#9ec2fa] border-[#334d78]' },
@@ -126,6 +175,11 @@
     return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`;
   }
 
+  function formatMMSS(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+
   function readStoredUnreadFlag() {
     try {
       return localStorage.getItem(KEY_UNREAD_LS) === '1';
@@ -173,7 +227,21 @@
     accDelMonthConfirm: false,
     accYanYuNote: '',
     accLoadingRemark: false,
-    wallpaper: { type: 'preset', value: 'wp-blush' }
+    wallpaper: { type: 'preset', value: 'wp-blush' },
+
+    // 視訊陪讀狀態
+    yanyuCamPool: [],      // [{ id, imageData, addedAt }]
+    currentYanyuCamId: null,
+    jichuCamSelf: '',      // base64 dataUrl
+    vidModalStep: 'closed', // 'closed' | 'activity' | 'duration' | 'album'
+    vidSelectedAct: VIDEO_ACTIVITIES[0],
+    vidSelectedMin: 25,
+    vidRemainingSec: 25 * 60,
+    vidElapsedSec: 0,
+    vidIsRunning: false,
+    vidTimerId: null,
+    vidDelConfirmId: null,
+    vidAudioCtx: null
   };
 
   /* =========================================================================
@@ -185,11 +253,9 @@
       localStorage.setItem(KEY_UNREAD_LS, unread ? '1' : '0');
     } catch (e) {}
 
-    // 1. 客廳茶几手機按鈕
     const deskBubble = document.getElementById('deskPhoneMsgBubble');
     if (deskBubble) deskBubble.classList.toggle('hidden', !unread);
 
-    // 2. 臥室床頭手機按鈕（bedrooms.js 的 #hsBedroomPhone）
     const bdPhoneBtn = document.getElementById('hsBedroomPhone');
     if (bdPhoneBtn) {
       let bdBubble = document.getElementById('bedroomPhoneMsgBubble');
@@ -203,7 +269,6 @@
       bdBubble.classList.toggle('hidden', !unread);
     }
 
-    // 3. 出門在外畫面底部「📱 手機」大按鈕（outside.js 的 #btnOutsidePhone）
     const outPhoneBtn = document.getElementById('btnOutsidePhone');
     if (outPhoneBtn) {
       if (getComputedStyle(outPhoneBtn).position === 'static') {
@@ -231,7 +296,7 @@
   }
 
   /* =========================================================================
-     2. INDEXEDDB STORAGE & SHARED CALENDAR / CHAT SUMMARY SYNC
+     2. INDEXEDDB STORAGE & SHARED CALENDAR / CHAT / VIDEO SYNC
      ========================================================================= */
   const phoneDB = {
     open() {
@@ -313,7 +378,7 @@
     const todayStr = getTodayIsoDate();
     if (window.CabinRooms && typeof window.CabinRooms.getUserPresence === 'function') {
       const up = window.CabinRooms.getUserPresence();
-      if (up && (up.mode === 'home' || up.mode === 'out')) {
+      if (up && (up.mode === 'home' || up.mode === 'out' || up.mode === 'date')) {
         phoneState.presence = {
           mode: up.mode,
           note: String(up.note || ''),
@@ -324,7 +389,7 @@
     }
     try {
       const lsRaw = JSON.parse(localStorage.getItem(KEY_USER_PRESENCE) || 'null');
-      if (lsRaw && lsRaw.date === todayStr && (lsRaw.mode === 'home' || lsRaw.mode === 'out')) {
+      if (lsRaw && lsRaw.date === todayStr && (lsRaw.mode === 'home' || lsRaw.mode === 'out' || lsRaw.mode === 'date')) {
         phoneState.presence = {
           mode: lsRaw.mode,
           note: String(lsRaw.note || ''),
@@ -347,6 +412,27 @@
       label: '在客廳',
       statusText: '在客廳原木書桌旁看書'
     };
+  }
+
+  function getVideoStudyState() {
+    const act = phoneState.vidSelectedAct || VIDEO_ACTIVITIES[0];
+    const isActive = Boolean((phoneState.isOpen && phoneState.screen === 'video') || phoneState.vidIsRunning);
+    return {
+      isOpen: isActive,
+      isRunning: Boolean(phoneState.vidIsRunning),
+      activityId: act.id,
+      activityLabel: `視訊${act.label}`,
+      activityIcon: act.icon,
+      durationMin: Number(phoneState.vidSelectedMin || 0),
+      remainingSec: Number(phoneState.vidRemainingSec || 0),
+      elapsedSec: Number(phoneState.vidElapsedSec || 0)
+    };
+  }
+
+  function emitVideoStudyChange() {
+    window.dispatchEvent(new CustomEvent('cabin:reading-change', {
+      detail: getVideoStudyState()
+    }));
   }
 
   async function loadPhoneData() {
@@ -385,6 +471,15 @@
     if (savedTheme === 'light' || savedTheme === 'dark') {
       phoneState.themeMode = savedTheme;
     }
+
+    const savedCamPool = await phoneDB.get(KEY_YANYU_CAM_POOL);
+    if (Array.isArray(savedCamPool)) {
+      phoneState.yanyuCamPool = savedCamPool;
+    }
+    const savedSelfCam = await phoneDB.get(KEY_JICHU_CAM_SELF);
+    if (typeof savedSelfCam === 'string') {
+      phoneState.jichuCamSelf = savedSelfCam;
+    }
   }
 
   async function saveEarrings() { await phoneDB.set(KEY_EARRINGS, phoneState.earrings); }
@@ -402,9 +497,11 @@
   }
   async function saveWallpaper() { await phoneDB.set(KEY_WALLPAPER, phoneState.wallpaper); }
   async function saveThemeMode() { await phoneDB.set(KEY_THEME, phoneState.themeMode); }
+  async function saveYanyuCamPool() { await phoneDB.set(KEY_YANYU_CAM_POOL, phoneState.yanyuCamPool); }
+  async function saveJichuCamSelf() { await phoneDB.set(KEY_JICHU_CAM_SELF, phoneState.jichuCamSelf); }
 
   /* =========================================================================
-     3. CALENDAR QUERY & LIVE PRESENCE RESOLVER (ALIGNED WITH YANYU HUB)
+     3. CALENDAR QUERY & LIVE PRESENCE RESOLVER
      ========================================================================= */
   function getEventsForDate(dateStr) {
     const [y, m, d] = dateStr.split('-').map(Number);
@@ -465,10 +562,13 @@
     });
 
     const manualOut = phoneState.presence.date === todayStr && phoneState.presence.mode === 'out';
+    const manualDate = phoneState.presence.date === todayStr && phoneState.presence.mode === 'date';
     const manualHome = phoneState.presence.date === todayStr && phoneState.presence.mode === 'home';
 
     let shortBadge = '在窩裡';
-    if (manualOut) {
+    if (manualDate) {
+      shortBadge = phoneState.presence.note ? `約會 · ${phoneState.presence.note}` : '約會中';
+    } else if (manualOut) {
       shortBadge = phoneState.presence.note ? `出門中 · ${phoneState.presence.note}` : '出門中';
     } else if (activeNow.length > 0 && !manualHome) {
       const first = activeNow[0];
@@ -482,7 +582,7 @@
     const lines = [
       `現在時間：${todayStr}（${nowDow}）${nowTime}`,
       `晏聿此刻狀態：${yanyuHub.label}（${yanyuHub.statusText}）`,
-      `霽初狀態牌：${manualOut ? `出門中${phoneState.presence.note ? `（備註：${phoneState.presence.note}）` : ''}` : '在窩裡'}`
+      `霽初狀態牌：${manualDate ? `與晏聿約會中${phoneState.presence.note ? `（地點：${phoneState.presence.note}）` : ''}` : manualOut ? `出門中${phoneState.presence.note ? `（備註：${phoneState.presence.note}）` : ''}` : '在窩裡'}`
     ];
 
     if (activeNow.length > 0) {
@@ -509,14 +609,15 @@
       finishedToday,
       tomorrowEvents,
       manualOut,
+      manualDate,
       yanyuHub
     };
   }
 
   /* =========================================================================
-     4. IMAGE COMPRESSION HELPERS
+     4. IMAGE COMPRESSION & GENTLE CHIME HELPERS
      ========================================================================= */
-  function compressImageFile(file, maxSide = 520, quality = 0.84) {
+  function compressImageFile(file, maxSide = 680, quality = 0.85) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => {
@@ -548,8 +649,41 @@
     });
   }
 
+  function playGentleVideoChime(type = 'chime') {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!phoneState.vidAudioCtx) phoneState.vidAudioCtx = new AudioCtx();
+      const ctx = phoneState.vidAudioCtx;
+      if (ctx.state === 'suspended') ctx.resume();
+
+      const now = ctx.currentTime;
+      const notes = type === 'soft'
+        ? [523.25, 392.00]
+        : type === 'bright'
+          ? [587.33, 783.99, 987.77]
+          : [659.25, 523.25];
+
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.24);
+
+        gain.gain.setValueAtTime(0.0001, now + idx * 0.24);
+        gain.gain.exponentialRampToValueAtTime(type === 'soft' ? 0.08 : 0.13, now + idx * 0.24 + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.24 + 0.85);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.24);
+        osc.stop(now + idx * 0.24 + 0.9);
+      });
+    } catch (e) {}
+  }
+
   /* =========================================================================
-     5. YAN YU AI ENGINE (MESSAGES, PROACTIVE CHECK-IN ONLY WHEN OUTSIDE)
+     5. YAN YU AI ENGINE
      ========================================================================= */
   function getSavedApiConfig() {
     try {
@@ -672,7 +806,6 @@ ${ctx.promptBlock}`;
 
   async function maybeSendProactiveMessage() {
     const ctx = getJichuLiveContext();
-    // 只有當霽初在「出門中」時，晏聿才會主動傳手機私訊；人在家時改用面對面聊天
     if (!ctx.manualOut) return;
 
     const now = Date.now();
@@ -957,6 +1090,8 @@ ${ctx.promptBlock}`;
       <input id="phoneEarringFileInput" type="file" accept="image/*" class="hidden" />
       <input id="phoneWallpaperFileInput" type="file" accept="image/*" class="hidden" />
       <input id="phoneChatFileInput" type="file" accept="image/*" class="hidden" />
+      <input id="phoneYanyuCamPoolInput" type="file" accept="image/*" multiple class="hidden" />
+      <input id="phoneJichuCamSelfInput" type="file" accept="image/*" class="hidden" />
     `;
 
     document.body.appendChild(modal);
@@ -965,6 +1100,7 @@ ${ctx.promptBlock}`;
     document.getElementById('btnPhoneHomeBar').onclick = () => {
       if (phoneState.screen !== 'home') {
         phoneState.screen = 'home';
+        phoneState.vidModalStep = 'closed';
         renderPhoneScreen();
       } else {
         closePhoneModal();
@@ -1010,6 +1146,47 @@ ${ctx.promptBlock}`;
         notifyToast('照片讀取失敗，換一張試試看');
       }
     });
+
+    // 批量匯入晏聿視訊照片庫
+    document.getElementById('phoneYanyuCamPoolInput').addEventListener('change', async e => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (!files.length) return;
+      try {
+        let added = 0;
+        for (const f of files) {
+          const dataUrl = await compressImageFile(f, 720, 0.85);
+          const item = {
+            id: 'ycam-' + Date.now() + '-' + Math.floor(Math.random() * 9999),
+            imageData: dataUrl,
+            addedAt: Date.now()
+          };
+          phoneState.yanyuCamPool.push(item);
+          phoneState.currentYanyuCamId = item.id;
+          added += 1;
+        }
+        await saveYanyuCamPool();
+        renderPhoneScreen();
+        notifyToast(`已將 ${added} 張照片放進晏聿視訊相簿`);
+      } catch (err) {
+        notifyToast('照片讀取失敗，請再試一次');
+      }
+    });
+
+    // 更換霽初自己的視訊畫面
+    document.getElementById('phoneJichuCamSelfInput').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        phoneState.jichuCamSelf = await compressImageFile(file, 720, 0.85);
+        await saveJichuCamSelf();
+        renderPhoneScreen();
+        notifyToast('已更新妳的視訊鏡頭畫面');
+      } catch (err) {
+        notifyToast('照片讀取失敗，換一張試試看');
+      }
+    });
   }
 
   /* =========================================================================
@@ -1021,7 +1198,7 @@ ${ctx.promptBlock}`;
     t.textContent = msg;
     t.classList.remove('opacity-0');
     clearTimeout(notifyToast._tid);
-    notifyToast._tid = setTimeout(() => t.classList.add('opacity-0'), 2500);
+    notifyToast._tid = setTimeout(() => t.classList.add('opacity-0'), 2600);
   }
 
   function escHtml(s) {
@@ -1077,14 +1254,47 @@ ${ctx.promptBlock}`;
     }
   }
 
+  function pickRandomYanyuCamPhoto(avoidCurrent = false) {
+    const pool = phoneState.yanyuCamPool;
+    if (!Array.isArray(pool) || pool.length === 0) {
+      phoneState.currentYanyuCamId = null;
+      return null;
+    }
+    let candidates = pool;
+    if (avoidCurrent && pool.length > 1 && phoneState.currentYanyuCamId) {
+      candidates = pool.filter(x => x.id !== phoneState.currentYanyuCamId);
+    }
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    phoneState.currentYanyuCamId = chosen.id;
+    return chosen;
+  }
+
+  function enterVideoStudyScreen() {
+    phoneState.screen = 'video';
+    // 每次點開視訊陪讀，從晏聿相簿裡隨機抽一張
+    pickRandomYanyuCamPhoto(true);
+    phoneState.vidDelConfirmId = null;
+    if (!phoneState.vidIsRunning && phoneState.vidElapsedSec === 0) {
+      phoneState.vidModalStep = 'activity';
+    } else {
+      phoneState.vidModalStep = 'closed';
+    }
+    emitVideoStudyChange();
+    renderPhoneScreen();
+  }
+
   function openPhoneModal(targetScreen) {
     injectPhoneModal();
     syncPresenceFromSharedHub();
     applyPhoneWallpaper();
     updatePhoneClock();
     phoneState.isOpen = true;
-    if (targetScreen && ['home', 'messages', 'calendar', 'earrings', 'accounting', 'settings'].includes(targetScreen)) {
-      phoneState.screen = targetScreen;
+    if (targetScreen && ['home', 'messages', 'video', 'calendar', 'earrings', 'accounting', 'settings'].includes(targetScreen)) {
+      if (targetScreen === 'video') {
+        enterVideoStudyScreen();
+      } else {
+        phoneState.screen = targetScreen;
+      }
     }
     phoneState.calMonth = clampCalendarMonth(phoneState.calMonth);
     phoneState.deleteConfirmId = null;
@@ -1106,6 +1316,7 @@ ${ctx.promptBlock}`;
       m.classList.add('hidden');
       m.classList.remove('flex');
     }
+    emitVideoStudyChange();
   }
 
   function renderPhoneScreen() {
@@ -1117,6 +1328,8 @@ ${ctx.promptBlock}`;
       renderHomeScreen(body);
     } else if (phoneState.screen === 'messages') {
       renderMessagesApp(body);
+    } else if (phoneState.screen === 'video') {
+      renderVideoStudyApp(body);
     } else if (phoneState.screen === 'calendar') {
       renderCalendarApp(body);
     } else if (phoneState.screen === 'earrings') {
@@ -1159,7 +1372,7 @@ ${ctx.promptBlock}`;
         <div class="${cardClass} rounded-2xl p-4 my-3 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full ${liveCtx.manualOut || liveCtx.activeNow.length > 0 ? 'bg-amber-400' : 'bg-emerald-400'} shrink-0"></span>
+              <span class="w-2 h-2 rounded-full ${liveCtx.manualDate ? 'bg-rose-400' : liveCtx.manualOut || liveCtx.activeNow.length > 0 ? 'bg-amber-400' : 'bg-emerald-400'} shrink-0"></span>
               <p class="text-xs font-serif font-semibold ${titleTone} truncate">${escHtml(liveCtx.shortBadge)}</p>
             </div>
             <p class="text-[11px] ${subTone} mt-1 truncate">
@@ -1180,6 +1393,17 @@ ${ctx.promptBlock}`;
               </svg>
             </div>
             <span class="text-xs font-medium ${textTone}">訊息</span>
+          </button>
+
+          <button id="appIconVideoStudy" class="pink-app-btn flex flex-col items-center gap-2">
+            <div class="pink-app-icon" style="background: ${isDark ? 'linear-gradient(145deg, #422936, #281720)' : 'linear-gradient(145deg, #fff1f5, #f5c6d4)'};">
+              ${phoneState.vidIsRunning ? `<span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-white animate-pulse"></span>` : ''}
+              <svg class="w-8 h-8 ${isDark ? 'text-[#f5a8be]' : 'text-[#b54e6b]'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="23 7 16 12 23 17 23 7" />
+                <rect x="1" y="5" width="15" height="14" rx="2.5" ry="2.5" />
+              </svg>
+            </div>
+            <span class="text-xs font-medium ${textTone}">視訊陪讀</span>
           </button>
 
           <button id="appIconCalendar" class="pink-app-btn flex flex-col items-center gap-2">
@@ -1237,6 +1461,9 @@ ${ctx.promptBlock}`;
       phoneState.screen = 'messages';
       setPhoneUnread(false);
       renderPhoneScreen();
+    };
+    document.getElementById('appIconVideoStudy').onclick = () => {
+      enterVideoStudyScreen();
     };
     document.getElementById('appIconCalendar').onclick = () => {
       phoneState.calMonth = clampCalendarMonth(phoneState.calMonth);
@@ -1454,6 +1681,358 @@ ${ctx.promptBlock}`;
         }
       });
     }
+  }
+
+  /* =========================================================================
+     9.5 APP 1.5: VIDEO CALL STUDY / COMPANION (視訊陪讀 · 上下雙鏡頭)
+     ========================================================================= */
+  function stopVideoStudyTimer() {
+    if (phoneState.vidTimerId) {
+      clearInterval(phoneState.vidTimerId);
+      phoneState.vidTimerId = null;
+    }
+    phoneState.vidIsRunning = false;
+  }
+
+  function startVideoStudySession(mins) {
+    stopVideoStudyTimer();
+    phoneState.vidModalStep = 'closed';
+    phoneState.vidSelectedMin = mins;
+    phoneState.vidRemainingSec = mins * 60;
+    phoneState.vidElapsedSec = 0;
+    phoneState.vidIsRunning = true;
+
+    emitVideoStudyChange();
+    renderPhoneScreen();
+    notifyToast(phoneState.vidSelectedAct.startWhisper);
+
+    phoneState.vidTimerId = setInterval(() => {
+      if (!phoneState.vidIsRunning) return;
+      phoneState.vidElapsedSec += 1;
+
+      const countdownEl = document.getElementById('vidStudyCountdownText');
+      if (phoneState.vidSelectedMin === 0) {
+        if (countdownEl) countdownEl.textContent = formatMMSS(phoneState.vidElapsedSec);
+      } else {
+        phoneState.vidRemainingSec -= 1;
+        if (countdownEl) countdownEl.textContent = formatMMSS(phoneState.vidRemainingSec);
+
+        if (phoneState.vidRemainingSec <= 0) {
+          stopVideoStudyTimer();
+          emitVideoStudyChange();
+          playGentleVideoChime(phoneState.vidSelectedAct.chimeType);
+          notifyToast(phoneState.vidSelectedAct.endWhisper);
+          if (phoneState.isOpen && phoneState.screen === 'video') {
+            renderPhoneScreen();
+          }
+        }
+      }
+    }, 1000);
+  }
+
+  function renderVideoStudyApp(body) {
+    const isDark = phoneState.themeMode === 'dark';
+    const act = phoneState.vidSelectedAct || VIDEO_ACTIVITIES[0];
+    const currentYanyuCam = phoneState.yanyuCamPool.find(x => x.id === phoneState.currentYanyuCamId)
+      || (phoneState.yanyuCamPool.length > 0 ? phoneState.yanyuCamPool[0] : null);
+
+    const timeDisplay = phoneState.vidSelectedMin === 0
+      ? formatMMSS(phoneState.vidElapsedSec)
+      : formatMMSS(phoneState.vidRemainingSec);
+
+    const pauseLabel = (phoneState.vidSelectedMin > 0 && phoneState.vidRemainingSec <= 0)
+      ? '再一輪'
+      : (phoneState.vidIsRunning ? '暫停' : '繼續');
+
+    const modalCardCls = isDark
+      ? 'bg-[#281b20]/96 border border-[#543742] text-[#f8eaee]'
+      : 'bg-[#fff9fb]/96 border border-[#e8c3ce] text-[#36262b]';
+    const subTone = isDark ? 'text-[#c4a6b0]' : 'text-[#84626c]';
+
+    body.innerHTML = `
+      <div class="relative flex-1 flex flex-col bg-[#140e11] text-[#f8eaee] overflow-hidden rounded-t-3xl">
+        <!-- 頂部懸浮視訊狀態列 -->
+        <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
+          <button id="btnBackHomeFromVideo" type="button" class="pointer-events-auto px-3 py-1.5 rounded-full bg-black/52 hover:bg-black/70 backdrop-blur-md border border-white/15 text-xs text-white flex items-center gap-1 transition shrink-0">
+            <span>‹</span><span>桌面</span>
+          </button>
+
+          <!-- 中上方活動與倒數計時膠囊 -->
+          <div class="pointer-events-auto px-3.5 py-1.5 rounded-full bg-black/58 backdrop-blur-md border border-[#f2a3b8]/45 flex items-center gap-2 shadow-lg">
+            <span class="text-xs">${act.icon}</span>
+            <span class="font-serif text-xs text-[#f7dce3]">${escHtml(act.label)}</span>
+            <span id="vidStudyCountdownText" class="font-serif text-sm font-bold tabular-nums text-[#ffd5e1]">${timeDisplay}</span>
+          </div>
+
+          <button id="btnOpenYanyuCamAlbum" type="button" class="pointer-events-auto px-2.5 py-1.5 rounded-full bg-black/52 hover:bg-black/70 backdrop-blur-md border border-white/15 text-[11px] text-[#f7dce3] transition shrink-0" title="管理晏聿視訊照片庫">
+            相簿 (${phoneState.yanyuCamPool.length})
+          </button>
+        </div>
+
+        <!-- 上半部：晏聿的鏡頭畫面（隨機抽取） -->
+        <div class="relative flex-1 min-h-0 border-b border-white/15 bg-[#1c1317] flex items-center justify-center overflow-hidden">
+          ${currentYanyuCam ? `
+            <img src="${currentYanyuCam.imageData}" alt="晏聿的視訊畫面" class="w-full h-full object-cover object-center" />
+            <div class="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/55 to-transparent pointer-events-none"></div>
+            <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/60 to-transparent pointer-events-none"></div>
+          ` : `
+            <div class="px-6 text-center space-y-2.5">
+              <p class="font-serif text-sm text-[#f8eaee]">還沒放進晏聿的視訊照片</p>
+              <p class="text-[11px] text-[#c4a6b0] leading-relaxed">
+                點下方按鈕一次匯入幾張他的照片，以後每次打開視訊都會隨機抽一張出現在這裡
+              </p>
+              <button id="btnEmptyAddYanyuCam" type="button" class="pink-btn-primary px-4 py-2 rounded-xl text-xs font-medium">
+                + 匯入晏聿照片
+              </button>
+            </div>
+          `}
+
+          <!-- 左下角 LIVE 標籤與右側隨機換一張按鈕 -->
+          <div class="absolute bottom-2.5 left-3 right-3 z-10 flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-sm border border-white/15 text-[10px] text-white/95 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="font-serif">LIVE · 晏聿</span>
+            </span>
+
+            ${phoneState.yanyuCamPool.length > 1 ? `
+              <button id="btnShuffleYanyuCam" type="button" class="px-2.5 py-1 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-sm border border-white/15 text-[10px] text-[#f7dce3] transition">
+                ↻ 換一張畫面
+              </button>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- 下半部：霽初自己的鏡頭畫面 -->
+        <div class="relative flex-1 min-h-0 bg-[#171013] flex items-center justify-center overflow-hidden">
+          ${phoneState.jichuCamSelf ? `
+            <img src="${phoneState.jichuCamSelf}" alt="霽初的視訊畫面" class="w-full h-full object-cover object-center" />
+            <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 to-transparent pointer-events-none"></div>
+          ` : `
+            <div class="px-6 text-center space-y-2.5">
+              <p class="font-serif text-sm text-[#f8eaee]">妳的視訊畫面</p>
+              <p class="text-[11px] text-[#c4a6b0]">選一張自己當下的照片或書桌畫面放在下方鏡頭</p>
+              <button id="btnEmptyPickJichuCam" type="button" class="px-4 py-2 rounded-xl bg-white/12 hover:bg-white/20 border border-white/20 text-xs text-white transition">
+                選取我的照片
+              </button>
+            </div>
+          `}
+
+          <!-- 左上角標籤與右上角換自己照片按鈕 -->
+          <div class="absolute top-2.5 left-3 right-3 z-10 flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-sm border border-white/15 text-[10px] text-white/90 font-serif">
+              霽初（我方鏡頭）
+            </span>
+            <button id="btnChangeJichuCam" type="button" class="px-2.5 py-1 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-sm border border-white/15 text-[10px] text-[#f7dce3] transition">
+              更換我的畫面
+            </button>
+          </div>
+
+          <!-- 底部雙按鈕：重選 ＋ 暫停／繼續（對齊 reading.js） -->
+          <div class="absolute bottom-3 left-4 right-4 z-20 grid grid-cols-2 gap-2.5">
+            <button id="btnVidChangeActivity" type="button" class="py-2.5 px-3 rounded-2xl bg-black/62 hover:bg-black/78 backdrop-blur-md border border-white/20 text-xs font-serif font-medium text-white transition shadow-lg">
+              重選
+            </button>
+            <button id="btnVidTogglePause" type="button" class="pink-btn-primary py-2.5 px-3 rounded-2xl text-xs font-serif font-semibold transition shadow-lg">
+              ${pauseLabel}
+            </button>
+          </div>
+        </div>
+
+        <!-- 彈窗層：活動選擇 / 時間選擇 / 晏聿相簿管理 -->
+        ${phoneState.vidModalStep !== 'closed' ? `
+          <div id="vidOverlayModalBackdrop" class="absolute inset-0 z-30 bg-black/72 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="${modalCardCls} rounded-2xl w-full max-w-sm max-h-[82%] flex flex-col overflow-hidden shadow-2xl">
+              ${phoneState.vidModalStep === 'activity' ? `
+                <div class="px-4 py-3.5 border-b border-current/10 flex items-center justify-between">
+                  <div>
+                    <h4 class="font-serif text-sm font-semibold">視訊陪讀 · 想一起做什麼？</h4>
+                    <p class="text-[11px] ${subTone} mt-0.5">挑一件此刻最想做的事就好</p>
+                  </div>
+                  <button id="btnCloseVidModal" type="button" class="p-1 text-xs ${subTone}">✕</button>
+                </div>
+                <div class="p-4 space-y-2 overflow-y-auto custom-scroll">
+                  ${VIDEO_ACTIVITIES.map(item => `
+                    <button type="button" data-vid-act="${item.id}" class="vid-act-btn w-full text-left p-3 rounded-xl ${isDark ? 'bg-black/30 hover:bg-[#462d36]' : 'bg-white hover:bg-[#fcebf0]'} border ${isDark ? 'border-white/10' : 'border-[#ecd0d8]'} transition flex items-center gap-3">
+                      <span class="text-xl shrink-0">${item.icon}</span>
+                      <div class="min-w-0">
+                        <div class="font-serif text-xs font-semibold">${item.label}</div>
+                        <div class="text-[11px] ${subTone} truncate mt-0.5">${item.desc}</div>
+                      </div>
+                    </button>
+                  `).join('')}
+                </div>
+              ` : phoneState.vidModalStep === 'duration' ? `
+                <div class="px-4 py-3.5 border-b border-current/10 flex items-center justify-between">
+                  <div>
+                    <h4 class="font-serif text-sm font-semibold">${act.icon} ${act.label} · 要進行多久？</h4>
+                    <p class="text-[11px] ${subTone} mt-0.5">點選時間立即開始計時</p>
+                  </div>
+                  <button id="btnCloseVidModal" type="button" class="p-1 text-xs ${subTone}">✕</button>
+                </div>
+                <div class="p-4 space-y-3">
+                  <div class="grid grid-cols-2 gap-2">
+                    ${VIDEO_DURATIONS.map(d => `
+                      <button type="button" data-vid-min="${d.min}" class="vid-dur-btn p-3 rounded-xl ${isDark ? 'bg-black/30 hover:bg-[#462d36] border-white/10' : 'bg-white hover:bg-[#fcebf0] border-[#ecd0d8]'} border text-left transition">
+                        <div class="font-serif text-xs font-semibold text-[#d46b87]">${d.label}</div>
+                        <div class="text-[10px] ${subTone} mt-0.5">${d.sub}</div>
+                      </button>
+                    `).join('')}
+                  </div>
+                  <div class="flex items-center justify-between pt-1">
+                    <button id="btnVidBackToAct" type="button" class="text-xs ${subTone} hover:underline">‹ 重選活動</button>
+                    <span class="text-[10px] ${subTone}">時間到會有溫柔鈴聲提醒</span>
+                  </div>
+                </div>
+              ` : `
+                <div class="px-4 py-3.5 border-b border-current/10 flex items-center justify-between">
+                  <div>
+                    <h4 class="font-serif text-sm font-semibold">晏聿視訊照片庫（${phoneState.yanyuCamPool.length} 張）</h4>
+                    <p class="text-[11px] ${subTone} mt-0.5">每次打開視訊陪讀都會從這裡隨機抽一張</p>
+                  </div>
+                  <button id="btnCloseVidModal" type="button" class="p-1 text-xs ${subTone}">✕</button>
+                </div>
+                <div class="p-4 space-y-3 overflow-y-auto custom-scroll flex-1">
+                  <button id="btnBatchAddYanyuCam" type="button" class="w-full py-2.5 rounded-xl pink-btn-primary text-xs font-semibold">
+                    + 從相簿選取照片（可多選）
+                  </button>
+                  ${phoneState.yanyuCamPool.length === 0 ? `
+                    <p class="text-xs ${subTone} text-center py-6">目前相簿還是空的，點上方按鈕加入幾張他的照片吧</p>
+                  ` : `
+                    <div class="grid grid-cols-3 gap-2">
+                      ${phoneState.yanyuCamPool.map(pic => `
+                        <div class="relative aspect-square rounded-xl overflow-hidden border ${pic.id === phoneState.currentYanyuCamId ? 'border-[#e598ab] ring-2 ring-[#e598ab]' : 'border-white/15'}">
+                          <img src="${pic.imageData}" data-pick-ycam="${pic.id}" class="pick-ycam-img w-full h-full object-cover cursor-pointer" alt="晏聿照片" />
+                          <button type="button" data-del-ycam="${pic.id}" class="del-ycam-btn absolute top-1 right-1 w-5 h-5 rounded-full bg-black/65 text-white text-[10px] flex items-center justify-center">
+                            ${phoneState.vidDelConfirmId === pic.id ? '!' : '✕'}
+                          </button>
+                        </div>
+                      `).join('')}
+                    </div>
+                  `}
+                </div>
+              `}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    document.getElementById('btnBackHomeFromVideo').onclick = () => {
+      phoneState.screen = 'home';
+      phoneState.vidModalStep = 'closed';
+      emitVideoStudyChange();
+      renderPhoneScreen();
+    };
+
+    document.getElementById('btnOpenYanyuCamAlbum').onclick = () => {
+      phoneState.vidModalStep = 'album';
+      phoneState.vidDelConfirmId = null;
+      renderPhoneScreen();
+    };
+
+    const emptyAddBtn = document.getElementById('btnEmptyAddYanyuCam');
+    if (emptyAddBtn) {
+      emptyAddBtn.onclick = () => document.getElementById('phoneYanyuCamPoolInput').click();
+    }
+
+    const shuffleBtn = document.getElementById('btnShuffleYanyuCam');
+    if (shuffleBtn) {
+      shuffleBtn.onclick = () => {
+        pickRandomYanyuCamPhoto(true);
+        renderPhoneScreen();
+      };
+    }
+
+    const emptySelfBtn = document.getElementById('btnEmptyPickJichuCam');
+    if (emptySelfBtn) {
+      emptySelfBtn.onclick = () => document.getElementById('phoneJichuCamSelfInput').click();
+    }
+    document.getElementById('btnChangeJichuCam').onclick = () => {
+      document.getElementById('phoneJichuCamSelfInput').click();
+    };
+
+    document.getElementById('btnVidChangeActivity').onclick = () => {
+      stopVideoStudyTimer();
+      emitVideoStudyChange();
+      phoneState.vidModalStep = 'activity';
+      renderPhoneScreen();
+    };
+
+    document.getElementById('btnVidTogglePause').onclick = () => {
+      if (phoneState.vidSelectedMin > 0 && phoneState.vidRemainingSec <= 0) {
+        startVideoStudySession(phoneState.vidSelectedMin);
+        return;
+      }
+      phoneState.vidIsRunning = !phoneState.vidIsRunning;
+      emitVideoStudyChange();
+      renderPhoneScreen();
+    };
+
+    const closeModalBtn = document.getElementById('btnCloseVidModal');
+    if (closeModalBtn) {
+      closeModalBtn.onclick = () => {
+        phoneState.vidModalStep = 'closed';
+        renderPhoneScreen();
+      };
+    }
+
+    body.querySelectorAll('.vid-act-btn').forEach(btn => {
+      btn.onclick = () => {
+        const found = VIDEO_ACTIVITIES.find(a => a.id === btn.dataset.vidAct);
+        if (found) phoneState.vidSelectedAct = found;
+        phoneState.vidModalStep = 'duration';
+        renderPhoneScreen();
+      };
+    });
+
+    body.querySelectorAll('.vid-dur-btn').forEach(btn => {
+      btn.onclick = () => {
+        const mins = Number(btn.dataset.vidMin);
+        startVideoStudySession(mins);
+      };
+    });
+
+    const backToActBtn = document.getElementById('btnVidBackToAct');
+    if (backToActBtn) {
+      backToActBtn.onclick = () => {
+        phoneState.vidModalStep = 'activity';
+        renderPhoneScreen();
+      };
+    }
+
+    const batchAddBtn = document.getElementById('btnBatchAddYanyuCam');
+    if (batchAddBtn) {
+      batchAddBtn.onclick = () => document.getElementById('phoneYanyuCamPoolInput').click();
+    }
+
+    body.querySelectorAll('.pick-ycam-img').forEach(img => {
+      img.onclick = () => {
+        phoneState.currentYanyuCamId = img.dataset.pickYcam;
+        phoneState.vidModalStep = 'closed';
+        renderPhoneScreen();
+      };
+    });
+
+    body.querySelectorAll('.del-ycam-btn').forEach(btn => {
+      btn.onclick = async e => {
+        e.stopPropagation();
+        const id = btn.dataset.delYcam;
+        if (phoneState.vidDelConfirmId !== id) {
+          phoneState.vidDelConfirmId = id;
+          renderPhoneScreen();
+          notifyToast('再點一次紅色驚嘆號確認移除這張照片');
+          return;
+        }
+        phoneState.yanyuCamPool = phoneState.yanyuCamPool.filter(x => x.id !== id);
+        if (phoneState.currentYanyuCamId === id) {
+          pickRandomYanyuCamPhoto(false);
+        }
+        phoneState.vidDelConfirmId = null;
+        await saveYanyuCamPool();
+        renderPhoneScreen();
+        notifyToast('已從視訊相簿移除');
+      };
+    });
   }
 
   /* =========================================================================
@@ -2644,7 +3223,7 @@ ${ctx.promptBlock}`;
           <div class="${cardClass} rounded-2xl p-4 space-y-1.5">
             <h4 class="font-serif text-sm font-semibold ${headingTone}">本機資料狀態</h4>
             <p class="text-xs ${subTone}">
-              已登錄 <span class="font-semibold ${backBtnTone}">${phoneState.earrings.length}</span> 副耳飾、<span class="font-semibold ${backBtnTone}">${phoneState.events.length}</span> 項月曆行程、累積 <span class="font-semibold ${backBtnTone}">${phoneState.expenses.length}</span> 筆記帳紀錄，均保存在本機資料庫中。
+              已登錄 <span class="font-semibold ${backBtnTone}">${phoneState.earrings.length}</span> 副耳飾、<span class="font-semibold ${backBtnTone}">${phoneState.yanyuCamPool.length}</span> 張視訊照片、<span class="font-semibold ${backBtnTone}">${phoneState.events.length}</span> 項月曆行程、累積 <span class="font-semibold ${backBtnTone}">${phoneState.expenses.length}</span> 筆記帳紀錄，均保存在本機資料庫中。
             </p>
           </div>
         </div>
@@ -2715,7 +3294,7 @@ ${ctx.promptBlock}`;
 
     window.addEventListener('cabin:user-presence-change', e => {
       const detail = (e && e.detail) || {};
-      if (detail.mode === 'home' || detail.mode === 'out') {
+      if (detail.mode === 'home' || detail.mode === 'out' || detail.mode === 'date') {
         phoneState.presence = {
           mode: detail.mode,
           note: String(detail.note || ''),
@@ -2738,7 +3317,8 @@ ${ctx.promptBlock}`;
     open: openPhoneModal,
     close: closePhoneModal,
     setScreen: screenName => openPhoneModal(screenName),
-    getUnread: () => Boolean(phoneState.chatUnread)
+    getUnread: () => Boolean(phoneState.chatUnread),
+    getVideoStudyState
   };
   window.addEventListener('cabin:open-phone', () => openPhoneModal());
 
