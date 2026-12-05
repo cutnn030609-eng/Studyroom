@@ -14,7 +14,7 @@
   const KEY_EXPENSES = 'expenses_list_v1';
   const KEY_CHAT = 'chat_messages_v1';
   const KEY_EVENTS = 'calendar_events_v1';
-  const KEY_PRESENCE = 'presence_status_v1';
+  const KEY_USER_PRESENCE = 'jichu_cabin_user_presence';
   const API_CFG_KEY = 'jichu_cabin_api_cfg_v1';
 
   const EXPENSE_CATEGORIES = ['食費', '娛樂', '必須', '固定'];
@@ -125,15 +125,13 @@
 
   const phoneState = {
     isOpen: false,
-    screen: 'home', // 'home' | 'messages' | 'calendar' | 'earrings' | 'accounting' | 'settings'
-    themeMode: 'light', // 'light' | 'dark'
-    // Messages (IM)
+    screen: 'home',
+    themeMode: 'light',
     messages: [],
     chatDraftImage: '',
     chatIsTyping: false,
     chatUnread: false,
     chatClearConfirm: false,
-    // Calendar & Presence (synced with top HUD)
     events: [],
     presence: { mode: 'home', note: '', date: getTodayIsoDate() },
     calMonth: getCurrentMonthKey(),
@@ -148,14 +146,12 @@
     calDraftRepeat: false,
     calDraftRepeatDays: [new Date().getDay()],
     calDelConfirmId: null,
-    // Earrings
     earrings: [],
     currentPickId: null,
     currentRemark: '',
     isGeneratingRemark: false,
     draftPhotoData: '',
     deleteConfirmId: null,
-    // Accounting
     expenses: [],
     accTab: 'daily',
     accMonth: getCurrentMonthKey(),
@@ -166,7 +162,6 @@
     accDelMonthConfirm: false,
     accYanYuNote: '',
     accLoadingRemark: false,
-    // Wallpaper
     wallpaper: { type: 'preset', value: 'wp-blush' }
   };
 
@@ -223,10 +218,21 @@
     }
   };
 
-  function syncPresenceFromLocalStorage() {
+  function syncPresenceFromSharedHub() {
     const todayStr = getTodayIsoDate();
+    if (window.CabinRooms && typeof window.CabinRooms.getUserPresence === 'function') {
+      const up = window.CabinRooms.getUserPresence();
+      if (up && (up.mode === 'home' || up.mode === 'out')) {
+        phoneState.presence = {
+          mode: up.mode,
+          note: String(up.note || ''),
+          date: up.date || todayStr
+        };
+        return true;
+      }
+    }
     try {
-      const lsRaw = JSON.parse(localStorage.getItem('jichu_cabin_user_presence') || 'null');
+      const lsRaw = JSON.parse(localStorage.getItem(KEY_USER_PRESENCE) || 'null');
       if (lsRaw && lsRaw.date === todayStr && (lsRaw.mode === 'home' || lsRaw.mode === 'out')) {
         phoneState.presence = {
           mode: lsRaw.mode,
@@ -236,7 +242,20 @@
         return true;
       }
     } catch (e) {}
+    phoneState.presence = { mode: 'home', note: '', date: todayStr };
     return false;
+  }
+
+  function getYanYuHubState() {
+    if (window.YANYU_DATA && typeof window.YANYU_DATA.getPresenceState === 'function') {
+      return window.YANYU_DATA.getPresenceState();
+    }
+    return {
+      present: true,
+      location: 'living',
+      label: '在客廳',
+      statusText: '在客廳原木書桌旁看書'
+    };
   }
 
   async function loadPhoneData() {
@@ -258,14 +277,7 @@
       phoneState.events = savedEvents;
     }
 
-    if (!syncPresenceFromLocalStorage()) {
-      const savedPresence = await phoneDB.get(KEY_PRESENCE);
-      if (savedPresence && savedPresence.mode && savedPresence.date === getTodayIsoDate()) {
-        phoneState.presence = savedPresence;
-      } else {
-        phoneState.presence = { mode: 'home', note: '', date: getTodayIsoDate() };
-      }
-    }
+    syncPresenceFromSharedHub();
 
     const savedChat = await phoneDB.get(KEY_CHAT);
     if (Array.isArray(savedChat)) {
@@ -294,7 +306,7 @@
   async function saveThemeMode() { await phoneDB.set(KEY_THEME, phoneState.themeMode); }
 
   /* =========================================================================
-     2. CALENDAR QUERY & LIVE PRESENCE RESOLVER (SHARED WITH MESSAGING AI)
+     2. CALENDAR QUERY & LIVE PRESENCE RESOLVER (ALIGNED WITH YANYU HUB)
      ========================================================================= */
   function getEventsForDate(dateStr) {
     const [y, m, d] = dateStr.split('-').map(Number);
@@ -323,7 +335,8 @@
   }
 
   function getJichuLiveContext() {
-    syncPresenceFromLocalStorage();
+    syncPresenceFromSharedHub();
+    const yanyuHub = getYanYuHubState();
     const todayStr = getTodayIsoDate();
     const tomorrowStr = getTomorrowIsoDate();
     const nowTime = getNowHHMM();
@@ -370,7 +383,8 @@
 
     const lines = [
       `現在時間：${todayStr}（${nowDow}）${nowTime}`,
-      `手動狀態牌：${manualOut ? `出門中${phoneState.presence.note ? `（備註：${phoneState.presence.note}）` : ''}` : '在窩裡'}`
+      `晏聿此刻狀態：${yanyuHub.label}（${yanyuHub.statusText}）`,
+      `霽初狀態牌：${manualOut ? `出門中${phoneState.presence.note ? `（備註：${phoneState.presence.note}）` : ''}` : '在窩裡'}`
     ];
 
     if (activeNow.length > 0) {
@@ -396,7 +410,8 @@
       upcomingToday,
       finishedToday,
       tomorrowEvents,
-      manualOut
+      manualOut,
+      yanyuHub
     };
   }
 
@@ -484,6 +499,9 @@
     if (/出門|去上課|上班|打工/.test(txt)) {
       return '路上慢慢走別急，出門前檢查一下耳扣跟鑰匙都帶齊了沒。';
     }
+    if (!ctx.yanyuHub.present) {
+      return '我這會兒剛好暫時出門了，看到訊息晚點回妳，妳那邊一切順利嗎？';
+    }
     if (ctx.activeNow.length > 0) {
       return `看月曆這會兒妳應該正在「${ctx.activeNow[0].title}」，趁空檔摸魚傳訊息過來？忙完記得跟我說一聲。`;
     }
@@ -493,7 +511,7 @@
     if (window.YANYU_DATA && typeof window.YANYU_DATA.pickOfflineReply === 'function') {
       return window.YANYU_DATA.pickOfflineReply(txt);
     }
-    return '訊息看見了，今天屋裡很安靜，妳那邊這會兒忙完沒？';
+    return `訊息看見了，我現在${ctx.yanyuHub.label}，妳那邊這會兒在忙什麼？`;
   }
 
   async function generateYanYuChatReply(userMsgObj) {
@@ -510,7 +528,7 @@
 【手機即時訊息規則】
 1. 這是你們在手機通訊軟體裡的私訊對話，請用自然、貼近、有呼吸感的口吻回覆（1～3句、約 25～85 字，像真人發私訊，不要加書信開頭結尾，也不要用任何 Markdown 符號）。
 2. 絕對禁止說教、禁止指責或強勢命令，語氣穩重溫柔、帶一點偏心與觀察力。
-3. 以下是霽初手機月曆與即時狀態（請自然融入對話背景，不要生硬背誦資料）：
+3. 以下是你們目前的即時狀態與月曆（請自然融入對話背景，不要生硬背誦資料）：
 ${ctx.promptBlock}`;
 
       const recent = phoneState.messages.slice(-10);
@@ -961,12 +979,15 @@ ${ctx.promptBlock}`;
     }
   }
 
-  function openPhoneModal() {
+  function openPhoneModal(targetScreen) {
     injectPhoneModal();
-    syncPresenceFromLocalStorage();
+    syncPresenceFromSharedHub();
     applyPhoneWallpaper();
     updatePhoneClock();
     phoneState.isOpen = true;
+    if (targetScreen && ['home', 'messages', 'calendar', 'earrings', 'accounting', 'settings'].includes(targetScreen)) {
+      phoneState.screen = targetScreen;
+    }
     phoneState.calMonth = clampCalendarMonth(phoneState.calMonth);
     phoneState.deleteConfirmId = null;
     phoneState.accDelConfirmId = null;
@@ -1139,7 +1160,7 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     8. APP 1: INSTANT MESSAGING (訊息 · 連動月曆與頂部狀態)
+     8. APP 1: INSTANT MESSAGING
      ========================================================================= */
   function renderMessagesApp(body) {
     phoneState.chatUnread = false;
@@ -1170,7 +1191,7 @@ ${ctx.promptBlock}`;
           <div class="text-center min-w-0 flex-1">
             <h3 class="font-serif text-sm font-semibold ${headingTone}">晏聿</h3>
             <p class="text-[10px] ${subTone} truncate">
-              ${phoneState.chatIsTyping ? '正在輸入中...' : `已同步狀態 · ${escHtml(liveCtx.shortBadge)}`}
+              ${phoneState.chatIsTyping ? '正在輸入中...' : `晏聿${escHtml(liveCtx.yanyuHub.label)} · ${escHtml(liveCtx.shortBadge)}`}
             </p>
           </div>
           <button id="btnClearChatHistory" class="text-[11px] ${phoneState.chatClearConfirm ? 'text-rose-400 font-semibold' : subTone} shrink-0">
@@ -1183,7 +1204,7 @@ ${ctx.promptBlock}`;
             <div class="text-center py-10 px-4 space-y-2">
               <p class="font-serif text-sm ${headingTone}">跟晏聿的私人對話框</p>
               <p class="text-xs ${subTone} leading-relaxed">
-                這裡會直接讀取妳在「月曆」寫下的作息與頂部狀態牌，隨時傳句話或照片過來都行。
+                這裡會直接讀取妳在「月曆」寫下的作息、頂部狀態牌與晏聿的動態，隨時傳句話或照片過來都行。
               </p>
             </div>
           ` : phoneState.messages.map(m => {
@@ -1344,7 +1365,7 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     9. APP 2: CALENDAR (月曆 · 已移除狀態切換鈕，改由小木屋頂部統一控制)
+     9. APP 2: CALENDAR
      ========================================================================= */
   function getSavedTitlePresets() {
     const seen = new Map();
@@ -1718,7 +1739,7 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     10. APP 3: EARRINGS ROTATION (每週耳環輪值 · 支援單副雙向自由移動)
+     10. APP 3: EARRINGS ROTATION
      ========================================================================= */
   function renderEarringsApp(body) {
     const isDark = phoneState.themeMode === 'dark';
@@ -2037,7 +2058,7 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     11. APP 4: POCKET EXPENSE TRACKER (隨手記帳 + 清空月份)
+     11. APP 4: POCKET EXPENSE TRACKER
      ========================================================================= */
   function formatDayHeader(dateStr) {
     const [y, m, d] = dateStr.split('-').map(Number);
@@ -2442,7 +2463,7 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     12. APP 5: PHONE SETTINGS (THEME MODE + WALLPAPER)
+     12. APP 5: PHONE SETTINGS
      ========================================================================= */
   function renderSettingsApp(body) {
     const isDark = phoneState.themeMode === 'dark';
@@ -2615,9 +2636,10 @@ ${ctx.promptBlock}`;
 
   window.CabinPhone = {
     open: openPhoneModal,
-    close: closePhoneModal
+    close: closePhoneModal,
+    setScreen: screenName => openPhoneModal(screenName)
   };
-  window.addEventListener('cabin:open-phone', openPhoneModal);
+  window.addEventListener('cabin:open-phone', () => openPhoneModal());
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initPinkPhone);
