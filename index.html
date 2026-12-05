@@ -3549,40 +3549,83 @@ ${taskPrompt}` }] }],
         showToast('已恢復預設小木屋畫面');
       };
 
-      // 頂部全域「在窩裡 / 出門中」切換按鈕
+           // 頂部全域「在窩裡 / 自己出門 / 一起約會」切換按鈕
       const userOutModal = document.getElementById('userOutModal');
+      const showPresenceStep = step => {
+        document.getElementById('presenceStepChoice').classList.toggle('hidden', step !== 'choice');
+        document.getElementById('presenceStepSolo').classList.toggle('hidden', step !== 'solo');
+        document.getElementById('presenceStepDate').classList.toggle('hidden', step !== 'date');
+        const titleEl = document.getElementById('userPresenceModalTitle');
+        if (titleEl) {
+          titleEl.textContent = step === 'solo'
+            ? '自己出門 · 留個備註給晏聿'
+            : step === 'date'
+              ? '跟晏聿一起出門約會'
+              : '準備出門了嗎？';
+        }
+      };
+      const closeUserOutModal = () => {
+        userOutModal.classList.add('hidden');
+        userOutModal.classList.remove('flex');
+      };
+
       document.getElementById('btnGlobalUserPresence').onclick = () => {
-        const isOut = state.userPresence.mode === 'out' && state.userPresence.date === getTodayStr();
-        if (isOut) {
+        const isToday = state.userPresence.date === getTodayStr();
+        const activeMode = isToday ? state.userPresence.mode : 'home';
+        if (activeMode === 'out' || activeMode === 'date') {
           setGlobalUserPresence('home', '');
-          showToast('已切換為「在窩裡」，晏聿知道妳回來囉');
+          showToast(activeMode === 'date' ? '約會結束，和晏聿一起回到窩裡囉' : '已切換為「在窩裡」，晏聿知道妳回來囉');
         } else {
-          document.getElementById('globalUserOutNoteInput').value = state.userPresence.note || '';
+          document.getElementById('globalUserOutNoteInput').value = '';
+          document.getElementById('globalDatePlaceInput').value = '';
+          showPresenceStep('choice');
           userOutModal.classList.remove('hidden');
           userOutModal.classList.add('flex');
         }
       };
-      document.getElementById('btnCloseUserOutModal').onclick = () => {
-        userOutModal.classList.add('hidden');
-        userOutModal.classList.remove('flex');
-      };
-      document.getElementById('btnCancelUserOut').onclick = () => {
-        userOutModal.classList.add('hidden');
-        userOutModal.classList.remove('flex');
-      };
-      userOutModal.addEventListener('click', e => {
-        if (e.target === userOutModal) {
-          userOutModal.classList.add('hidden');
-          userOutModal.classList.remove('flex');
-        }
+
+      document.getElementById('btnChooseSoloOut').onclick = () => showPresenceStep('solo');
+      document.getElementById('btnChooseDateOut').onclick = () => showPresenceStep('date');
+      document.getElementById('btnBackPresenceChoiceFromSolo').onclick = () => showPresenceStep('choice');
+      document.getElementById('btnBackPresenceChoiceFromDate').onclick = () => showPresenceStep('choice');
+
+      document.querySelectorAll('.date-preset-pill').forEach(btn => {
+        btn.onclick = () => {
+          document.getElementById('globalDatePlaceInput').value = btn.dataset.datePreset || '';
+        };
       });
+
+      document.getElementById('btnCloseUserOutModal').onclick = closeUserOutModal;
+      document.getElementById('btnCancelUserOut').onclick = closeUserOutModal;
+      userOutModal.addEventListener('click', e => {
+        if (e.target === userOutModal) closeUserOutModal();
+      });
+
       document.getElementById('btnConfirmUserOut').onclick = () => {
         const note = document.getElementById('globalUserOutNoteInput').value.trim();
         setGlobalUserPresence('out', note);
-        userOutModal.classList.add('hidden');
-        userOutModal.classList.remove('flex');
+        closeUserOutModal();
         showToast('已切換為「出門中」，晏聿知道囉');
       };
+
+      document.getElementById('btnConfirmDateOut').onclick = () => {
+        const place = document.getElementById('globalDatePlaceInput').value.trim();
+        setGlobalUserPresence('date', place);
+        closeUserOutModal();
+        showToast(place ? `和晏聿一起出門去「${place}」囉` : '和晏聿一起出門約會囉');
+      };
+
+      window.addEventListener('cabin:user-presence-change', e => {
+        const detail = (e && e.detail) || {};
+        if (detail.mode === 'home' || detail.mode === 'out' || detail.mode === 'date') {
+          state.userPresence = {
+            mode: detail.mode,
+            note: String(detail.note || ''),
+            date: detail.date || getTodayStr()
+          };
+          updateGlobalUserPresenceUI();
+        }
+      });
 
       // 監聽來自手機月曆的狀態同步
       window.addEventListener('cabin:user-presence-change', e => {
