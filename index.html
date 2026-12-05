@@ -1817,6 +1817,9 @@ ${taskPrompt}` }] }],
       meta.activityTimeOfDay = state.timeOfDay;
       meta.activityUpdatedAt = Date.now();
       saveLifeStateMeta(meta);
+      if (window.YANYU_DATA && typeof window.YANYU_DATA.setActiveActivity === 'function') {
+    window.YANYU_DATA.setActiveActivity(chosen);
+  }
 
       updatePresenceUI();
 
