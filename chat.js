@@ -1,6 +1,6 @@
 /* =========================================================================
    chat.js — 霽初與晏聿的林間小木屋 · 在家面對面劇情聊天模組
-   功能：客廳與臥室全屋通用入口、自動同步客廳/臥室位置、細膩動作與氛圍描寫、
+   功能：客廳與臥室全屋通用入口、安全同步客廳/臥室位置、細膩動作與氛圍描寫、
          單則對話刪除與一鍵清空紀錄
    ========================================================================= */
 (function () {
@@ -15,63 +15,99 @@
     messages: [],
     isTyping: false,
     deleteConfirmId: null,
-    clearAllConfirm: false
+    clearAllConfirm: false,
+    lastKnownRoom: 'living',
+    isSyncingPresence: false
   };
 
   /* -----------------------------------------------------------------------
-     1. 偵測當前所在房間（客廳 / 臥室 / 沙發角落）並同步晏聿位置
+     1. 偵測當前所在房間（客廳 / 臥室）並安全同步晏聿位置
      ----------------------------------------------------------------------- */
   function detectCurrentRoom() {
     const bd = document.getElementById('bedroomOverlay');
     if (bd && bd.classList.contains('open')) return 'bedroom';
-    const sofa = document.getElementById('sofaOverlay');
-    if (sofa && sofa.classList.contains('open')) return 'sofa';
     return 'living';
   }
 
   function getRoomLabelZh(room) {
-    if (room === 'bedroom') return '臥室';
-    if (room === 'sofa') return '沙發角落';
-    return '客廳';
+    return room === 'bedroom' ? '臥室' : '客廳';
   }
 
-  function syncPresenceLocationWithRoom() {
-    const room = detectCurrentRoom();
+  function isYanYuAway() {
     const badge = document.getElementById('companionPresenceBadge');
     const statusEl = document.getElementById('companionStatusText');
-    const detailEl = document.getElementById('companionActivityDetail');
-    const topDot = document.getElementById('topPresenceDot');
-    const cmpDot = document.getElementById('companionPresenceDot');
+    const badgeTxt = badge ? badge.textContent.trim() : '';
+    const statusTxt = statusEl ? statusEl.textContent.trim() : '';
 
-    // 若晏聿本身被排定出門，僅在他標記為「暫時出門」但內文卻寫著在臥室/客廳時修正標籤
-    const currentStatus = statusEl ? statusEl.textContent : '';
-    const isActuallyInCabin = !/步道|採買|散步|出門|不在屋裡/.test(currentStatus);
+    if (badgeTxt.includes('出門')) return true;
+    if (/去屋後|步道|採買|散步|出門|不在屋裡/.test(statusTxt)) return true;
+    return false;
+  }
 
-    if (!isActuallyInCabin) return;
+  function syncPresenceLocationWithRoom(forceRoom) {
+    if (state.isSyncingPresence) return;
+    state.isSyncingPresence = true;
 
-    const greenDot = 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.85)]';
-    if (topDot) topDot.className = `absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full border border-espresso ${greenDot}`;
-    if (cmpDot) cmpDot.className = `absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border border-espresso ${greenDot}`;
+    try {
+      const room = forceRoom || detectCurrentRoom();
+      const away = isYanYuAway();
+      const badge = document.getElementById('companionPresenceBadge');
+      const statusEl = document.getElementById('companionStatusText');
+      const detailEl = document.getElementById('companionActivityDetail');
+      const whisperEl = document.getElementById('companionWhisper');
+      const topDot = document.getElementById('topPresenceDot');
+      const cmpDot = document.getElementById('companionPresenceDot');
 
-    if (badge) {
-      badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-sage/35 border border-sage/70 text-parchment';
-      badge.textContent = room === 'bedroom' ? '在臥室' : '在客廳';
-    }
+      if (away) {
+        if (topDot) topDot.className = 'absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full border border-espresso bg-cedar/65';
+        if (cmpDot) cmpDot.className = 'absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border border-espresso bg-cedar/65';
+        if (badge) {
+          badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-cedar';
+          badge.textContent = '暫時出門';
+        }
+        if (statusEl && /走進臥室|在房間/.test(statusEl.textContent)) {
+          statusEl.textContent = '暫時出門走動，晚一點會回小木屋';
+        }
+        if (detailEl && /深藍被角|待在房間裡/.test(detailEl.textContent)) {
+          detailEl.textContent = '木屋裡暫時只有妳一個人，壁爐與燈火留著等他回來。';
+        }
+        if (whisperEl && /進房間想歇一會兒/.test(whisperEl.textContent)) {
+          whisperEl.textContent = '（屋裡安靜下來，他這會兒暫時不在身邊，等回來再一起歇著吧。）';
+        }
+      } else {
+        const greenDot = 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.85)]';
+        if (topDot) topDot.className = `absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full border border-espresso ${greenDot}`;
+        if (cmpDot) cmpDot.className = `absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border border-espresso ${greenDot}`;
 
-    if (room === 'bedroom') {
-      if (statusEl && !statusEl.textContent.includes('臥室') && !statusEl.textContent.includes('水母')) {
-        statusEl.textContent = '跟著妳走進臥室，正靠在床邊或窗台水母缸旁陪妳';
+        if (badge) {
+          badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-sage/35 border border-sage/70 text-parchment';
+          badge.textContent = room === 'bedroom' ? '在臥室' : '在客廳';
+        }
+
+        if (room === 'bedroom') {
+          if (statusEl) statusEl.textContent = '跟著妳走進臥室，正靠在床邊或窗台水母缸旁陪妳';
+          if (detailEl) detailEl.textContent = '他順手替妳理了理深藍被角，又瞄了一眼窗台上的小水母，神態輕鬆地待在房間裡。';
+          if (whisperEl && !whisperEl.textContent.trim()) {
+            whisperEl.textContent = '「進房間想歇一會兒了？水母我都幫妳看過了，想躺下或看看窗外都隨妳。」';
+          }
+        } else {
+          if (statusEl && /走進臥室/.test(statusEl.textContent)) {
+            statusEl.textContent = '回到客廳書桌旁翻書，偶爾抬眼看妳';
+          }
+          if (detailEl && /深藍被角/.test(detailEl.textContent)) {
+            detailEl.textContent = '壁爐裡暖橙火光輕輕跳動，他正安靜地待在客廳陪妳。';
+          }
+        }
       }
-      if (detailEl && !detailEl.textContent.includes('被角')) {
-        detailEl.textContent = '他順手替妳理了理深藍被角，又瞄了一眼窗台上的小水母，神態輕鬆地待在房間裡。';
+
+      const chatBadge = document.getElementById('faceChatRoomBadge');
+      if (chatBadge) {
+        chatBadge.textContent = away ? '他暫時出門' : `在${getRoomLabelZh(room)}`;
       }
-    } else {
-      if (statusEl && statusEl.textContent.includes('臥室')) {
-        statusEl.textContent = '回到客廳書桌旁翻書，偶爾抬眼看妳';
-      }
-      if (detailEl && detailEl.textContent.includes('被角')) {
-        detailEl.textContent = '壁爐裡暖橙火光輕輕跳動，他正安靜地待在客廳陪妳。';
-      }
+    } finally {
+      setTimeout(() => {
+        state.isSyncingPresence = false;
+      }, 60);
     }
   }
 
@@ -103,10 +139,10 @@
 
   function escHtml(s) {
     return String(s ?? '')
-      .replace(/&/g, '&')
-      .replace(/</g, '<')
-      .replace(/>/g, '>')
-      .replace(/"/g, '"');
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
 
   function notify(msg) {
@@ -243,7 +279,6 @@ ${userText}`;
 
     modal.innerHTML = `
       <div class="glass-panel rounded-2xl w-full max-w-lg h-[86dvh] max-h-[720px] flex flex-col overflow-hidden">
-        <!-- 頂部標題列 -->
         <div class="px-4 sm:px-5 py-3.5 border-b border-brass/25 bg-espresso/80 flex items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-8 h-8 rounded-full bg-brass/20 border border-brass/50 flex items-center justify-center font-serif text-sm font-semibold text-brass shrink-0">
@@ -268,10 +303,8 @@ ${userText}`;
           </div>
         </div>
 
-        <!-- 對話內容滾動區 -->
         <div id="faceChatViewport" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-5 space-y-4"></div>
 
-        <!-- 底部輸入區 -->
         <div class="p-3.5 sm:p-4 border-t border-brass/20 bg-espresso/75 space-y-2 shrink-0">
           <div class="flex items-end gap-2">
             <textarea id="faceChatInput" rows="2" placeholder="開口跟他說句話，或寫下妳的動作（例如：靠過去把頭枕在他肩上.....）" class="flex-1 rounded-xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-xs sm:text-sm text-parchment placeholder:text-cedar/55 focus:outline-none focus:border-brass resize-none leading-relaxed"></textarea>
@@ -366,7 +399,7 @@ ${userText}`;
 
     const currentRoom = detectCurrentRoom();
     if (roomBadge) {
-      roomBadge.textContent = `在${getRoomLabelZh(currentRoom)}`;
+      roomBadge.textContent = isYanYuAway() ? '他暫時出門' : `在${getRoomLabelZh(currentRoom)}`;
     }
     if (countLbl) {
       countLbl.textContent = `${state.messages.length} 則對話`;
@@ -455,7 +488,7 @@ ${userText}`;
   }
 
   /* -----------------------------------------------------------------------
-     6. 開關介面與跨房間位置監聽
+     6. 開關介面與輕量事件同步（不綁高頻 DOM 觀察器，避免卡頓）
      ----------------------------------------------------------------------- */
   function openFaceChat() {
     injectStyles();
@@ -474,28 +507,46 @@ ${userText}`;
     state.isOpen = false;
   }
 
+  function bindRoomNavigationSync() {
+    const attachOnce = (el, targetRoom) => {
+      if (!el || el.dataset.chatSyncBound) return;
+      el.dataset.chatSyncBound = '1';
+      el.addEventListener('click', () => {
+        setTimeout(() => {
+          state.lastKnownRoom = targetRoom;
+          syncPresenceLocationWithRoom(targetRoom);
+          if (state.isOpen) renderMessages();
+        }, 120);
+      });
+    };
+
+    attachOnce(document.getElementById('hsBedroomArrow'), 'bedroom');
+    attachOnce(document.getElementById('btnBackToLiving'), 'living');
+
+    const compBtn = document.getElementById('btnTopCompanion');
+    if (compBtn && !compBtn.dataset.chatSyncBound) {
+      compBtn.dataset.chatSyncBound = '1';
+      compBtn.addEventListener('click', () => {
+        setTimeout(() => {
+          syncPresenceLocationWithRoom(detectCurrentRoom());
+        }, 60);
+      });
+    }
+  }
+
   window.CabinChat = {
     open: openFaceChat,
-    close: closeFaceChat
+    close: closeFaceChat,
+    syncRoom: syncPresenceLocationWithRoom
   };
 
   window.addEventListener('load', () => {
     injectStyles();
     loadHistory();
     injectHeaderChatButton();
+    bindRoomNavigationSync();
 
-    // 監聽進入/離開臥室與沙發區，即時同步晏聿所在房間位置
-    const observer = new MutationObserver(() => {
-      syncPresenceLocationWithRoom();
-      if (state.isOpen) {
-        const roomBadge = document.getElementById('faceChatRoomBadge');
-        if (roomBadge) roomBadge.textContent = `在${getRoomLabelZh(detectCurrentRoom())}`;
-      }
-    });
-    observer.observe(document.body, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['class']
-    });
+    // 等 bedrooms.js 載入完再補綁一次返回客廳按鈕
+    setTimeout(bindRoomNavigationSync, 400);
   });
 })();
