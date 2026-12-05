@@ -1782,6 +1782,22 @@ ${ctx.promptBlock}`;
       renderPhoneScreen();
       notifyToast('已清空聊天紀錄');
     };
+    body.querySelectorAll('.del-single-msg-btn').forEach(btn => {
+      btn.onclick = async () => {
+        const msgId = btn.dataset.delMsg;
+        if (phoneState.chatDelMsgId !== msgId) {
+          phoneState.chatDelMsgId = msgId;
+          renderPhoneScreen();
+          notifyToast('再點一次「確認刪句」就會刪掉這一句');
+          return;
+        }
+        phoneState.messages = phoneState.messages.filter(x => x.id !== msgId);
+        phoneState.chatDelMsgId = null;
+        await saveChatMessages();
+        renderPhoneScreen();
+        notifyToast('已刪掉那一句訊息');
+      };
+    });
 
     document.getElementById('btnAttachChatPhoto').onclick = () => {
       document.getElementById('phoneChatFileInput').click();
