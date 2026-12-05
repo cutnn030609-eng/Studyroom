@@ -2126,11 +2126,19 @@ ${taskPrompt}` }] }],
       return '在客廳';
     }
 
-    function updatePresenceUI() {
+        function updatePresenceUI() {
+      const hubPres = (window.YANYU_DATA && typeof window.YANYU_DATA.getPresenceState === 'function')
+        ? window.YANYU_DATA.getPresenceState()
+        : null;
       const act = state.currentActivity;
-      if (!act) return;
-      const isPresent = Boolean(act.present);
-      const locLabel = getLocationLabelForActivity(act);
+      if (!hubPres && !act) return;
+
+      const isPresent = hubPres ? Boolean(hubPres.present) : Boolean(act.present);
+      const locLabel = hubPres ? hubPres.label : getLocationLabelForActivity(act);
+      const statusText = hubPres ? hubPres.statusText : act.statusText;
+      const activityDetail = hubPres ? (hubPres.activityDetail || '') : (act.activityDetail || '');
+      const locCode = hubPres ? hubPres.location : (act.location || 'living');
+
       const dotClass = isPresent
         ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.85)]'
         : 'bg-cedar/65';
@@ -2151,22 +2159,22 @@ ${taskPrompt}` }] }],
       }
 
       const statusEl = document.getElementById('companionStatusText');
-      if (statusEl) statusEl.textContent = act.statusText;
+      if (statusEl) statusEl.textContent = statusText;
 
       const detailEl = document.getElementById('companionActivityDetail');
-      if (detailEl) detailEl.textContent = act.activityDetail || '';
+      if (detailEl) detailEl.textContent = activityDetail;
 
       const deskSub = document.getElementById('deskLiveSubtitle');
       if (deskSub) {
         deskSub.textContent = isPresent
-          ? `${locLabel} · ${act.statusText}`
-          : `暫時不在屋裡 · ${act.statusText}`;
+          ? `${locLabel} · ${statusText}`
+          : `暫時不在屋裡 · ${statusText}`;
       }
 
       const replyHint = document.getElementById('replyPresenceHint');
       if (replyHint) {
         replyHint.textContent = isPresent
-          ? '他就在屋裡，壓下紙條很快就會看到並回妳'
+          ? (locCode === 'bedroom' ? '他在臥室陪著，等醒來就會看到紙條' : '他就在屋裡，壓下紙條很快就會看到並回妳')
           : '他暫時出門了，紙條會先壓在鎮紙下等他回來';
       }
 
@@ -2178,9 +2186,16 @@ ${taskPrompt}` }] }],
       }
 
       window.dispatchEvent(new CustomEvent('cabin:presence-change', {
-        detail: { present: isPresent, location: act.location || 'living', activity: act }
+        detail: { present: isPresent, location: locCode, activity: hubPres || act }
       }));
     }
+
+    window.addEventListener('cabin:sleep-change', () => {
+      updatePresenceUI();
+    });
+    window.addEventListener('cabin:user-presence-change', () => {
+      updatePresenceUI();
+    });
 
     function refreshSettingsBrainUI() {
       const apiOn = isApiEnabled();
