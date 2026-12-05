@@ -1,14 +1,16 @@
 /* =========================================================================
    chat.js — 霽初與晏聿的林間小木屋 · 在家面對面劇情聊天模組
    功能：客廳與臥室全屋通用入口、細膩動作與氛圍描寫、
-         在家主動搭話與未讀小金點提示、單則對話刪除與一鍵清空紀錄
+         在家主動搭話與未讀小金點提示、與手機私訊記憶互通、單則刪除與清空
    ========================================================================= */
 (function () {
   'use strict';
 
   const STORAGE = {
     history: 'jichu_cabin_face_chat_v1',
-    unread: 'jichu_cabin_face_chat_unread_v1'
+    unread: 'jichu_cabin_face_chat_unread_v1',
+    faceSync: 'jichu_cabin_recent_face_chat_v1',
+    phoneSync: 'jichu_cabin_recent_phone_chat_v1'
   };
 
   const state = {
@@ -82,6 +84,12 @@
     }
     try {
       localStorage.setItem(STORAGE.history, JSON.stringify(state.messages));
+      const recentSync = state.messages.slice(-6).map(m => ({
+        sender: m.sender,
+        text: m.text || '',
+        ts: m.ts || Date.now()
+      }));
+      localStorage.setItem(STORAGE.faceSync, JSON.stringify(recentSync));
     } catch (e) {}
   }
 
@@ -121,6 +129,14 @@
     if (hub && hub.present === false) {
       return '屋裡這會兒暫時沒有他的身影，桌上留著一點他剛才離開前的痕跡。\n\n（他這會兒出門走動去了，等回來看到妳說的話，應該會順手接一句吧。）';
     }
+
+    try {
+      const phoneRecent = JSON.parse(localStorage.getItem(STORAGE.phoneSync) || '[]');
+      const lastUserPhone = [...phoneRecent].reverse().find(m => m.sender === 'jichu' && m.text);
+      if (lastUserPhone && /湯|喝|吃|餓|宵夜|點心/.test(lastUserPhone.text) && /回來|到家|湯|吃|喝|餓/.test(txt)) {
+        return '他起身往廚房與小爐邊走去，把蓋著保溫蓋的熱湯端過來放在矮桌上，白氣順著杯緣慢慢散開。\n\n「記得妳稍早在手機上說想喝湯.....我算著妳回來的時間先溫好了，趁熱喝吧。」';
+      }
+    } catch (e) {}
 
     if (/水母|豐年蝦|餵/.test(txt)) {
       return isBedroom
