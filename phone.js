@@ -17,6 +17,7 @@
   const KEY_USER_PRESENCE = 'jichu_cabin_user_presence';
   const KEY_UNREAD_LS = 'jichu_cabin_phone_unread_v1';
   const KEY_CAL_SYNC_LS = 'jichu_cabin_calendar_summary_v1';
+  const KEY_PHONE_CHAT_SYNC_LS = 'jichu_cabin_recent_phone_chat_v1';
   const API_CFG_KEY = 'jichu_cabin_api_cfg_v1';
 
   const EXPENSE_CATEGORIES = ['食費', '娛樂', '必須', '固定'];
@@ -219,7 +220,6 @@
       outBadge.classList.toggle('hidden', !unread);
     }
 
-    // 通知其他監聽模組（如 bedrooms.js 原有紅點）
     window.dispatchEvent(new CustomEvent('cabin:phone-unread', {
       detail: { unread }
     }));
@@ -231,7 +231,7 @@
   }
 
   /* =========================================================================
-     2. INDEXEDDB STORAGE & SHARED CALENDAR SUMMARY SYNC
+     2. INDEXEDDB STORAGE & SHARED CALENDAR / CHAT SUMMARY SYNC
      ========================================================================= */
   const phoneDB = {
     open() {
@@ -295,6 +295,17 @@
         tomorrow: tomorrowList,
         updatedAt: Date.now()
       }));
+    } catch (e) {}
+  }
+
+  function syncRecentPhoneChatToSharedHub() {
+    try {
+      const recentSync = phoneState.messages.slice(-6).map(m => ({
+        sender: m.sender,
+        text: m.text || (m.imageData ? '（傳了一張照片）' : ''),
+        ts: m.ts || Date.now()
+      }));
+      localStorage.setItem(KEY_PHONE_CHAT_SYNC_LS, JSON.stringify(recentSync));
     } catch (e) {}
   }
 
@@ -364,6 +375,8 @@
     if (Array.isArray(savedChat)) {
       phoneState.messages = savedChat;
     }
+    syncRecentPhoneChatToSharedHub();
+
     const savedWp = await phoneDB.get(KEY_WALLPAPER);
     if (savedWp && savedWp.type && savedWp.value) {
       phoneState.wallpaper = savedWp;
@@ -384,6 +397,7 @@
     if (phoneState.messages.length > 80) {
       phoneState.messages = phoneState.messages.slice(-80);
     }
+    syncRecentPhoneChatToSharedHub();
     await phoneDB.set(KEY_CHAT, phoneState.messages);
   }
   async function saveWallpaper() { await phoneDB.set(KEY_WALLPAPER, phoneState.wallpaper); }
@@ -571,9 +585,12 @@
         ? `今天也辛苦了，明天還有「${ctx.tomorrowEvents[0].title}」，今晚別再硬撐著滑手機，早點洗漱躺下。`
         : '累了就先靠著歇一會兒，反正今天也沒有非趕不可的事，不用勉強自己撐著。';
     }
-    if (/吃|餓|晚餐|午餐|早餐|宵夜|咖啡|奶茶/.test(txt)) {
+    if (/吃|餓|晚餐|午餐|早餐|宵夜|咖啡|奶茶|湯/.test(txt)) {
       if (ctx.activeNow.length > 0) {
         return `這會兒還在「${ctx.activeNow[0].title}」吧？再忙也記得先墊墊肚子，別空著胃硬扛。`;
+      }
+      if (/湯/.test(txt)) {
+        return '知道了，等妳回來之前我先替妳溫一碗熱湯，路上慢慢走別著急。';
       }
       return '剛好看見妳問吃的——想吃點熱呼呼的，還是隨便買些順口的小點心？別餓過頭了。';
     }
