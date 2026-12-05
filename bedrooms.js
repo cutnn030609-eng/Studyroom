@@ -509,7 +509,7 @@
     }
   }
 
-  function syncAtmosphereFromLivingRoom() {
+   function syncAtmosphereFromLivingRoom() {
     const { timeOfDay, weather } = getLivingRoomState();
     const img = document.getElementById('bedroomBgImg');
     const grade = document.getElementById('bedroomGrade');
@@ -521,42 +521,39 @@
     const lampOn = Boolean(state.lampOn) && !state.isSleeping;
     updateBedroomLampButtonUI();
 
-    if (glow) {
-      glow.style.opacity = lampOn
-        ? (timeOfDay === 'night' || timeOfDay === 'dusk' ? '1' : '0.68')
-        : '0';
-    }
+    if (glow) glow.style.opacity = '0';
 
-    if (timeOfDay === 'morning') {
-      img.style.filter = lampOn
-        ? 'brightness(1.07) contrast(0.99) saturate(1.02)'
-        : 'brightness(1.03) contrast(0.98) saturate(0.98)';
-      grade.style.background = 'linear-gradient(180deg, rgba(185, 212, 222, 0.16), rgba(235, 224, 208, 0.05))';
-      tint.style.background = lampOn ? 'rgba(255, 212, 150, 0.08)' : 'rgba(205, 225, 230, 0.06)';
-    } else if (timeOfDay === 'afternoon') {
-      img.style.filter = lampOn
-        ? 'brightness(1.04) contrast(1.01) saturate(1.04)'
-        : 'brightness(0.98) contrast(1.0) saturate(1.0)';
-      grade.style.background = 'transparent';
-      tint.style.background = lampOn
-        ? 'rgba(255, 210, 145, 0.10)'
-        : (weather === 'breeze' ? 'rgba(255, 224, 175, 0.08)' : 'transparent');
-    } else if (timeOfDay === 'dusk') {
-      img.style.filter = lampOn
-        ? 'brightness(0.96) contrast(1.04) saturate(1.10)'
-        : 'brightness(0.76) contrast(1.05) saturate(1.02)';
-      grade.style.background = lampOn
-        ? 'linear-gradient(180deg, rgba(84, 52, 34, 0.24), rgba(35, 24, 18, 0.20))'
-        : 'linear-gradient(180deg, rgba(98, 58, 40, 0.42), rgba(35, 24, 20, 0.35))';
-      tint.style.background = lampOn ? 'rgba(242, 165, 82, 0.13)' : 'rgba(232, 138, 68, 0.08)';
+    if (lampOn) {
+      // 開燈狀態：整間臥室均勻變亮、帶一層溫柔暖色，看得清大床與玩偶又保留水母缸微光
+      const isNightLike = timeOfDay === 'night' || timeOfDay === 'dusk';
+      img.style.filter = isNightLike
+        ? 'brightness(1.0) contrast(1.01) saturate(1.04)'
+        : 'brightness(1.05) contrast(1.0) saturate(1.02)';
+      grade.style.background = isNightLike
+        ? 'linear-gradient(180deg, rgba(58, 40, 26, 0.16), rgba(38, 26, 18, 0.12))'
+        : 'transparent';
+      tint.style.background = isNightLike
+        ? 'rgba(255, 212, 154, 0.11)'
+        : 'rgba(255, 224, 178, 0.07)';
     } else {
-      img.style.filter = lampOn
-        ? 'brightness(0.88) contrast(1.04) saturate(1.06)'
-        : 'brightness(0.54) contrast(1.1) saturate(0.90)';
-      grade.style.background = lampOn
-        ? 'linear-gradient(180deg, rgba(36, 28, 22, 0.34), rgba(20, 18, 16, 0.28))'
-        : 'linear-gradient(180deg, rgba(16, 22, 38, 0.72), rgba(12, 16, 26, 0.62))';
-      tint.style.background = lampOn ? 'rgba(245, 175, 92, 0.14)' : 'rgba(18, 25, 42, 0.24)';
+      // 關燈或睡覺狀態：整間房間沉入微暗夜色
+      if (timeOfDay === 'morning') {
+        img.style.filter = 'brightness(1.03) contrast(0.98) saturate(0.98)';
+        grade.style.background = 'linear-gradient(180deg, rgba(185, 212, 222, 0.20), rgba(235, 224, 208, 0.06))';
+        tint.style.background = 'rgba(205, 225, 230, 0.06)';
+      } else if (timeOfDay === 'afternoon') {
+        img.style.filter = 'brightness(0.98) contrast(1.0) saturate(1.0)';
+        grade.style.background = 'transparent';
+        tint.style.background = weather === 'breeze' ? 'rgba(255, 224, 175, 0.08)' : 'transparent';
+      } else if (timeOfDay === 'dusk') {
+        img.style.filter = 'brightness(0.76) contrast(1.05) saturate(1.02)';
+        grade.style.background = 'linear-gradient(180deg, rgba(98, 58, 40, 0.42), rgba(35, 24, 20, 0.35))';
+        tint.style.background = 'rgba(232, 138, 68, 0.08)';
+      } else {
+        img.style.filter = 'brightness(0.54) contrast(1.1) saturate(0.90)';
+        grade.style.background = 'linear-gradient(180deg, rgba(16, 22, 38, 0.72), rgba(12, 16, 26, 0.62))';
+        tint.style.background = 'rgba(18, 25, 42, 0.24)';
+      }
     }
   }
 
