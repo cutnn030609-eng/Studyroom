@@ -24,6 +24,13 @@
 
   const EXPENSE_CATEGORIES = ['食費', '娛樂', '必須', '固定'];
 
+  const VIDEO_AMBIENT_TRACKS = [
+    { key: 'fire',  src: './fire.mp3',  label: '壁爐柴火聲' },
+    { key: 'rain',  src: './rain.mp3',  label: '細雨打窗' },
+    { key: 'birds', src: './birds.mp3', label: '林間鳥鳴' },
+    { key: 'pages', src: './pages.mp3', label: '輕柔翻書聲' }
+  ];
+
   const VIDEO_ACTIVITIES = [
     {
       id: 'read',
@@ -230,9 +237,9 @@
     wallpaper: { type: 'preset', value: 'wp-blush' },
 
     // 視訊陪讀狀態
-    yanyuCamPool: [],      // [{ id, imageData, addedAt }]
+    yanyuCamPool: [],
     currentYanyuCamId: null,
-    jichuCamSelf: '',      // base64 dataUrl
+    jichuCamSelf: '',
     vidModalStep: 'closed', // 'closed' | 'activity' | 'duration' | 'album'
     vidSelectedAct: VIDEO_ACTIVITIES[0],
     vidSelectedMin: 25,
@@ -241,7 +248,137 @@
     vidIsRunning: false,
     vidTimerId: null,
     vidDelConfirmId: null,
+    vidAudioPanelOpen: false,
     vidAudioCtx: null
+  };
+
+  /* =========================================================================
+     0. 視訊環境音引擎（支援背景／鎖屏續播；按下暫停或關閉視訊畫面即停止）
+     ========================================================================= */
+  const vidAmbientEngine = {
+    players: {},
+    selected: { fire: false, rain: false, birds: false, pages: false },
+    pausedByUserOrExit: false,
+
+    configureSession() {
+      if ('audioSession' in navigator) {
+        try { navigator.audioSession.type = 'playback'; } catch (e) {}
+      }
+      if ('mediaSession' in navigator) {
+        try {
+          if (typeof MediaMetadata !== 'undefined') {
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: '晏聿的視訊陪讀環境音',
+              artist: '林間小木屋',
+              album: '視訊陪讀',
+              artwork: [{ src: './icon.png', sizes: '512x512', type: 'image/png' }]
+            });
+          }
+          navigator.mediaSession.setActionHandler('play', () => {
+            if (phoneState.isOpen && phoneState.screen === 'video' && !phoneState.vidIsRunning) {
+              this.resumeSelected();
+            }
+          });
+          navigator.mediaSession.setActionHandler('pause', () => {
+            this.stopAll(false);
+          });
+        } catch (e) {}
+      }
+    },
+
+    ensurePlayer(key, src) {
+      if (!this.players[key]) {
+        const audio = new Audio(src);
+        audio.loop = true;
+        audio.preload = 'auto';
+        audio.playsInline = true;
+        audio.volume = 0.45;
+        this.players[key] = audio;
+      }
+      return this.players[key];
+    },
+
+    isOnVideoActiveScreen() {
+      return Boolean(phoneState.isOpen && phoneState.screen === 'video');
+    },
+
+    async toggleTrack(key, src, label) {
+      this.configureSession();
+      const next = !this.selected[key];
+      this.selected[key] = next;
+
+      const audio = this.ensurePlayer(key, src);
+      if (next) {
+        this.pausedByUserOrExit = false;
+        try {
+          await audio.play();
+          if ('mediaSession' in navigator) {
+            try { navigator.mediaSession.playbackState = 'playing'; } catch (e) {}
+          }
+        } catch (err) {
+          this.selected[key] = false;
+          notifyToast(`無法播放「${label}」，請確認 ${src.replace('./', '')} 已在同目錄`);
+        }
+      } else {
+        audio.pause();
+        if (!this.hasAnySelected()) {
+          if ('mediaSession' in navigator) {
+            try { navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
+          }
+        }
+      }
+
+      if (this.isOnVideoActiveScreen()) {
+        renderPhoneScreen();
+      }
+    },
+
+    stopAll(clearSelection = false) {
+      Object.entries(this.players).forEach(([k, audio]) => {
+        if (audio) {
+          try { audio.pause(); } catch (e) {}
+        }
+        if (clearSelection) {
+          this.selected[k] = false;
+        }
+      });
+      if (!clearSelection) {
+        this.pausedByUserOrExit = true;
+      }
+      if ('mediaSession' in navigator) {
+        try { navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
+      }
+    },
+
+    async resumeSelected() {
+      if (!this.isOnVideoActiveScreen()) return;
+      this.configureSession();
+      this.pausedByUserOrExit = false;
+      let startedAny = false;
+      for (const tr of VIDEO_AMBIENT_TRACKS) {
+        if (this.selected[tr.key]) {
+          const audio = this.ensurePlayer(tr.key, tr.src);
+          try {
+            await audio.play();
+            startedAny = true;
+          } catch (e) {}
+        }
+      }
+      if (startedAny && 'mediaSession' in navigator) {
+        try { navigator.mediaSession.playbackState = 'playing'; } catch (e) {}
+      }
+    },
+
+    hasAnySelected() {
+      return Object.values(this.selected).some(Boolean);
+    },
+
+    isAnyPlaying() {
+      return Object.entries(this.selected).some(([k, on]) => {
+        const p = this.players[k];
+        return Boolean(on && p && !p.paused);
+      });
+    }
   };
 
   /* =========================================================================
@@ -1099,8 +1236,13 @@ ${ctx.promptBlock}`;
     document.getElementById('btnClosePinkPhone').onclick = closePhoneModal;
     document.getElementById('btnPhoneHomeBar').onclick = () => {
       if (phoneState.screen !== 'home') {
+        if (phoneState.screen === 'video') {
+          vidAmbientEngine.stopAll(false);
+        }
         phoneState.screen = 'home';
         phoneState.vidModalStep = 'closed';
+        phoneState.vidAudioPanelOpen = false;
+        emitVideoStudyChange();
         renderPhoneScreen();
       } else {
         closePhoneModal();
@@ -1147,7 +1289,6 @@ ${ctx.promptBlock}`;
       }
     });
 
-    // 批量匯入晏聿視訊照片庫
     document.getElementById('phoneYanyuCamPoolInput').addEventListener('change', async e => {
       const files = Array.from(e.target.files || []);
       e.target.value = '';
@@ -1173,7 +1314,6 @@ ${ctx.promptBlock}`;
       }
     });
 
-    // 更換霽初自己的視訊畫面
     document.getElementById('phoneJichuCamSelfInput').addEventListener('change', async e => {
       const file = e.target.files[0];
       e.target.value = '';
@@ -1271,9 +1411,9 @@ ${ctx.promptBlock}`;
 
   function enterVideoStudyScreen() {
     phoneState.screen = 'video';
-    // 每次點開視訊陪讀，從晏聿相簿裡隨機抽一張
     pickRandomYanyuCamPhoto(true);
     phoneState.vidDelConfirmId = null;
+    phoneState.vidAudioPanelOpen = false;
     if (!phoneState.vidIsRunning && phoneState.vidElapsedSec === 0) {
       phoneState.vidModalStep = 'activity';
     } else {
@@ -1293,6 +1433,7 @@ ${ctx.promptBlock}`;
       if (targetScreen === 'video') {
         enterVideoStudyScreen();
       } else {
+        if (phoneState.screen === 'video') vidAmbientEngine.stopAll(false);
         phoneState.screen = targetScreen;
       }
     }
@@ -1310,7 +1451,11 @@ ${ctx.promptBlock}`;
   }
 
   function closePhoneModal() {
+    if (phoneState.screen === 'video') {
+      vidAmbientEngine.stopAll(false);
+    }
     phoneState.isOpen = false;
+    phoneState.vidAudioPanelOpen = false;
     const m = document.getElementById('jichuPhoneModal');
     if (m) {
       m.classList.add('hidden');
@@ -1684,7 +1829,7 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     9.5 APP 1.5: VIDEO CALL STUDY / COMPANION (視訊陪讀 · 上下雙鏡頭)
+     9.5 APP 1.5: VIDEO CALL STUDY / COMPANION (視訊陪讀 · 上下雙鏡頭 + 環境音)
      ========================================================================= */
   function stopVideoStudyTimer() {
     if (phoneState.vidTimerId) {
@@ -1705,6 +1850,10 @@ ${ctx.promptBlock}`;
     emitVideoStudyChange();
     renderPhoneScreen();
     notifyToast(phoneState.vidSelectedAct.startWhisper);
+
+    if (vidAmbientEngine.hasAnySelected()) {
+      vidAmbientEngine.resumeSelected();
+    }
 
     phoneState.vidTimerId = setInterval(() => {
       if (!phoneState.vidIsRunning) return;
@@ -1744,6 +1893,8 @@ ${ctx.promptBlock}`;
       ? '再一輪'
       : (phoneState.vidIsRunning ? '暫停' : '繼續');
 
+    const anyAudioOn = vidAmbientEngine.isAnyPlaying();
+
     const modalCardCls = isDark
       ? 'bg-[#281b20]/96 border border-[#543742] text-[#f8eaee]'
       : 'bg-[#fff9fb]/96 border border-[#e8c3ce] text-[#36262b]';
@@ -1752,21 +1903,31 @@ ${ctx.promptBlock}`;
     body.innerHTML = `
       <div class="relative flex-1 flex flex-col bg-[#140e11] text-[#f8eaee] overflow-hidden rounded-t-3xl">
         <!-- 頂部懸浮視訊狀態列 -->
-        <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
-          <button id="btnBackHomeFromVideo" type="button" class="pointer-events-auto px-3 py-1.5 rounded-full bg-black/52 hover:bg-black/70 backdrop-blur-md border border-white/15 text-xs text-white flex items-center gap-1 transition shrink-0">
+        <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-1.5 pointer-events-none">
+          <button id="btnBackHomeFromVideo" type="button" class="pointer-events-auto px-2.5 py-1.5 rounded-full bg-black/52 hover:bg-black/70 backdrop-blur-md border border-white/15 text-xs text-white flex items-center gap-0.5 transition shrink-0">
             <span>‹</span><span>桌面</span>
           </button>
 
           <!-- 中上方活動與倒數計時膠囊 -->
-          <div class="pointer-events-auto px-3.5 py-1.5 rounded-full bg-black/58 backdrop-blur-md border border-[#f2a3b8]/45 flex items-center gap-2 shadow-lg">
-            <span class="text-xs">${act.icon}</span>
-            <span class="font-serif text-xs text-[#f7dce3]">${escHtml(act.label)}</span>
-            <span id="vidStudyCountdownText" class="font-serif text-sm font-bold tabular-nums text-[#ffd5e1]">${timeDisplay}</span>
+          <div class="pointer-events-auto px-3 py-1.5 rounded-full bg-black/58 backdrop-blur-md border border-[#f2a3b8]/45 flex items-center gap-1.5 shadow-lg min-w-0">
+            <span class="text-xs shrink-0">${act.icon}</span>
+            <span class="font-serif text-[11px] text-[#f7dce3] truncate">${escHtml(act.label)}</span>
+            <span id="vidStudyCountdownText" class="font-serif text-xs sm:text-sm font-bold tabular-nums text-[#ffd5e1] shrink-0">${timeDisplay}</span>
           </div>
 
-          <button id="btnOpenYanyuCamAlbum" type="button" class="pointer-events-auto px-2.5 py-1.5 rounded-full bg-black/52 hover:bg-black/70 backdrop-blur-md border border-white/15 text-[11px] text-[#f7dce3] transition shrink-0" title="管理晏聿視訊照片庫">
-            相簿 (${phoneState.yanyuCamPool.length})
-          </button>
+          <div class="pointer-events-auto flex items-center gap-1.5 shrink-0">
+            <button id="btnToggleVidAudioPanel" type="button" class="px-2.5 py-1.5 rounded-full backdrop-blur-md border text-xs transition flex items-center gap-1 ${
+              anyAudioOn
+                ? 'bg-[#cf7b91]/45 border-[#f7b5c6] text-white'
+                : 'bg-black/52 hover:bg-black/70 border-white/15 text-[#f7dce3]'
+            }" title="視訊環境音" aria-label="視訊環境音">
+              <span class="${anyAudioOn ? 'text-[#ffd5e1]' : ''}">♫</span>
+            </button>
+
+            <button id="btnOpenYanyuCamAlbum" type="button" class="px-2.5 py-1.5 rounded-full bg-black/52 hover:bg-black/70 backdrop-blur-md border border-white/15 text-[11px] text-[#f7dce3] transition" title="管理晏聿視訊照片庫">
+              相簿 (${phoneState.yanyuCamPool.length})
+            </button>
+          </div>
         </div>
 
         <!-- 上半部：晏聿的鏡頭畫面（隨機抽取） -->
@@ -1787,7 +1948,6 @@ ${ctx.promptBlock}`;
             </div>
           `}
 
-          <!-- 左下角 LIVE 標籤與右側隨機換一張按鈕 -->
           <div class="absolute bottom-2.5 left-3 right-3 z-10 flex items-center justify-between">
             <span class="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-sm border border-white/15 text-[10px] text-white/95 flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -1817,7 +1977,6 @@ ${ctx.promptBlock}`;
             </div>
           `}
 
-          <!-- 左上角標籤與右上角換自己照片按鈕 -->
           <div class="absolute top-2.5 left-3 right-3 z-10 flex items-center justify-between">
             <span class="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-sm border border-white/15 text-[10px] text-white/90 font-serif">
               霽初（我方鏡頭）
@@ -1827,7 +1986,6 @@ ${ctx.promptBlock}`;
             </button>
           </div>
 
-          <!-- 底部雙按鈕：重選 ＋ 暫停／繼續（對齊 reading.js） -->
           <div class="absolute bottom-3 left-4 right-4 z-20 grid grid-cols-2 gap-2.5">
             <button id="btnVidChangeActivity" type="button" class="py-2.5 px-3 rounded-2xl bg-black/62 hover:bg-black/78 backdrop-blur-md border border-white/20 text-xs font-serif font-medium text-white transition shadow-lg">
               重選
@@ -1837,6 +1995,34 @@ ${ctx.promptBlock}`;
             </button>
           </div>
         </div>
+
+        <!-- 視訊環境音小面板（連到 fire.mp3 / rain.mp3 / birds.mp3 / pages.mp3） -->
+        ${phoneState.vidAudioPanelOpen ? `
+          <div id="vidAudioPopover" class="absolute top-14 right-3 z-30 w-60 rounded-2xl ${modalCardCls} p-3.5 shadow-2xl space-y-2.5">
+            <div class="flex items-center justify-between border-b border-current/10 pb-2">
+              <div>
+                <span class="font-serif text-xs font-semibold block">視訊環境音</span>
+                <span class="text-[10px] ${subTone}">支援背景／鎖屏續播；暫停或離開視訊即關</span>
+              </div>
+              <button id="btnCloseVidAudioPopover" type="button" class="text-xs ${subTone}">✕</button>
+            </div>
+            <div class="space-y-1.5">
+              ${VIDEO_AMBIENT_TRACKS.map(tr => {
+                const active = Boolean(vidAmbientEngine.selected[tr.key] && !vidAmbientEngine.pausedByUserOrExit);
+                return `
+                  <button type="button" data-vtrack="${tr.key}" data-vsrc="${tr.src}" data-vlabel="${tr.label}" class="vid-ambient-item w-full px-3 py-2 rounded-xl border text-xs flex items-center justify-between transition ${
+                    active
+                      ? 'bg-[#cf7b91] border-[#f7b5c6] text-white font-semibold'
+                      : (isDark ? 'bg-black/30 border-white/10 text-[#f8eaee] hover:bg-white/10' : 'bg-white border-[#ecd0d8] text-[#36262b] hover:bg-[#fcebf0]')
+                  }">
+                    <span>${tr.label}</span>
+                    <span class="text-[10px]">${active ? '播放中' : '開啟'}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
 
         <!-- 彈窗層：活動選擇 / 時間選擇 / 晏聿相簿管理 -->
         ${phoneState.vidModalStep !== 'closed' ? `
@@ -1918,14 +2104,36 @@ ${ctx.promptBlock}`;
     `;
 
     document.getElementById('btnBackHomeFromVideo').onclick = () => {
+      vidAmbientEngine.stopAll(false);
       phoneState.screen = 'home';
       phoneState.vidModalStep = 'closed';
+      phoneState.vidAudioPanelOpen = false;
       emitVideoStudyChange();
       renderPhoneScreen();
     };
 
+    document.getElementById('btnToggleVidAudioPanel').onclick = () => {
+      phoneState.vidAudioPanelOpen = !phoneState.vidAudioPanelOpen;
+      renderPhoneScreen();
+    };
+
+    const closeAudioPopBtn = document.getElementById('btnCloseVidAudioPopover');
+    if (closeAudioPopBtn) {
+      closeAudioPopBtn.onclick = () => {
+        phoneState.vidAudioPanelOpen = false;
+        renderPhoneScreen();
+      };
+    }
+
+    body.querySelectorAll('.vid-ambient-item').forEach(btn => {
+      btn.onclick = () => {
+        vidAmbientEngine.toggleTrack(btn.dataset.vtrack, btn.dataset.vsrc, btn.dataset.vlabel);
+      };
+    });
+
     document.getElementById('btnOpenYanyuCamAlbum').onclick = () => {
       phoneState.vidModalStep = 'album';
+      phoneState.vidAudioPanelOpen = false;
       phoneState.vidDelConfirmId = null;
       renderPhoneScreen();
     };
@@ -1954,6 +2162,7 @@ ${ctx.promptBlock}`;
     document.getElementById('btnVidChangeActivity').onclick = () => {
       stopVideoStudyTimer();
       emitVideoStudyChange();
+      phoneState.vidAudioPanelOpen = false;
       phoneState.vidModalStep = 'activity';
       renderPhoneScreen();
     };
@@ -1963,7 +2172,13 @@ ${ctx.promptBlock}`;
         startVideoStudySession(phoneState.vidSelectedMin);
         return;
       }
-      phoneState.vidIsRunning = !phoneState.vidIsRunning;
+      const nextRunning = !phoneState.vidIsRunning;
+      phoneState.vidIsRunning = nextRunning;
+      if (!nextRunning) {
+        vidAmbientEngine.stopAll(false);
+      } else if (vidAmbientEngine.hasAnySelected()) {
+        vidAmbientEngine.resumeSelected();
+      }
       emitVideoStudyChange();
       renderPhoneScreen();
     };
