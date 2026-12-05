@@ -563,6 +563,16 @@
       renderMessages();
 
       const replyText = await generateSceneReply(userMsg, scene);
+             if (/一起睡|去睡覺|陪我睡|晚安/.test(txt) && scene !== 'date') {
+        try {
+          localStorage.setItem('jichu_cabin_sleep_state', JSON.stringify({
+            isSleeping: true,
+            sleepSince: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          }));
+          window.dispatchEvent(new CustomEvent('cabin:sleep-change', { detail: { isSleeping: true } }));
+        } catch (e) {}
+      }
       state.messages.push({
         id: 'fc-' + Date.now() + '-y',
         sender: 'yanyu',
