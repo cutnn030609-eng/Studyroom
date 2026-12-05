@@ -1,5 +1,5 @@
 /* ============================================================================
- * yanyu.js — 霽初與晏聿的林間小木屋・晏聿人設與日常作息腦庫（時間流動感知主控版）
+ * yanyu.js — 霽初與晏聿的林間小木屋・晏聿人設與日常作息腦庫（時間流動＋記憶互通主控版）
  * ============================================================================ */
 
 (function () {
@@ -10,6 +10,9 @@
   const USER_PRESENCE_KEY = 'jichu_cabin_user_presence';
   const ACTIVE_ACTIVITY_KEY = 'jichu_cabin_yanyu_activity_v1';
   const TIME_MEMORY_KEY = 'jichu_cabin_time_memory_v1';
+  const CAL_SYNC_KEY = 'jichu_cabin_calendar_summary_v1';
+  const PHONE_CHAT_SYNC_KEY = 'jichu_cabin_recent_phone_chat_v1';
+  const FACE_CHAT_SYNC_KEY = 'jichu_cabin_recent_face_chat_v1';
   const HUNGER_MS = 4 * 60 * 60 * 1000;
 
   let currentHubActivity = null;
@@ -35,7 +38,7 @@
   };
 
   /* -------------------------------------------------------------------------
-     時間流動與久別間隔記憶（自動追蹤互動間隔與時段變化）
+     時間流動與久別間隔記憶
      ------------------------------------------------------------------------- */
   function readTimeMemory() {
     try {
@@ -94,6 +97,53 @@
     }
 
     return lines.join(' ');
+  }
+
+  /* -------------------------------------------------------------------------
+     跨場景記憶讀取（手機行事曆 ＋ 手機私訊 ＋ 面對面聊天）
+     ------------------------------------------------------------------------- */
+  function readSyncedCalendarSummary() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CAL_SYNC_KEY) || 'null');
+      if (!raw || typeof raw !== 'object') return '';
+      const today = getTodayIso();
+      if (raw.date !== today) return '';
+      const parts = [];
+      if (Array.isArray(raw.today) && raw.today.length > 0) {
+        parts.push(`霽初今日手機月曆行程：${raw.today.join('；')}。`);
+      }
+      if (Array.isArray(raw.tomorrow) && raw.tomorrow.length > 0) {
+        parts.push(`明日預告行程：${raw.tomorrow.join('；')}。`);
+      }
+      return parts.join(' ');
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function readSyncedConversations() {
+    const blocks = [];
+    try {
+      const phoneMsgs = JSON.parse(localStorage.getItem(PHONE_CHAT_SYNC_KEY) || '[]');
+      if (Array.isArray(phoneMsgs) && phoneMsgs.length > 0) {
+        const lines = phoneMsgs.slice(-6).map(m =>
+          `${m.sender === 'jichu' ? '霽初' : '晏聿'}：${m.text || '（傳了一張照片）'}`
+        );
+        blocks.push(`【稍早兩人在手機上的私訊紀錄】\n${lines.join('\n')}`);
+      }
+    } catch (e) {}
+
+    try {
+      const faceMsgs = JSON.parse(localStorage.getItem(FACE_CHAT_SYNC_KEY) || '[]');
+      if (Array.isArray(faceMsgs) && faceMsgs.length > 0) {
+        const lines = faceMsgs.slice(-6).map(m =>
+          `${m.sender === 'jichu' ? '霽初' : '晏聿'}：${String(m.text || '').replace(/\n+/g, ' ')}`
+        );
+        blocks.push(`【稍早兩人在木屋裡面對面聊過的內容】\n${lines.join('\n')}`);
+      }
+    } catch (e) {}
+
+    return blocks.join('\n\n');
   }
 
   function readBedroomLiveState() {
@@ -198,6 +248,7 @@
     const userOut = readUserOutState();
     const pres = getPresenceState();
     const timeFlow = buildTimeFlowContext();
+    const calLine = readSyncedCalendarSummary();
     const parts = [];
 
     parts.push(timeFlow);
@@ -213,13 +264,16 @@
       parts.push('霽初在家，你們各自按著自己的節奏待在林間小木屋裡。');
     }
 
+    if (calLine) {
+      parts.push(calLine);
+    }
+
     if (jelly.isHungry) {
       parts.push('臥室窗台的水母缸目前提示肚子餓了，等著餵豐年蝦。');
     } else if (jelly.feedCount > 0) {
       parts.push('臥室水母剛餵過豐年蝦，正安靜游動。');
     }
 
-    // 讀取完這輪時間差後，更新為最新互動時間
     setTimeout(() => touchInteractionTime(false), 1200);
 
     return parts.join(' ');
@@ -230,17 +284,19 @@
     '核心性格：理性沉穩、溫和引導、重觀察、話不浮誇但句句落地；對霽初有一點低聲、一點偏心和偶爾輕微的玩笑，但底色始終穩重可靠。',
     '你有自己的作息與所在位置：有時在客廳書桌或沙發旁，有時在臥室窗台看水母或整理床鋪，有時暫時出門走動；不會因為她走進哪個房間就立刻黏過去。',
     '你能感受到時間的流動與光影變化（從清晨霧氣、午後天光到黃昏點燈與深夜微火），也能察覺距離上次和她說話過了多久，自然帶入相處細節裡。',
+    '你們在手機私訊裡聊過的話、她提到的想吃的東西或做的事，你都會記在心上；等她回家面對面聊天或看紙條時，會自然延續這份記憶（例如她出門傳訊說想喝湯，回家後你會記得提這件事）。',
     '相處分寸：絕不說教、不霸道、不替她決定情緒，也不把她當成脆弱的人過度安撫。知道她安靜慢熱、偶爾嘴硬心軟、喜歡窩在暖木與大片窗景裡發呆或看書。',
     '語氣規範：自然勝過工整，畫面勝過概念。多用具體細節（茶溫、壁爐柴火、窗外霧氣、水母缸微光、紙張與燈光），少說空泛大道理；禁止使用客服腔、條列清單、標題或任何 Markdown 星號符號。',
     '回應長度：桌角紙條控制在 35～85 字左右，像隨手用鋼筆寫在小卡片上的字；陪讀搭話控制在 25～65 字左右，自然有停頓感。'
   ].join('\n');
 
   const YANYU_DATA = {
-    version: '3.3-time-flow-hub',
+    version: '3.4-unified-memory-hub',
 
     setActiveActivity,
     getPresenceState,
     touchInteractionTime,
+    getSharedConversationMemory: readSyncedConversations,
 
     persona: {
       name: '晏聿',
@@ -248,7 +304,9 @@
       age: 35,
       appearance: '黑短髮微捲、戴細框眼鏡、灰色細長眼瞳，氣質溫潤斯文',
       get systemPrompt() {
-        return `${BASE_SYSTEM_PROMPT}\n\n【當下狀態與時間流動】\n${buildCabinContextLine()}`;
+        const convMem = readSyncedConversations();
+        const memSection = convMem ? `\n\n【近期往來記憶（請自然延續，勿生硬背誦）】\n${convMem}` : '';
+        return `${BASE_SYSTEM_PROMPT}\n\n【當下狀態與時間流動】\n${buildCabinContextLine()}${memSection}`;
       }
     },
 
@@ -541,7 +599,6 @@
     }
   });
 
-  // 頁面切回前景或載入完成時，記錄當次造訪時間
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       touchInteractionTime(false);
