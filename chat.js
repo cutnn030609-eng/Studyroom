@@ -1,7 +1,7 @@
 /* =========================================================================
    chat.js — 霽初與晏聿的林間小木屋 · 在家面對面劇情聊天模組
-   功能：客廳與臥室全屋通用入口、安全同步客廳/臥室位置、細膩動作與氛圍描寫、
-         單則對話刪除與一鍵清空紀錄
+   功能：客廳與臥室全屋通用入口、細膩動作與氛圍描寫、
+         單則對話刪除與一鍵清空紀錄（不干擾晏聿獨立作息文案）
    ========================================================================= */
 (function () {
   'use strict';
@@ -15,14 +15,9 @@
     messages: [],
     isTyping: false,
     deleteConfirmId: null,
-    clearAllConfirm: false,
-    lastKnownRoom: 'living',
-    isSyncingPresence: false
+    clearAllConfirm: false
   };
 
-  /* -----------------------------------------------------------------------
-     1. 偵測當前所在房間（客廳 / 臥室）並安全同步晏聿位置
-     ----------------------------------------------------------------------- */
   function detectCurrentRoom() {
     const bd = document.getElementById('bedroomOverlay');
     if (bd && bd.classList.contains('open')) return 'bedroom';
@@ -33,87 +28,21 @@
     return room === 'bedroom' ? '臥室' : '客廳';
   }
 
-  function isYanYuAway() {
+  function getYanYuCurrentLocationLabel() {
     const badge = document.getElementById('companionPresenceBadge');
     const statusEl = document.getElementById('companionStatusText');
     const badgeTxt = badge ? badge.textContent.trim() : '';
     const statusTxt = statusEl ? statusEl.textContent.trim() : '';
 
-    if (badgeTxt.includes('出門')) return true;
-    if (/去屋後|步道|採買|散步|出門|不在屋裡/.test(statusTxt)) return true;
-    return false;
-  }
-
-  function syncPresenceLocationWithRoom(forceRoom) {
-    if (state.isSyncingPresence) return;
-    state.isSyncingPresence = true;
-
-    try {
-      const room = forceRoom || detectCurrentRoom();
-      const away = isYanYuAway();
-      const badge = document.getElementById('companionPresenceBadge');
-      const statusEl = document.getElementById('companionStatusText');
-      const detailEl = document.getElementById('companionActivityDetail');
-      const whisperEl = document.getElementById('companionWhisper');
-      const topDot = document.getElementById('topPresenceDot');
-      const cmpDot = document.getElementById('companionPresenceDot');
-
-      if (away) {
-        if (topDot) topDot.className = 'absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full border border-espresso bg-cedar/65';
-        if (cmpDot) cmpDot.className = 'absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border border-espresso bg-cedar/65';
-        if (badge) {
-          badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-cedar';
-          badge.textContent = '暫時出門';
-        }
-        if (statusEl && /走進臥室|在房間/.test(statusEl.textContent)) {
-          statusEl.textContent = '暫時出門走動，晚一點會回小木屋';
-        }
-        if (detailEl && /深藍被角|待在房間裡/.test(detailEl.textContent)) {
-          detailEl.textContent = '木屋裡暫時只有妳一個人，壁爐與燈火留著等他回來。';
-        }
-        if (whisperEl && /進房間想歇一會兒/.test(whisperEl.textContent)) {
-          whisperEl.textContent = '（屋裡安靜下來，他這會兒暫時不在身邊，等回來再一起歇著吧。）';
-        }
-      } else {
-        const greenDot = 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.85)]';
-        if (topDot) topDot.className = `absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full border border-espresso ${greenDot}`;
-        if (cmpDot) cmpDot.className = `absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border border-espresso ${greenDot}`;
-
-        if (badge) {
-          badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-sage/35 border border-sage/70 text-parchment';
-          badge.textContent = room === 'bedroom' ? '在臥室' : '在客廳';
-        }
-
-        if (room === 'bedroom') {
-          if (statusEl) statusEl.textContent = '跟著妳走進臥室，正靠在床邊或窗台水母缸旁陪妳';
-          if (detailEl) detailEl.textContent = '他順手替妳理了理深藍被角，又瞄了一眼窗台上的小水母，神態輕鬆地待在房間裡。';
-          if (whisperEl && !whisperEl.textContent.trim()) {
-            whisperEl.textContent = '「進房間想歇一會兒了？水母我都幫妳看過了，想躺下或看看窗外都隨妳。」';
-          }
-        } else {
-          if (statusEl && /走進臥室/.test(statusEl.textContent)) {
-            statusEl.textContent = '回到客廳書桌旁翻書，偶爾抬眼看妳';
-          }
-          if (detailEl && /深藍被角/.test(detailEl.textContent)) {
-            detailEl.textContent = '壁爐裡暖橙火光輕輕跳動，他正安靜地待在客廳陪妳。';
-          }
-        }
-      }
-
-      const chatBadge = document.getElementById('faceChatRoomBadge');
-      if (chatBadge) {
-        chatBadge.textContent = away ? '他暫時出門' : `在${getRoomLabelZh(room)}`;
-      }
-    } finally {
-      setTimeout(() => {
-        state.isSyncingPresence = false;
-      }, 60);
+    if (badgeTxt.includes('出門') || /走進|步道|採買|散步|出門|不在屋裡/.test(statusTxt)) {
+      return '暫時出門';
     }
+    if (/臥室|水母缸|床頭|被褥/.test(statusTxt)) {
+      return '在臥室';
+    }
+    return '在客廳';
   }
 
-  /* -----------------------------------------------------------------------
-     2. 紀錄讀寫與時間格式
-     ----------------------------------------------------------------------- */
   function loadHistory() {
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE.history) || '[]');
@@ -151,9 +80,6 @@
     }
   }
 
-  /* -----------------------------------------------------------------------
-     3. 面對面劇情回覆引擎（支援離線細膩劇情 + Gemini API）
-     ----------------------------------------------------------------------- */
   function buildOfflineSceneReply(userText, room) {
     const txt = (userText || '').trim();
     const isBedroom = room === 'bedroom';
@@ -197,7 +123,7 @@
           `${m.sender === 'jichu' ? '霽初' : '晏聿'}：${m.text}`
         ).join('\n');
 
-        const prompt = `現在你們兩個人「面對面」一起待在林間小木屋的【${roomName}】裡（不是用手機傳訊息，而是人就在彼此身邊）。
+        const prompt = `現在你們兩個人「面對面」一起待在林間小木屋的【${roomName}】裡。
 請用晏聿的視角與口吻回覆霽初剛才說的話或做的動作。
 【格式與文風要求】
 1. 總字數約 90～180 字，分成 2 到 3 個短段落，段落之間空一行。
@@ -219,9 +145,6 @@ ${userText}`;
     return buildOfflineSceneReply(userText, room);
   }
 
-  /* -----------------------------------------------------------------------
-     4. 樣式與 DOM 建立（全屋通用頂部按鈕 + 面對面劇情聊天面板）
-     ----------------------------------------------------------------------- */
   function injectStyles() {
     if (document.getElementById('cabin-face-chat-styles')) return;
     const style = document.createElement('style');
@@ -242,10 +165,6 @@ ${userText}`;
       #faceChatModal.open {
         display: flex;
       }
-      .face-chat-msg-card {
-        position: relative;
-        transition: border-color 0.2s ease, background 0.2s ease;
-      }
     `;
     document.head.appendChild(style);
   }
@@ -257,7 +176,7 @@ ${userText}`;
     const btn = document.createElement('button');
     btn.id = 'btnTopFaceChat';
     btn.className = 'glass-pill rounded-full w-9 h-9 flex items-center justify-center text-parchment hover:bg-brass/15 transition relative';
-    btn.title = '跟屋裡的晏聿面對面聊天（含劇情描寫）';
+    btn.title = '跟晏聿面對面聊天（含劇情描寫）';
     btn.setAttribute('aria-label', '跟晏聿面對面說話');
     btn.innerHTML = `
       <svg class="w-4 h-4 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -387,9 +306,6 @@ ${userText}`;
     });
   }
 
-  /* -----------------------------------------------------------------------
-     5. 渲染對話泡泡與單則刪除邏輯
-     ----------------------------------------------------------------------- */
   function renderMessages() {
     const vp = document.getElementById('faceChatViewport');
     const countLbl = document.getElementById('faceChatCountLabel');
@@ -397,9 +313,9 @@ ${userText}`;
     const roomBadge = document.getElementById('faceChatRoomBadge');
     if (!vp) return;
 
-    const currentRoom = detectCurrentRoom();
+    const yanyuLoc = getYanYuCurrentLocationLabel();
     if (roomBadge) {
-      roomBadge.textContent = isYanYuAway() ? '他暫時出門' : `在${getRoomLabelZh(currentRoom)}`;
+      roomBadge.textContent = yanyuLoc;
     }
     if (countLbl) {
       countLbl.textContent = `${state.messages.length} 則對話`;
@@ -412,7 +328,7 @@ ${userText}`;
     if (state.messages.length === 0 && !state.isTyping) {
       vp.innerHTML = `
         <div class="h-full flex flex-col items-center justify-center text-center px-6 py-10 space-y-2.5">
-          <p class="font-serif text-sm text-parchment/90">現在你們正待在${getRoomLabelZh(currentRoom)}裡</p>
+          <p class="font-serif text-sm text-parchment/90">晏聿目前：${yanyuLoc}</p>
           <p class="text-xs text-cedar leading-relaxed">
             跟手機私訊不同，這裡是面對面的相處空間。可以直接開口跟他說話，也可以加上動作或神態描寫。
           </p>
@@ -427,7 +343,7 @@ ${userText}`;
 
       if (m.sender === 'yanyu') {
         return `
-          <div class="face-chat-msg-card rounded-2xl bg-black/32 border border-brass/25 p-4 space-y-2">
+          <div class="rounded-2xl bg-black/32 border border-brass/25 p-4 space-y-2">
             <div class="flex items-center justify-between gap-2 text-[11px] text-cedar">
               <div class="flex items-center gap-2">
                 <span class="font-serif font-semibold text-brass">晏聿</span>
@@ -445,7 +361,7 @@ ${userText}`;
         `;
       } else {
         return `
-          <div class="face-chat-msg-card rounded-2xl bg-brass/12 border border-brass/35 p-3.5 ml-6 sm:ml-10 space-y-1.5">
+          <div class="rounded-2xl bg-brass/12 border border-brass/35 p-3.5 ml-6 sm:ml-10 space-y-1.5">
             <div class="flex items-center justify-between gap-2 text-[11px] text-cedar">
               <div class="flex items-center gap-2">
                 <span class="font-serif font-semibold text-parchment">霽初</span>
@@ -487,13 +403,9 @@ ${userText}`;
     vp.scrollTop = vp.scrollHeight;
   }
 
-  /* -----------------------------------------------------------------------
-     6. 開關介面與輕量事件同步（不綁高頻 DOM 觀察器，避免卡頓）
-     ----------------------------------------------------------------------- */
   function openFaceChat() {
     injectStyles();
     buildChatModalDOM();
-    syncPresenceLocationWithRoom();
     state.isOpen = true;
     state.deleteConfirmId = null;
     state.clearAllConfirm = false;
@@ -507,46 +419,14 @@ ${userText}`;
     state.isOpen = false;
   }
 
-  function bindRoomNavigationSync() {
-    const attachOnce = (el, targetRoom) => {
-      if (!el || el.dataset.chatSyncBound) return;
-      el.dataset.chatSyncBound = '1';
-      el.addEventListener('click', () => {
-        setTimeout(() => {
-          state.lastKnownRoom = targetRoom;
-          syncPresenceLocationWithRoom(targetRoom);
-          if (state.isOpen) renderMessages();
-        }, 120);
-      });
-    };
-
-    attachOnce(document.getElementById('hsBedroomArrow'), 'bedroom');
-    attachOnce(document.getElementById('btnBackToLiving'), 'living');
-
-    const compBtn = document.getElementById('btnTopCompanion');
-    if (compBtn && !compBtn.dataset.chatSyncBound) {
-      compBtn.dataset.chatSyncBound = '1';
-      compBtn.addEventListener('click', () => {
-        setTimeout(() => {
-          syncPresenceLocationWithRoom(detectCurrentRoom());
-        }, 60);
-      });
-    }
-  }
-
   window.CabinChat = {
     open: openFaceChat,
-    close: closeFaceChat,
-    syncRoom: syncPresenceLocationWithRoom
+    close: closeFaceChat
   };
 
   window.addEventListener('load', () => {
     injectStyles();
     loadHistory();
     injectHeaderChatButton();
-    bindRoomNavigationSync();
-
-    // 等 bedrooms.js 載入完再補綁一次返回客廳按鈕
-    setTimeout(bindRoomNavigationSync, 400);
   });
 })();
