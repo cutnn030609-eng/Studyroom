@@ -43,7 +43,7 @@
         const db = await this.open();
         await new Promise((resolve, reject) => {
           const tx = db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).put(dataUrl, KEY_BG);
+          tx.objectStore('assets').put(dataUrl, KEY_BG);
           tx.oncomplete = resolve;
           tx.onerror = () => reject(tx.error);
         });
@@ -56,7 +56,7 @@
         const db = await this.open();
         return await new Promise((resolve, reject) => {
           const tx = db.transaction(STORE_NAME, 'readonly');
-          const req = tx.objectStore(STORE_NAME).get(KEY_BG);
+          const req = tx.objectStore('assets').get(KEY_BG);
           req.onsuccess = () => resolve(req.result || '');
           req.onerror = () => reject(req.error);
         });
@@ -69,7 +69,7 @@
         const db = await this.open();
         await new Promise(resolve => {
           const tx = db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).delete(KEY_BG);
+          tx.objectStore('assets').delete(KEY_BG);
           tx.oncomplete = resolve;
         });
       } catch (e) {}
@@ -174,7 +174,6 @@
       <img id="dateBgImage" class="hidden" alt="約會風景底圖" draggable="false" />
       <div id="dateAtmosphereVeil"></div>
 
-      <!-- 頂部狀態卡片與右側換底圖按鈕（避開全域 HUD 列） -->
       <div class="relative z-10 pt-16 px-3.5 sm:px-5 flex items-start justify-between gap-2 pointer-events-none">
         <div class="glass-pill rounded-2xl px-3.5 py-2.5 pointer-events-auto max-w-[76vw]">
           <div class="flex items-center gap-2">
@@ -201,17 +200,15 @@
         </div>
       </div>
 
-      <!-- 中間氛圍提示字 -->
-      <div class="relative z-10 px-6 text-center pointer-events-none select-none space-y-1.5 my-auto">
+      <div class="relative z-10 px-6 text-center pointer-events-none select-none space-y-2 my-auto max-w-md mx-auto">
         <p id="dateCenterHeadline" class="font-serif text-base sm:text-lg text-parchment/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
           晏聿就走在妳身側，不疾不徐地陪著妳
         </p>
-        <p class="text-xs text-parchment/75 drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
+        <p id="dateCenterDetail" class="text-xs text-parchment/80 leading-relaxed drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
           點下方「聊天」可以邊走邊說話或拍照片給他看
         </p>
       </div>
 
-      <!-- 底部三顆主按鈕：聊天 / 手機 / 回家 -->
       <div class="relative z-10 px-4 sm:px-6 date-bottom-dock">
         <div class="max-w-md mx-auto grid grid-cols-3 gap-2.5">
           <button id="btnDateChat" type="button" class="relative glass-pill rounded-2xl py-3.5 px-3 flex items-center justify-center gap-1.5 text-xs sm:text-sm font-serif font-semibold text-parchment hover:bg-white/12 active:scale-[0.98] transition">
@@ -287,6 +284,9 @@
     };
 
     document.getElementById('btnDateGoHome').onclick = () => {
+      if (window.YANYU_DATA && typeof window.YANYU_DATA.touchInteractionTime === 'function') {
+        window.YANYU_DATA.touchInteractionTime(true);
+      }
       if (window.CabinRooms && typeof window.CabinRooms.setUserPresence === 'function') {
         window.CabinRooms.setUserPresence('home', '');
       }
@@ -357,6 +357,11 @@
 
     const subEl = document.getElementById('datePlaceSubtitle');
     const headEl = document.getElementById('dateCenterHeadline');
+    const detailEl = document.getElementById('dateCenterDetail');
+    const hub = (window.YANYU_DATA && typeof window.YANYU_DATA.getPresenceState === 'function')
+      ? window.YANYU_DATA.getPresenceState()
+      : null;
+
     if (subEl) {
       subEl.textContent = state.placeNote
         ? `約會地點：${state.placeNote} · 晏聿就在旁邊`
@@ -366,6 +371,9 @@
       headEl.textContent = state.placeNote
         ? `正和晏聿一起待在「${state.placeNote}」`
         : '晏聿就走在妳身側，不疾不徐地陪著妳';
+    }
+    if (detailEl && hub && hub.activityDetail) {
+      detailEl.textContent = hub.activityDetail;
     }
 
     let phoneUnread = false;
@@ -387,7 +395,10 @@
     injectStyles();
     buildDOM();
 
-    // 若正待在臥室或沙發閱讀室，先收起該畫面，避免回家後還停留在子房間
+    if (window.YANYU_DATA && typeof window.YANYU_DATA.touchInteractionTime === 'function') {
+      window.YANYU_DATA.touchInteractionTime(true);
+    }
+
     if (window.CabinBedroom && typeof window.CabinBedroom.close === 'function') {
       window.CabinBedroom.close();
     }
