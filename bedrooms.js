@@ -13,8 +13,12 @@
     sleepFallbackImg: 'jichu_sleep_img_fb_v1'
   };
 
-  // 每 4 小時提醒一次餵食豐年蝦
-  const HUNGER_INTERVAL_MS = 4 * 60 * 60 * 1000;
+  function getHungerIntervalMs() {
+    if (window.YANYU_DATA && typeof window.YANYU_DATA.hungerIntervalMs === 'number') {
+      return window.YANYU_DATA.hungerIntervalMs;
+    }
+    return 4 * 60 * 60 * 1000;
+  }
 
   function loadInitialBdLampState() {
     try {
@@ -31,7 +35,7 @@
     sleepSince: null,
     sleepBgDataUrl: '',
     jelly: {
-      lastFedAt: Date.now() - (HUNGER_INTERVAL_MS + 60000),
+      lastFedAt: Date.now() - (getHungerIntervalMs() + 60000),
       feedCount: 0
     },
     weatherParticles: {
@@ -211,10 +215,17 @@
     try {
       localStorage.setItem(STORAGE.jellyfish, JSON.stringify(state.jelly));
     } catch (e) {}
+    window.dispatchEvent(new CustomEvent('cabin:jellyfish-change', {
+      detail: {
+        isHungry: isJellyHungry(),
+        lastFedAt: state.jelly.lastFedAt,
+        feedCount: state.jelly.feedCount
+      }
+    }));
   }
 
   function isJellyHungry() {
-    return (Date.now() - state.jelly.lastFedAt) >= HUNGER_INTERVAL_MS;
+    return (Date.now() - state.jelly.lastFedAt) >= getHungerIntervalMs();
   }
 
   function getLivingRoomState() {
@@ -231,7 +242,7 @@
   }
 
   /* -----------------------------------------------------------------------
-     3. 樣式與 DOM 注入（頂部狀態與晏聿按鈕交由全域 index.html 統一顯示）
+     3. 樣式與 DOM 注入
      ----------------------------------------------------------------------- */
   function injectStyles() {
     if (document.getElementById('cabin-bedroom-styles')) return;
@@ -680,7 +691,10 @@
     saveSleepState();
     closeSleepScreen();
     updateSleepUI();
-    notify('掀開被子起床了，早安');
+    const msg = (window.YANYU_DATA && typeof window.YANYU_DATA.pickSleepLine === 'function')
+      ? window.YANYU_DATA.pickSleepLine(false)
+      : '掀開被子起床了，早安';
+    notify(msg);
   }
 
   /* -----------------------------------------------------------------------
@@ -950,6 +964,10 @@
     saveJellyState();
     updateJellyfishUI();
 
+    if (window.YANYU_DATA && typeof window.YANYU_DATA.touchInteractionTime === 'function') {
+      window.YANYU_DATA.touchInteractionTime(false);
+    }
+
     const stage = document.getElementById('bedroomStage');
     if (stage) {
       const pop = document.createElement('div');
@@ -959,7 +977,10 @@
       setTimeout(() => pop.remove(), 1350);
     }
 
-    notify(wasHungry ? '撒了剛孵好的豐年蝦，小水母開心地一傘一傘游起來了' : '小水母剛吃過不久，又追著新撒的豐年蝦游了一圈');
+    const reaction = (window.YANYU_DATA && typeof window.YANYU_DATA.pickJellyfishFeedLine === 'function')
+      ? window.YANYU_DATA.pickJellyfishFeedLine(wasHungry)
+      : (wasHungry ? '撒了剛孵好的豐年蝦，小水母開心地一傘一傘游起來了' : '小水母剛吃過不久，又追著新撒的豐年蝦游了一圈');
+    notify(reaction);
   }
 
   function updateSleepUI() {
@@ -988,11 +1009,10 @@
     saveSleepState();
     updateSleepUI();
 
-    if (state.isSleeping) {
-      notify('窩進被窩裡睡覺了');
-    } else {
-      notify('掀開被子醒來了，早安');
-    }
+    const msg = (window.YANYU_DATA && typeof window.YANYU_DATA.pickSleepLine === 'function')
+      ? window.YANYU_DATA.pickSleepLine(state.isSleeping)
+      : (state.isSleeping ? '窩進被窩裡睡覺了' : '掀開被子醒來了，早安');
+    notify(msg);
   }
 
   function openNightstandPhone() {
@@ -1074,7 +1094,7 @@
 
     document.getElementById('btnBdSettingsFeedNow').onclick = feedJellyfish;
     document.getElementById('btnBdSettingsTestHungry').onclick = () => {
-      state.jelly.lastFedAt = Date.now() - (HUNGER_INTERVAL_MS + 60000);
+      state.jelly.lastFedAt = Date.now() - (getHungerIntervalMs() + 60000);
       saveJellyState();
       updateJellyfishUI();
       notify('已模擬水母肚子餓的狀態');
@@ -1110,6 +1130,10 @@
       bindEvents();
       initBedroomImage();
       setInterval(updateJellyfishUI, 60 * 1000);
+    }
+
+    if (window.YANYU_DATA && typeof window.YANYU_DATA.touchInteractionTime === 'function') {
+      window.YANYU_DATA.touchInteractionTime(false);
     }
 
     const overlay = document.getElementById('bedroomOverlay');
