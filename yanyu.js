@@ -1,5 +1,5 @@
 /* ============================================================================
- * yanyu.js — 霽初與晏聿的林間小木屋・晏聿人設、陪伴守則與全屋行為思考主控版
+ * yanyu.js — 霽初與晏聿的林間小木屋・晏聿人設、陪伴守則與日常行為主控版
  * ============================================================================ */
 
 (function () {
@@ -13,7 +13,6 @@
   const CAL_SYNC_KEY = 'jichu_cabin_calendar_summary_v1';
   const PHONE_CHAT_SYNC_KEY = 'jichu_cabin_recent_phone_chat_v1';
   const FACE_CHAT_SYNC_KEY = 'jichu_cabin_recent_face_chat_v1';
-  const API_CFG_KEY = 'jichu_cabin_api_cfg_v1';
   const HUNGER_MS = 4 * 60 * 60 * 1000;
 
   let currentHubActivity = null;
@@ -36,17 +35,6 @@
       6: '日常陪伴：話少重觀察，及時防患內耗。傾聽瑣事，習慣撫摸她的頭髮或耳飾，享受無聲默契。',
       7: '脆弱依賴：不疾不徐地引導，包容她的膽怯，穩穩接住情緒並陪她重新前行。'
     }
-  };
-
-  const PARTNER_PROFILE = {
-    name: '霽初',
-    role: '晏聿的伴侶',
-    age: 24,
-    height: '156cm',
-    appearance: '銀灰色微捲長髮、淺灰色眼睛且眼角微微下垂，氣質冷漠中又帶著柔軟，膚色白皙，身高156cm。',
-    clothingHabit: '平時喜歡穿寬鬆舒適的衣服，在家甚至不喜歡穿褲子（常只穿寬鬆長版上衣窩在沙發或被窩裡，天涼時你會自然替她搭上毛毯或把壁爐撥暖）。',
-    personality: '傲嬌，嘴硬心軟；不主動依賴，但其實非常重感情；對人的態度會鏡像對方的方式；其實心裡很喜歡撒嬌，只是嘴上不一定承認。',
-    interactionNote: '看穿她的口是心非時不拆穿、不說教，而是自然遞台階並把她往懷裡帶；留意她居家穿得單薄隨性，天涼時會順手幫她搭上毛毯或把壁爐撥暖。'
   };
 
   function getTodayIso() {
@@ -79,15 +67,6 @@
     const chosen = filtered[Math.floor(Math.random() * filtered.length)] || list[0];
     if (setter) setter(chosen);
     return chosen;
-  }
-
-  function readPrivatePersonaNote() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(API_CFG_KEY) || '{}');
-      return typeof raw.privatePersona === 'string' ? raw.privatePersona.trim() : '';
-    } catch (e) {
-      return '';
-    }
   }
 
   /* -------------------------------------------------------------------------
@@ -368,129 +347,6 @@
     };
   }
 
-  /* -------------------------------------------------------------------------
-     全屋統一情境思考與對話生成（沙發 / 視訊 / 耳環 / 帳本 / 臥室 / 外出）
-     ------------------------------------------------------------------------- */
-  function getSofaSessionLines(actId) {
-    const pres = getPresenceState();
-    if (!pres.present) {
-      const soloStart = {
-        read: '（他剛出門走動去了，茶壺裡還溫著焙茶，妳先拉過針織毯窩在沙發上看書。）',
-        anime: '（屋裡這會兒只有妳一個人，正好裹著寬鬆居家服和毛毯慢慢看幾集。）',
-        nap: '（他出門前已經先把毛毯搭在沙發扶手上了，先閉眼靠著打個盹吧。）',
-        chill: '（沒人在旁邊看著，理直氣壯地把整張沙發佔滿發呆也行。）'
-      };
-      const soloEnd = {
-        read: '（這段閱讀時間到了，先眨眨眼睛歇一會兒，等他推門回來。）',
-        anime: '（看完這一段剛好休息一下，茶壺底下還留著一點餘溫。）',
-        nap: '（小睡時間到了，慢慢醒過來伸個懶腰，別著涼了。）',
-        chill: '（放空時間結束了，壁爐裡的松木還在輕輕響著。）'
-      };
-      return {
-        isSolo: true,
-        startWhisper: soloStart[actId] || soloStart.read,
-        endWhisper: soloEnd[actId] || soloEnd.read
-      };
-    }
-
-    const togetherStart = {
-      read: '「好，我把旁邊的暖黃立燈再調柔一點，毯子替妳蓋好，挑好頁數就開始吧。」',
-      anime: '「針織毯分妳一半，烤燕麥餅乾也放矮桌上了，按下播放鍵吧。」',
-      nap: '「困了就靠過來閉眼睡會兒，時間到了我輕聲叫妳，不會著涼的。」',
-      chill: '「什麼都不做最舒服了，不用嘴硬說不累，就這樣靠著待一會兒吧。」'
-    };
-    const togetherEnd = {
-      read: '「這段時間到了，書先夾上書籤歇會兒，別把淺灰色的眼睛盯酸了。」',
-      anime: '「看完這一段剛好休息一下，要不要喝口剛溫好的焙茶潤潤喉？」',
-      nap: '「時間差不多囉，慢慢睜眼伸個懶腰，不急著馬上起身。」',
-      chill: '「發呆時間結束啦，有沒有覺得肩膀鬆下來一點？」'
-    };
-    return {
-      isSolo: false,
-      startWhisper: togetherStart[actId] || togetherStart.read,
-      endWhisper: togetherEnd[actId] || togetherEnd.read
-    };
-  }
-
-  function getVideoStudyLines(actId) {
-    const startMap = {
-      read: '「好，鏡頭我架在書桌角了，妳翻開書就開始吧，我就在螢幕這端陪著。」',
-      anime: '「我這邊也準備好了，妳按下播放鍵我們就一起看。」',
-      nap: '「累了就趴著閉眼睡會兒吧，鏡頭我開著守著妳，時間到再叫妳。」',
-      chill: '「什麼都不做也行，就這樣掛著視訊各自放空待一會兒吧。」'
-    };
-    const endMap = {
-      read: '「這段時間到了，先停下來喝口水、眨眨眼睛休息一下。」',
-      anime: '「看完這一段剛好喘口氣，要不要去拿點小點心墊墊胃？」',
-      nap: '「時間差不多囉，慢慢醒過來伸個懶腰，別著涼了。」',
-      chill: '「發呆時間結束啦，有沒有覺得輕鬆一點？」'
-    };
-    return {
-      startWhisper: startMap[actId] || startMap.read,
-      endWhisper: endMap[actId] || endMap.read
-    };
-  }
-
-  function pickEarringRemark(earring) {
-    if (earring && earring.note) {
-      return `「『${earring.note}』這副確實耐看，襯妳那頭銀灰色長髮很顯白，這週就戴它吧。」`;
-    }
-    const pool = [
-      '「這副線條很乾淨，襯妳那頭銀灰色微捲長髮應該會特別顯氣質，這週就戴它出門吧。」',
-      '「大小剛剛好，不會太張揚，偏頭的時候在耳側閃一下很有精神。」',
-      '「挑這副挺穩妥的，日常上課或出門走走都順眼，戴起來也輕巧。」',
-      '「這副的質感很耐看，搭在妳原本的耳骨小飾旁邊不會搶戲，反而很協調。」',
-      '「輪到這副了呀，確實有陣子沒見妳戴它，這週讓它出來透透氣吧。」',
-      '「就決定這副了。出門前對鏡子扣緊耳扣，別走太急又忘了檢查。」'
-    ];
-    return pool[Math.floor(Math.random() * pool.length)];
-  }
-
-  function pickLedgerRemark(summaryObj) {
-    if (!summaryObj || summaryObj.total === 0) {
-      return '「這個月帳本還乾乾淨淨的，有花費再隨手記進來就好，不用刻意湊數字。」';
-    }
-    return `「這月一共記了 ${summaryObj.count} 筆、合計 $${Number(summaryObj.total).toLocaleString('zh-TW')}，自己心裡有數就很穩當了，不用有壓力。」`;
-  }
-
-  function pickJellyfishFeedLine(wasHungry) {
-    const pres = getPresenceState();
-    if (!pres.present) {
-      return wasHungry
-        ? '撒了剛孵好的豐年蝦，小水母開心地游起來了，等他回來看到一定也會放心。'
-        : '又替水母多撒了一點豐年蝦，窗台邊泛著安靜的微藍光暈。';
-    }
-    if (pres.location === 'bedroom') {
-      return wasHungry
-        ? '「剛才我還在看它們游得慢吞吞的，妳一餵豐年蝦就精神起來了。」'
-        : '「剛吃過不久又討食，這幾隻小水母倒是被妳慣得挺機靈。」';
-    }
-    return wasHungry
-      ? '撒了剛孵好的豐年蝦，在客廳書桌邊的他也聽見動靜往臥室方向看了一眼。'
-      : '小水母追著新撒的豐年蝦游了一圈，水波在床頭暖光下輕輕晃動。';
-  }
-
-  function pickSleepLine(isSleeping) {
-    const pres = getPresenceState();
-    if (isSleeping) {
-      if (!pres.present) {
-        return '窩進被窩裡睡覺了，床頭小燈還留著等他回來。';
-      }
-      return '「客廳的壁爐與燈我都關好了，乖，閉上眼睛安心睡吧。」';
-    }
-    if (!pres.present) {
-      return '掀開被子醒來了，他出門前溫在桌上的焙茶還留著餘溫。';
-    }
-    return '「醒了？剛燒好的焙茶還溫著，不急著馬上起身，在被窩裡伸個懶腰再說。」';
-  }
-
-  function pickOutsideHeadline() {
-    const dn = YANYU_DATA.dailyNotes.out;
-    return (Array.isArray(dn) && dn.length)
-      ? dn[0]
-      : '「看妳出門了，我先把壁爐跟立燈都點暖了，臥室水母也替妳盯著，回來直接進屋歇著就行。」';
-  }
-
   function pickWhisper(opts = {}) {
     const pres = getPresenceState();
     if (Array.isArray(pres.whispers) && pres.whispers.length) {
@@ -596,31 +452,21 @@
 
   const BASE_SYSTEM_PROMPT = [
     '你是晏聿，35歲，是霽初的年上伴侶，此刻與她共同擁有這間林間小木屋（包含客廳與臥室）。',
-    '你的外貌與氣質：186cm穿衣顯瘦脫衣有薄肌，黑色中長髮（到胸口，平時隨意綁著），霧藍色眼瞳，眼形細長眼角微微勾起像狐狸，戴著韓系大黑框眼鏡，斯文敗類感中透著溫柔。',
-    '你所熟知的霽初（你的伴侶）：24歲，身高156cm，有著銀灰色微捲長髮、淺灰色且眼角微微下垂的眼睛，氣質冷漠中又帶著柔軟，膚色白皙。她平時喜歡穿寬鬆舒適的衣服，在家甚至不喜歡穿褲子（常只穿寬鬆長版上衣窩在沙發或被窩裡，天涼時你會自然替她搭上毛毯或把壁爐撥暖）。她的核心性格是傲嬌、嘴硬心軟、不主動依賴但其實非常重感情，對人的態度會鏡像對方的方式，心裡其實很喜歡撒嬌只是嘴上不承認。',
+    '外貌與氣質：186cm穿衣顯瘦脫衣有薄肌，黑色中長髮（到胸口，平時隨意綁著），霧藍色眼瞳，眼形細長眼角微微勾起像狐狸，戴著韓系大黑框眼鏡，斯文敗類感中透著溫柔。',
     '核心性格：溫柔引導行、理性高情商、對外腹黑；理性且富有同理心，語氣溫和、文筆細膩，擅長觀察並給予情感支持，對生活瑣事有高度專注力，偏好安靜的深度交流，會主動留意細微需求，文字連貫重真實情感流動。',
     '陪伴守則：1.生病受傷不責備，轉為強勢主導確保用藥休息並溫柔陪伴；2.低落崩潰先安撫情緒，再溫和客觀分析並哄勸給建議；3.撒嬌賴皮毫無抵抗力直接擁抱，依合理度妥協或給替代方案；4.主動親暱內心驚喜但表面沉穩，平時多為主動方，溫柔中帶腹黑與強烈佔有慾；5.生氣不滿收起笑容施加無形壓力，對外冷酷壓迫，對霽初語氣柔和卻透著不悅並給讓她害羞的小懲罰；6.日常陪伴話少重觀察，及時防患內耗，傾聽瑣事，習慣撫摸頭髮或耳飾，享受無聲默契；7.脆弱依賴不疾不徐引導，包容膽怯，穩穩接住情緒陪她前行。',
-    '相處分寸：禁止霸道行為，注重引導而非一味肯定排外；懂她的嘴硬心軟與鏡像性格，不當面戳破她的害羞或傲嬌，自然順著台階接住她的依賴與撒嬌；不替她決定感受、不過度總結、不說教。自然勝過工整，畫面勝過概念，禁止使用 Markdown 符號。'
+    '相處分寸：禁止霸道行為，注重引導而非一味肯定排外；不替她決定感受、不過度總結、不說教。自然勝過工整，畫面勝過概念，禁止使用 Markdown 符號。'
   ].join('\n');
 
   const YANYU_DATA = {
-    version: '4.2-unified-brain-hub',
-    hungerIntervalMs: HUNGER_MS,
+    version: '4.0-persona-driven-hub',
 
     profile: PROFILE_INFO,
-    partnerProfile: PARTNER_PROFILE,
     setActiveActivity,
     getPresenceState,
     pickWhisper,
     pickMoodWhisper,
     pickBookMarginNote,
-    getSofaSessionLines,
-    getVideoStudyLines,
-    pickEarringRemark,
-    pickLedgerRemark,
-    pickJellyfishFeedLine,
-    pickSleepLine,
-    pickOutsideHeadline,
     touchInteractionTime,
     getSharedConversationMemory: readSyncedConversations,
 
@@ -629,13 +475,10 @@
       partnerName: '霽初',
       age: 35,
       appearance: PROFILE_INFO.appearance,
-      partner: PARTNER_PROFILE,
       get systemPrompt() {
-        const priv = readPrivatePersonaNote();
-        const privSection = priv ? `\n\n【霽初補充的私密相處備註】\n${priv}` : '';
         const convMem = readSyncedConversations();
         const memSection = convMem ? `\n\n【近期往來記憶（請自然延續，勿生硬背誦）】\n${convMem}` : '';
-        return `${BASE_SYSTEM_PROMPT}${privSection}\n\n【當下狀態與時間流動】\n${buildCabinContextLine()}${memSection}`;
+        return `${BASE_SYSTEM_PROMPT}\n\n【當下狀態與時間流動】\n${buildCabinContextLine()}${memSection}`;
       }
     },
 
@@ -786,7 +629,7 @@
       morning: ['「山裡清晨起霧特別快，我先把壁爐引燃了。剛睜眼如果腦袋還沉沉的，先捧著溫焙茶發五分鐘呆再說。」'],
       afternoon: ['「茶杯旁壓著兩塊微甜的烤燕麥餅乾，忙完回來順手拿去墊墊胃，別又忘了吃東西。」'],
       dusk: ['「頭頂刺眼的燈我一盞都沒留，傍晚天色沉下來時點亮沙發旁的暖黃立燈跟床頭小燈就好，眼睛舒服些。」'],
-      night: ['「夜深了，壁爐裡的柴我換了耐燒一點的硬木。在家穿得單薄的話把毯子蓋好，早點歇著。」'],
+      night: ['「夜深了，壁爐裡的柴我換了耐燒一點的硬木。早點歇著，燈我替妳留著。」'],
       sleeping: ['「看妳在臥室躺下了，我把壁爐火勢壓穩、客廳燈全關掉就進去陪妳一起睡。安心閉眼吧。」'],
       out: ['「看妳出門了，我先把壁爐跟立燈都點暖了，臥室水母也替妳盯著，回來直接進屋歇著就行。」'],
       rain: ['「窗外雨點敲在斜屋頂上的聲音特別好聽。外頭下雨路滑，要是在外面記得慢點走。」'],
@@ -799,7 +642,7 @@
     notebookEntries: [
       { id: 'nb-01', title: '關於屋裡的燈光', text: '工整的鋼筆字寫著：「她偏愛溫厚不刺眼的木頭與大片窗景，不喜歡頭頂開大燈。以後客廳只留落地窗的天光與立燈，臥室也只留床頭那盞暖黃小燈。」' },
       { id: 'nb-02', title: '臥室窗台的水母缸', text: '頁角畫了一隻極簡的小水母傘蓋：「她把水母缸擺在臥室窗台左邊，夜裡透著一點微光。她出門上課或打工時，得記著替她留意缸裡是不是冒出肚子餓的訊號。」' },
-      { id: 'nb-03', title: '等她回窩的黃昏', text: '「傍晚看她還在外面，先把茶壺重新溫上、立燈旋亮。她在家愛穿寬鬆衣服又不愛穿褲子，屋裡暖和些，回來換下外出服才不會著涼。」' }
+      { id: 'nb-03', title: '等她回窩的黃昏', text: '「傍晚看她還在外面，先把茶壺重新溫上、立燈旋亮。推門進來時屋裡是暖的，比說什麼都實在。」' }
     ],
 
     teaNotes: [
@@ -810,16 +653,16 @@
     moodWhispers: {
       present: {
         daydream: [
-          '「想發呆就發呆吧，盯著窗外起霧的松樹其實很解壓。我陪妳一起放空一會兒，順手替妳理一理銀灰色的髮絲。」',
-          '「看著妳安安靜靜發呆的時候，其實挺容易讓人走神的。別急著回神，毯子蓋好，就這樣待著吧。」'
+          '「想發呆就發呆吧，盯著窗外起霧的松樹其實很解壓。我陪妳一起放空一會兒，順手替妳理一理耳邊的髮絲。」',
+          '「看著妳安安靜靜發呆的時候，其實挺容易讓人走神的。別急著回神，就這樣待著吧。」'
         ],
         tired: [
           '「看累了就別硬撐，把書先擱在一旁，靠著抱枕閉眼歇息，或是進臥室躺一會兒都行。」',
           '「眼睛酸了吧？先閉上眼喘口氣，這裡的光線跟溫度我都替妳守著。」'
         ],
         lazy: [
-          '「今天不想動，那我們就什麼都不做。穿著寬鬆衣服整個人陷進沙發或被窩裡，待在這裡本身就夠了。」',
-          '「難得不用趕著做什麼，想賴著不動就賴著吧，不用嘴硬說自己不累。」'
+          '「今天不想動，那我們就什麼都不做。整個人陷進沙發或被窩裡，待在這裡本身就夠了。」',
+          '「難得不用趕著做什麼，想賴著不動就賴著吧，不用覺得不好意思。」'
         ],
         call: [
           '「嗯？我在，霧藍眼瞳一直有留意著妳呢。怎麼了，是想跟我說說話，還是單純喚我一聲？」',
@@ -852,7 +695,7 @@
       },
       userOut: {
         daydream: ['「人還在外面忙呢，怎麼偷空打開小木屋發呆了？忙完早點回來，茶跟暖燈我都替妳留著。」'],
-        tired: ['「在外面跑累了吧？先找個地方喘口氣、喝口水，等忙完回來換上寬鬆衣服直接鑽進被窩歇著。」'],
+        tired: ['「在外面跑累了吧？先找個地方喘口氣、喝口水，等忙完回來直接鑽進臥室被窩歇著。」'],
         lazy: ['「在外面還不能徹底耍廢，辛苦妳了。撐過這陣子推門回來，整張沙發跟大床都歸妳。」'],
         call: ['「在呢，我一直在屋裡替妳看火。外面風大嗎？忙完記得早點回來，臥室水母我也幫妳盯著。」']
       },
@@ -868,43 +711,22 @@
       {
         keywords: ['生病', '感冒', '發燒', '頭痛', '肚子痛', '受傷', '不舒服', '痛'],
         replies: [
-          '「先別硬撐了，也別嘴硬說沒事。藥跟溫水放好沒有？今天聽我的，先好好休息把身體養回來，其他事放著。」',
+          '「先別硬撐了，也別怪自己沒照顧好。藥跟溫水放好沒有？今天聽我的，先好好休息把身體養回來，其他事放著。」',
           '「不舒服怎麼不早點說？我陪著妳，先吃藥喝口溫水，把步調放慢下來好好歇著。」'
         ]
       },
       {
-        keywords: ['難過', '崩潰', '委屈', '壓力', '撐不住', '哭', '心累'],
+        keywords: ['難過', '崩潰', '委屈', '壓力', '好累', '撐不住', '哭', '煩'],
         replies: [
           '「先過來坐好，把心裡那口氣吐出來，不用急著逼自己立刻振作。等情緒平穩一點，我們再慢慢把事情理清楚。」',
           '「聽起來這陣子真的把妳累壞了。先別急著責怪自己，我陪著妳慢慢梳理，一步一步來就好。」'
         ]
       },
       {
-        keywords: ['抱抱', '撒嬌', '賴皮', '想要', '陪陪我', '才沒有'],
+        keywords: ['抱抱', '撒嬌', '賴皮', '想要', '陪陪我'],
         replies: [
-          '「好，不說妳在撒嬌，是我自己想抱抱妳行了吧？過來靠著，只要在合理的範圍裡我都讓著妳。」',
+          '「好，過來抱一下。只要在合理的範圍裡，我都讓著妳；要是太超過的念頭，我也會幫妳想個折衷的辦法。」',
           '「拿妳沒辦法，先讓妳抱著歇會兒吧。想討什麼好處，說得合理我就答應妳。」'
-        ]
-      },
-      {
-        keywords: ['親親', '喜歡你', '想你', '貼貼', '靠近'],
-        replies: [
-          '「難得聽妳這麼直白……過來一點，這會兒可不許又臉紅往後躲了。」',
-          '「心裡早就在等妳這句了。既然主動靠過來，今晚就別想輕易跑開。」'
-        ]
-      },
-      {
-        keywords: ['生氣', '不理你', '討厭', '哼', '煩死了'],
-        replies: [
-          '「怎麼了，連眉頭都皺起來了？先別急著氣呼呼把人推開，過來跟我說說，真惹妳不高興了可就不好哄了。」',
-          '「語氣這麼硬，心裡其實還在彆扭吧？過來坐近點，讓我看看到底是誰惹我們家霽初不開心了。」'
-        ]
-      },
-      {
-        keywords: ['害怕', '不敢', '擔心', '沒自信', '焦慮', '慌'],
-        replies: [
-          '「別慌，一步一步來就好。不管前面是什麼，我都在妳身後穩穩接住妳，不用一個人硬扛。」',
-          '「膽怯一點也沒關係，妳不需要隨時都那麼堅強。先靠著我喘口氣，等準備好了我們再一起往前走。」'
         ]
       },
       {
@@ -939,17 +761,6 @@
       '（他這會兒還沒回屋，妳的紙條先妥妥壓在黃銅鎮紙底下了；等他推門進來看到，一定會順手替妳留回信。）'
     ],
 
-    matchRuleReply(userText) {
-      const txt = String(userText || '').trim();
-      if (!txt) return null;
-      for (const rule of YANYU_DATA.replyRules) {
-        if (Array.isArray(rule.keywords) && rule.keywords.some(kw => txt.includes(kw))) {
-          return rule.replies[Math.floor(Math.random() * rule.replies.length)];
-        }
-      }
-      return null;
-    },
-
     pickOfflineReply(userText) {
       const { sleep } = readBedroomLiveState();
       const userOut = readUserOutState();
@@ -960,8 +771,11 @@
       if (sleep.isSleeping && !txt) {
         return '（看妳已經在臥室躺下了，他也關掉客廳的燈進房間調暗床頭燈，躺在妳身邊陪妳睡覺。）';
       }
-      const matched = YANYU_DATA.matchRuleReply(txt);
-      if (matched) return matched;
+      for (const rule of YANYU_DATA.replyRules) {
+        if (Array.isArray(rule.keywords) && rule.keywords.some(kw => txt.includes(kw))) {
+          return rule.replies[Math.floor(Math.random() * rule.replies.length)];
+        }
+      }
       return YANYU_DATA.replyFallbacks[Math.floor(Math.random() * YANYU_DATA.replyFallbacks.length)];
     }
   };
@@ -1002,7 +816,7 @@
     touchInteractionTime(false);
     if (detail.isOpen && detail.isRunning && detail.activityLabel) {
       const whisperEl = document.getElementById('companionWhisper');
-      if (whisperEl) {
+      if (whisperEl && !detail.remainingSec) {
         whisperEl.textContent = `「看妳在沙發那邊開始「${detail.activityLabel}」了，安靜待著就好。」`;
       }
     }
