@@ -120,7 +120,7 @@
       #dateSceneOverlay {
         position: fixed;
         inset: 0;
-        z-index: 40;
+        z-index: 44;
         display: none;
         flex-direction: column;
         justify-content: space-between;
@@ -128,7 +128,7 @@
         overflow: hidden;
       }
       #dateSceneOverlay.open {
-        display: flex;
+        display: flex !important;
       }
       #dateBgImage {
         position: absolute;
@@ -164,9 +164,11 @@
 
   function buildDOM() {
     if (document.getElementById('dateSceneOverlay')) return;
+    if (!document.body) return;
 
     const overlay = document.createElement('div');
     overlay.id = 'dateSceneOverlay';
+    overlay.style.display = 'none';
     overlay.setAttribute('aria-label', '與晏聿一起出門約會');
 
     overlay.innerHTML = `
@@ -415,14 +417,21 @@
     state.isOpen = true;
     applyBackground();
     syncTextAndBadges();
+
     const overlay = document.getElementById('dateSceneOverlay');
-    if (overlay) overlay.classList.add('open');
+    if (overlay) {
+      overlay.style.display = 'flex';
+      overlay.classList.add('open');
+    }
   }
 
   function closeDateScene() {
     state.isOpen = false;
     const overlay = document.getElementById('dateSceneOverlay');
-    if (overlay) overlay.classList.remove('open');
+    if (overlay) {
+      overlay.classList.remove('open');
+      overlay.style.display = 'none';
+    }
   }
 
   window.CabinDate = {
@@ -431,21 +440,31 @@
     isOpen: () => state.isOpen
   };
 
-  window.addEventListener('load', async () => {
+  async function initDateModule() {
     injectStyles();
     buildDOM();
     state.bgDataUrl = await dateBgDB.load();
     applyBackground();
 
-    if (window.CabinRooms && typeof window.CabinRooms.getUserPresence === 'function') {
-      const up = window.CabinRooms.getUserPresence();
-      if (up && up.mode === 'date') {
-        openDateScene(up.note || '');
+    try {
+      const today = (() => {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      })();
+      const raw = JSON.parse(localStorage.getItem('jichu_cabin_user_presence') || 'null');
+      if (raw && raw.date === today && raw.mode === 'date') {
+        openDateScene(raw.note || '');
       }
-    }
+    } catch (e) {}
 
     setInterval(syncTextAndBadges, 2500);
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initDateModule);
+  } else {
+    initDateModule();
+  }
 
   window.addEventListener('cabin:atmosphere-change', e => {
     const detail = (e && e.detail) || {};
