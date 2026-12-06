@@ -3663,6 +3663,9 @@ ${taskPrompt}` }] }],
     }
 
     async function handleCompanionMood(mood) {
+          if (window.YANYU_DATA && typeof window.YANYU_DATA.touchInteractionTime === 'function') {
+      window.YANYU_DATA.touchInteractionTime(true);
+    }
       const brain = getBrain();
       const snap = getUnifiedYanYuSnapshot();
       const isPresent = snap.present;
