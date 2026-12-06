@@ -96,7 +96,7 @@
   }
 
   /* -----------------------------------------------------------------------
-     2. 樣式與 DOM 建立
+     2. 樣式與 DOM 建立（蓋住整間小木屋，只留手機與回家兩個按鈕）
      ----------------------------------------------------------------------- */
   function injectStyles() {
     if (document.getElementById('cabin-outside-styles')) return;
@@ -150,9 +150,11 @@
     overlay.innerHTML = `
       <img id="outsideBgImg" class="hidden" alt="外出風景" draggable="false" />
 
+      <!-- 預設柔和戶外背景（未放照片時顯示） -->
       <div id="outsideDefaultBg" class="absolute inset-0 bg-gradient-to-b from-[#1a2433] via-[#222b38] to-[#131720] pointer-events-none z-0"></div>
       <div class="outside-scrim"></div>
 
+      <!-- 頂部資訊與更換背景按鈕 -->
       <div class="relative z-10 pt-4 px-4 flex items-start justify-between gap-2">
         <div class="glass-pill rounded-2xl px-4 py-2.5 space-y-0.5 max-w-[78vw]">
           <div class="flex items-center gap-2">
@@ -174,11 +176,13 @@
 
       <input id="outsideImageInput" type="file" accept="image/*" class="hidden" />
 
-      <div class="relative z-10 px-6 text-center pointer-events-none max-w-md mx-auto">
-        <p id="outsideCenterHeadline" class="font-serif text-sm text-parchment/88 leading-relaxed tracking-wider">小木屋的壁爐與燈火正留著等妳回來</p>
-        <p class="text-[11px] text-cedar/85 mt-1.5">想聯絡晏聿的話，可以打開手機傳訊息給他</p>
+      <!-- 中央留白與小提示 -->
+      <div class="relative z-10 px-6 text-center pointer-events-none">
+        <p class="font-serif text-sm text-parchment/80 tracking-wider">小木屋的壁爐與燈火正留著等妳回來</p>
+        <p class="text-[11px] text-cedar/80 mt-1">想聯絡晏聿的話，可以打開手機傳訊息給他</p>
       </div>
 
+      <!-- 底部：只保留「手機」與「回家」兩個按鈕 -->
       <div class="relative z-10 pb-10 px-6 flex items-center justify-center gap-4 max-w-md w-full mx-auto">
         <button id="btnOutsideOpenPhone" type="button" class="flex-1 py-3.5 px-4 rounded-2xl glass-pill border border-[#f2a3b8]/45 hover:bg-white/15 text-parchment flex items-center justify-center gap-2 transition shadow-xl relative">
           <span id="outsidePhoneUnreadDot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-rose-400 border border-espresso"></span>
@@ -192,6 +196,7 @@
         </button>
       </div>
 
+      <!-- 外出背景圖設定彈窗 -->
       <div id="outsidePhotoModal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-black/68 backdrop-blur-[4px]">
         <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-4 text-sm">
           <div class="flex items-center justify-between border-b border-brass/20 pb-3">
@@ -271,10 +276,6 @@
         ? `外出事由：${pres.note}`
         : '正在外面走走 · 暫時看不到小木屋裡面';
     }
-    const headEl = document.getElementById('outsideCenterHeadline');
-    if (headEl && window.YANYU_DATA && typeof window.YANYU_DATA.pickOutsideHeadline === 'function') {
-      headEl.textContent = window.YANYU_DATA.pickOutsideHeadline();
-    }
   }
 
   function bindEvents() {
@@ -289,9 +290,6 @@
     };
 
     document.getElementById('btnOutsideGoHome').onclick = () => {
-      if (window.YANYU_DATA && typeof window.YANYU_DATA.touchInteractionTime === 'function') {
-        window.YANYU_DATA.touchInteractionTime(true);
-      }
       if (window.CabinRooms && typeof window.CabinRooms.setUserPresence === 'function') {
         window.CabinRooms.setUserPresence('home', '');
       }
@@ -344,10 +342,6 @@
       bindEvents();
       initOutsideImage();
       setInterval(() => { if (state.isOpen) refreshOutsideInfo(); }, 15000);
-    }
-
-    if (window.YANYU_DATA && typeof window.YANYU_DATA.touchInteractionTime === 'function') {
-      window.YANYU_DATA.touchInteractionTime(true);
     }
 
     refreshOutsideInfo();
