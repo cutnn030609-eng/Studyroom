@@ -765,7 +765,7 @@
         <span id="topPresenceDot" class="absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full bg-emerald-400 border border-espresso"></span>
       </button>
 
-      <!-- 客廳設定（進入臥室時自動切換顯示臥室設定鈕） -->
+      <!-- 客廳設定 -->
       <button id="btnTopSettings" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center text-parchment hover:bg-white/10 transition" title="小木屋設定與連線" aria-label="設定">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3" />
@@ -1004,7 +1004,7 @@
     </div>
   </div>
 
-  <!-- 6. SLIDE-OVER DRAWER: 晏聿的即時動態（全屋共用 · 純粹查看位置與近況） -->
+  <!-- 6. SLIDE-OVER DRAWER: 晏聿的即時動態（全屋共用 · 由 yanyu.js 統一主控狀態與台詞） -->
   <div id="readingBackdrop" class="fixed inset-0 bg-black/55 backdrop-blur-[2px] z-[48] hidden opacity-0 transition-opacity duration-300"></div>
   <aside id="readingDrawer" class="fixed top-0 right-0 h-full w-full max-w-md glass-panel z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
     <div class="p-5 border-b border-brass/20 flex items-center justify-between">
@@ -1247,7 +1247,7 @@
     </div>
   </div>
 
-    <!-- 10. MODAL: 霽初出門 / 約會選擇彈窗（全屋共用） -->
+  <!-- 10. MODAL: 霽初出門 / 約會選擇彈窗（全屋共用） -->
   <div id="userOutModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/62 backdrop-blur-[3px]">
     <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-4 text-sm">
       <div class="flex items-center justify-between">
@@ -1255,7 +1255,6 @@
         <button id="btnCloseUserOutModal" class="p-1 rounded-lg hover:bg-white/10 text-cedar">✕</button>
       </div>
 
-      <!-- 第一步：選擇自己出門 or 一起約會 -->
       <div id="presenceStepChoice" class="space-y-2.5">
         <p class="text-xs text-cedar leading-relaxed">選擇今天要自己出門走走，還是拉著晏聿一起出去約會：</p>
         <button id="btnChooseSoloOut" type="button" class="w-full text-left rounded-xl bg-black/35 hover:bg-white/10 border border-white/15 p-3.5 transition space-y-1">
@@ -1268,7 +1267,6 @@
         </button>
       </div>
 
-      <!-- 第二步 A：自己出門（填寫要去哪裡） -->
       <div id="presenceStepSolo" class="hidden space-y-3">
         <p class="text-xs text-cedar leading-relaxed">切換成「出門中」後，晏聿會留在小木屋替妳看火與照料水母，等妳回來。</p>
         <input id="globalUserOutNoteInput" type="text" placeholder="去哪裡呢？（選填，例如：去文化大學上課、打工…）" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-xs text-parchment placeholder:text-cedar/50 focus:outline-none focus:border-brass" />
@@ -1281,7 +1279,6 @@
         </div>
       </div>
 
-      <!-- 第二步 B：跟晏聿一起約會（可選或填約會地點） -->
       <div id="presenceStepDate" class="hidden space-y-3">
         <p class="text-xs text-cedar leading-relaxed">今天想去哪裡約會呢？（選填，直接出發也可以）</p>
         <div class="flex flex-wrap gap-1.5">
@@ -1545,6 +1542,55 @@
       } catch (e) {}
     }
 
+    /* -----------------------------------------------------------------------
+       由 yanyu.js 統一主控晏聿當下狀態與台詞（若 yanyu.js 尚未提供則走本地備案）
+       ----------------------------------------------------------------------- */
+    function getUnifiedYanYuSnapshot() {
+      const brain = getBrain();
+      if (brain && typeof brain.getPresenceState === 'function') {
+        const pres = brain.getPresenceState();
+        if (pres && typeof pres === 'object') {
+          const whispers = Array.isArray(pres.whispers) && pres.whispers.length
+            ? pres.whispers
+            : (state.currentActivity && Array.isArray(state.currentActivity.whispers) ? state.currentActivity.whispers : []);
+          return {
+            present: Boolean(pres.present),
+            location: pres.location || 'living',
+            label: pres.label || '在客廳',
+            statusText: pres.statusText || '在客廳原木書桌旁看書',
+            activityDetail: pres.activityDetail || '',
+            whispers
+          };
+        }
+      }
+
+      const act = state.currentActivity;
+      const present = act ? Boolean(act.present) : true;
+      const location = !present ? 'away' : (act && act.location === 'bedroom' ? 'bedroom' : 'living');
+      const label = !present ? '暫時出門' : (location === 'bedroom' ? '在臥室' : '在客廳');
+      return {
+        present,
+        location,
+        label,
+        statusText: act ? act.statusText : '在客廳原木書桌旁看書',
+        activityDetail: act ? (act.activityDetail || '') : '',
+        whispers: act && Array.isArray(act.whispers) ? act.whispers : []
+      };
+    }
+
+    function pickYanYuWhisperForCurrentState() {
+      const brain = getBrain();
+      if (brain && typeof brain.pickWhisper === 'function') {
+        const w = brain.pickWhisper({ timeOfDay: state.timeOfDay, weather: state.weather });
+        if (w) return w;
+      }
+      const snap = getUnifiedYanYuSnapshot();
+      if (Array.isArray(snap.whispers) && snap.whispers.length) {
+        return pickRandom(snap.whispers);
+      }
+      return '「毛毯搭在沙發扶手上，壁爐剛添過乾柴。不急著馬上翻頁，先靠著抱枕喘口氣也行。」';
+    }
+
     window.CabinRooms = {
       getState: () => ({
         autoTime: state.autoTime,
@@ -1568,12 +1614,12 @@
         }
       },
       openCompanion: openReadingDrawer,
-      getPresence: () => Boolean(state.currentActivity && state.currentActivity.present),
+      getPresence: () => getUnifiedYanYuSnapshot().present,
       getUserPresence: () => ({ ...state.userPresence }),
       setUserPresence: setGlobalUserPresence
     };
 
-        /* =========================================================================
+    /* =========================================================================
        2. GLOBAL USER PRESENCE (在窩裡 / 自己出門 / 一起約會)
        ========================================================================= */
     function loadGlobalUserPresence() {
@@ -1603,6 +1649,8 @@
         localStorage.setItem(STORAGE_KEYS.userPresence, JSON.stringify(state.userPresence));
       } catch (e) {}
       updateGlobalUserPresenceUI();
+      updatePresenceUI();
+      setCompanionWhisperText(pickYanYuWhisperForCurrentState());
       window.dispatchEvent(new CustomEvent('cabin:user-presence-change', {
         detail: { ...state.userPresence }
       }));
@@ -1685,14 +1733,16 @@
       const bookSummary = readingBooks.length
         ? readingBooks.map(b => `《${b.title}》（讀到 ${b.currentPage}/${b.totalPages} 頁）`).join('、')
         : '目前書架上沒有標記閱讀中的書';
-      const act = state.currentActivity;
-      const presenceDesc = act
-        ? (act.present ? `你此刻就在小木屋裡：${act.statusText}` : `你此刻暫時不在屋裡：${act.statusText}`)
-        : '你此刻在小木屋書桌旁';
+      const snap = getUnifiedYanYuSnapshot();
+      const presenceDesc = snap.present
+        ? `你此刻的狀態（${snap.label}）：${snap.statusText}`
+        : `你此刻暫時不在屋裡：${snap.statusText}`;
       const recentReply = state.userReplies.length ? `她最近留給你的一張紙條寫著：「${state.userReplies[0].text}」` : '她最近還沒壓新紙條';
-      const userOutDesc = state.userPresence.mode === 'out'
-        ? `霽初目前不在家（出門中${state.userPresence.note ? `：${state.userPresence.note}` : ''}）`
-        : '霽初目前在家（在窩裡）';
+      const userOutDesc = state.userPresence.mode === 'date'
+        ? `霽初目前跟晏聿一起約會中${state.userPresence.note ? `（${state.userPresence.note}）` : ''}`
+        : (state.userPresence.mode === 'out'
+          ? `霽初目前不在家（出門中${state.userPresence.note ? `：${state.userPresence.note}` : ''}）`
+          : '霽初目前在家（在窩裡）');
 
       return [
         `現在時間：${formatShortStamp()}（${TIME_LABELS[state.timeOfDay]}）`,
@@ -1875,9 +1925,10 @@ ${taskPrompt}` }] }],
       meta.activityTimeOfDay = state.timeOfDay;
       meta.activityUpdatedAt = Date.now();
       saveLifeStateMeta(meta);
+
       if (window.YANYU_DATA && typeof window.YANYU_DATA.setActiveActivity === 'function') {
-    window.YANYU_DATA.setActiveActivity(chosen);
-  }
+        window.YANYU_DATA.setActiveActivity(chosen);
+      }
 
       updatePresenceUI();
 
@@ -1899,6 +1950,9 @@ ${taskPrompt}` }] }],
 
     function getOfflineReplyToText(userText) {
       const brain = getBrain();
+      if (typeof brain.pickOfflineReply === 'function') {
+        return brain.pickOfflineReply(userText);
+      }
       const rules = Array.isArray(brain.replyRules) ? brain.replyRules : [];
       for (const rule of rules) {
         if (Array.isArray(rule.keywords) && rule.keywords.some(kw => userText.includes(kw))) {
@@ -1930,7 +1984,8 @@ ${taskPrompt}` }] }],
     }
 
     async function leaveNewDeskNote(manual = false) {
-      const isAway = state.currentActivity && !state.currentActivity.present;
+      const snap = getUnifiedYanYuSnapshot();
+      const isAway = !snap.present;
       let text = null;
       let viaApi = false;
 
@@ -1938,7 +1993,7 @@ ${taskPrompt}` }] }],
         try {
           const recentTexts = state.deskNotes.slice(-4).map(n => n.text).join(' / ');
           const prompt = isAway
-            ? `你現在暫時出門了（${state.currentActivity.statusText}），請寫一張出門前壓在書桌黃銅鎮紙底下的簡短留言給霽初（35～75字，加引號）。不要重複以下舊紙條：${recentTexts}`
+            ? `你現在暫時出門了（${snap.statusText}），請寫一張出門前壓在書桌黃銅鎮紙底下的簡短留言給霽初（35～75字，加引號）。不要重複以下舊紙條：${recentTexts}`
             : `請依此刻的時段、窗外天氣或她的閱讀進度，寫一張新的日常小紙條壓在書桌黃銅鎮紙底下給霽初（35～80字，加引號）。不要重複以下舊紙條：${recentTexts}`;
           text = await callGeminiAPI(prompt, 220);
           if (text) viaApi = true;
@@ -2043,6 +2098,10 @@ ${taskPrompt}` }] }],
       if (savedAct) {
         state.currentActivity = savedAct;
         state.todayDeskItems = pickDeskItemsForMoment(state.timeOfDay, savedAct.present);
+        if (window.YANYU_DATA && typeof window.YANYU_DATA.setActiveActivity === 'function') {
+          window.YANYU_DATA.setActiveActivity(savedAct);
+        }
+        updatePresenceUI();
       } else {
         pickActivity(false);
       }
@@ -2051,7 +2110,7 @@ ${taskPrompt}` }] }],
         const dn = brain.dailyNotes || FALLBACK_BRAIN.dailyNotes;
         const seed1 = (dn.morning && dn.morning[0]) || FALLBACK_BRAIN.dailyNotes.morning[0];
         const seed2 = (dn.afternoon && dn.afternoon[0]) || FALLBACK_BRAIN.dailyNotes.afternoon[0];
-        const seed3 = pickOfflineDailyNote(state.currentActivity && !state.currentActivity.present);
+        const seed3 = pickOfflineDailyNote(!getUnifiedYanYuSnapshot().present);
 
         const s1Id = 'seed-n-1', s2Id = 'seed-n-2', s3Id = 'seed-n-3';
         state.deskNotes = [
@@ -2106,7 +2165,7 @@ ${taskPrompt}` }] }],
       updateUnreadBadges();
       refreshSettingsBrainUI();
 
-      if (state.currentActivity && state.currentActivity.present) {
+      if (getUnifiedYanYuSnapshot().present) {
         processPendingRepliesOnReturn();
       }
     }
@@ -2127,24 +2186,12 @@ ${taskPrompt}` }] }],
       if (itemsDot) itemsDot.classList.toggle('hidden', unreadNotebook === 0);
     }
 
-    function getLocationLabelForActivity(act) {
-      if (!act || !act.present) return '暫時出門';
-      if (act.location === 'bedroom') return '在臥室';
-      return '在客廳';
-    }
-
-        function updatePresenceUI() {
-      const hubPres = (window.YANYU_DATA && typeof window.YANYU_DATA.getPresenceState === 'function')
-        ? window.YANYU_DATA.getPresenceState()
-        : null;
-      const act = state.currentActivity;
-      if (!hubPres && !act) return;
-
-      const isPresent = hubPres ? Boolean(hubPres.present) : Boolean(act.present);
-      const locLabel = hubPres ? hubPres.label : getLocationLabelForActivity(act);
-      const statusText = hubPres ? hubPres.statusText : act.statusText;
-      const activityDetail = hubPres ? (hubPres.activityDetail || '') : (act.activityDetail || '');
-      const locCode = hubPres ? hubPres.location : (act.location || 'living');
+    function updatePresenceUI() {
+      const snap = getUnifiedYanYuSnapshot();
+      const isPresent = snap.present;
+      const locLabel = snap.label;
+      const statusText = snap.statusText;
+      const activityDetail = snap.activityDetail;
 
       const dotClass = isPresent
         ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.85)]'
@@ -2181,7 +2228,7 @@ ${taskPrompt}` }] }],
       const replyHint = document.getElementById('replyPresenceHint');
       if (replyHint) {
         replyHint.textContent = isPresent
-          ? (locCode === 'bedroom' ? '他在臥室陪著，等醒來就會看到紙條' : '他就在屋裡，壓下紙條很快就會看到並回妳')
+          ? (snap.location === 'bedroom' ? '他在臥室陪著，等醒來就會看到紙條' : '他就在屋裡，壓下紙條很快就會看到並回妳')
           : '他暫時出門了，紙條會先壓在鎮紙下等他回來';
       }
 
@@ -2193,15 +2240,17 @@ ${taskPrompt}` }] }],
       }
 
       window.dispatchEvent(new CustomEvent('cabin:presence-change', {
-        detail: { present: isPresent, location: locCode, activity: hubPres || act }
+        detail: { present: isPresent, location: snap.location, activity: snap }
       }));
     }
 
     window.addEventListener('cabin:sleep-change', () => {
       updatePresenceUI();
+      setCompanionWhisperText(pickYanYuWhisperForCurrentState());
     });
     window.addEventListener('cabin:user-presence-change', () => {
       updatePresenceUI();
+      setCompanionWhisperText(pickYanYuWhisperForCurrentState());
     });
 
     function refreshSettingsBrainUI() {
@@ -2834,7 +2883,7 @@ ${taskPrompt}` }] }],
             <div id="detSwatches" class="flex flex-wrap gap-2 pt-1"></div>
           </div>
 
-                    <div class="space-y-2.5">
+          <div class="space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <h4 class="font-serif text-sm font-semibold">共讀書摘與頁邊批註</h4>
               <button id="btnAskYanYuBookNote" type="button" class="text-[11px] px-2.5 py-1 rounded-full bg-brass/20 border border-brass/45 text-brass hover:bg-brass/30 transition">
@@ -2921,6 +2970,10 @@ ${taskPrompt}` }] }],
       drawSwatches();
 
       const buildOfflineBookMarginNote = (excerptText, pageStr) => {
+        const brain = getBrain();
+        if (brain && typeof brain.pickBookMarginNote === 'function') {
+          return brain.pickBookMarginNote(book, excerptText, pageStr);
+        }
         const pctNow = book.totalPages > 0 ? Math.round((book.currentPage / book.totalPages) * 100) : 0;
         if (!excerptText) {
           if (pctNow === 0) {
@@ -2930,12 +2983,6 @@ ${taskPrompt}` }] }],
             return `「《${book.title}》居然整本看完了.....合上最後一頁的時候，心裡是不是還留著一點餘韻？」`;
           }
           return `「這本妳已經看到 ${book.currentPage} 頁了，有讀到什麼有意思的段落，隨時在頁邊劃條線跟我說。」`;
-        }
-        if (/貓|幽默|好笑|荒謬|可愛/.test(excerptText)) {
-          return '「這段確實寫得妙，帶著一點冷眼旁觀的趣味，難怪妳會停下來特意記一筆。」';
-        }
-        if (/孤單|寂寞|難過|痛|眼淚|安靜|風|夜/.test(excerptText)) {
-          return '「讀到這種句子總會讓人停下來發會兒呆.....把書先合上一分鐘，喝口熱茶再往下翻吧。」';
         }
         return pageStr
           ? `「翻到 ${pageStr} 這段時我也留意過，妳挑句子的眼光總是挺準的。」`
@@ -3124,7 +3171,7 @@ ${taskPrompt}` }] }],
       if (!wrap) return;
       wrap.innerHTML = '';
       if (!state.todayDeskItems.length) {
-        state.todayDeskItems = pickDeskItemsForMoment(state.timeOfDay, state.currentActivity ? state.currentActivity.present : true);
+        state.todayDeskItems = pickDeskItemsForMoment(state.timeOfDay, getUnifiedYanYuSnapshot().present);
       }
       state.todayDeskItems.forEach(item => {
         const card = document.createElement('div');
@@ -3601,6 +3648,7 @@ ${taskPrompt}` }] }],
        ========================================================================= */
     function setCompanionWhisperText(text) {
       const el = document.getElementById('companionWhisper');
+      if (!el || !text) return;
       el.classList.add('updating');
       setTimeout(() => {
         el.textContent = text;
@@ -3610,9 +3658,7 @@ ${taskPrompt}` }] }],
 
     function openReadingDrawer() {
       updatePresenceUI();
-      if (state.currentActivity && Array.isArray(state.currentActivity.whispers) && state.currentActivity.whispers.length) {
-        document.getElementById('companionWhisper').textContent = pickRandom(state.currentActivity.whispers);
-      }
+      document.getElementById('companionWhisper').textContent = pickYanYuWhisperForCurrentState();
       const bd = document.getElementById('readingBackdrop'), dr = document.getElementById('readingDrawer');
       bd.classList.remove('hidden');
       requestAnimationFrame(() => { bd.classList.remove('opacity-0'); dr.classList.remove('translate-x-full'); });
@@ -3626,9 +3672,8 @@ ${taskPrompt}` }] }],
 
     async function handleCompanionMood(mood) {
       const brain = getBrain();
-      const isPresent = state.currentActivity ? Boolean(state.currentActivity.present) : true;
-      const bucket = (brain.moodWhispers && brain.moodWhispers[isPresent ? 'present' : 'away']) || FALLBACK_BRAIN.moodWhispers.present;
-      const offlinePool = bucket[mood] || bucket.call || ['「我在這兒。」'];
+      const snap = getUnifiedYanYuSnapshot();
+      const isPresent = snap.present;
 
       if (isApiEnabled()) {
         const moodTextMap = {
@@ -3640,12 +3685,21 @@ ${taskPrompt}` }] }],
         setCompanionWhisperText(isPresent ? '（他正抬眼看過來...）' : '（聽聽屋裡有沒有動靜...）');
         try {
           const prompt = isPresent
-            ? `你們都在這間林間小木屋裡，${moodTextMap[mood] || '她看了你一眼'}。請用晏聿的口吻自然回應一句（25～60字，加引號）。`
-            : `你現在暫時不在屋裡（${state.currentActivity.statusText}），${moodTextMap[mood] || '她喚了你一聲'}。請用溫柔的第三人稱旁白加小括號描述屋裡安靜的氛圍與你留下的溫暖細節（25～55字）。`;
+            ? `你們目前的狀態是「${snap.label}」（${snap.statusText}），${moodTextMap[mood] || '她看了你一眼'}。請用晏聿的口吻自然回應一句（25～60字，加引號）。`
+            : `你現在暫時不在屋裡（${snap.statusText}），${moodTextMap[mood] || '她喚了你一聲'}。請用溫柔的第三人稱旁白加小括號描述屋裡安靜的氛圍與你留下的溫暖細節（25～55字）。`;
           const aiText = await callGeminiAPI(prompt, 160);
           if (aiText) { setCompanionWhisperText(aiText); return; }
         } catch (err) {}
       }
+
+      if (brain && typeof brain.pickMoodWhisper === 'function') {
+        const line = brain.pickMoodWhisper(mood, snap);
+        if (line) { setCompanionWhisperText(line); return; }
+      }
+
+      const bucketKey = snap.location === 'date' ? 'present' : (isPresent ? 'present' : 'away');
+      const bucket = (brain.moodWhispers && brain.moodWhispers[bucketKey]) || FALLBACK_BRAIN.moodWhispers.present;
+      const offlinePool = bucket[mood] || bucket.call || ['「我在這兒。」'];
       setCompanionWhisperText(pickRandom(offlinePool));
     }
 
@@ -3687,7 +3741,7 @@ ${taskPrompt}` }] }],
         showToast('已恢復預設小木屋畫面');
       };
 
-           // 頂部全域「在窩裡 / 自己出門 / 一起約會」切換按鈕
+      // 頂部全域「在窩裡 / 自己出門 / 一起約會」切換按鈕
       const userOutModal = document.getElementById('userOutModal');
       const showPresenceStep = step => {
         document.getElementById('presenceStepChoice').classList.toggle('hidden', step !== 'choice');
@@ -3762,10 +3816,10 @@ ${taskPrompt}` }] }],
             date: detail.date || getTodayStr()
           };
           updateGlobalUserPresenceUI();
+          updatePresenceUI();
+          setCompanionWhisperText(pickYanYuWhisperForCurrentState());
         }
       });
-
-    
 
       document.querySelectorAll('.pan-pill').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3934,7 +3988,7 @@ ${taskPrompt}` }] }],
 
         const now = new Date();
         const stamp = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-        const isPresent = state.currentActivity ? Boolean(state.currentActivity.present) : true;
+        const isPresent = getUnifiedYanYuSnapshot().present;
         const entry = { id: `r-${Date.now()}`, text: txt, date: stamp, pendingReply: !isPresent, yanyuReply: '' };
 
         state.userReplies.unshift(entry);
@@ -3964,7 +4018,7 @@ ${taskPrompt}` }] }],
       };
 
       document.getElementById('btnRefreshDeskItems').onclick = () => {
-        const isPresent = state.currentActivity ? Boolean(state.currentActivity.present) : true;
+        const isPresent = getUnifiedYanYuSnapshot().present;
         state.todayDeskItems = pickDeskItemsForMoment(state.timeOfDay, isPresent);
         renderTodayDeskItems();
         showToast('又在桌角發現了一點生活痕跡');
@@ -4021,10 +4075,8 @@ ${taskPrompt}` }] }],
       document.getElementById('readingBackdrop').onclick = closeReadingDrawer;
       document.getElementById('btnRefreshActivity').onclick = () => {
         pickActivity(true);
-        if (state.currentActivity && state.currentActivity.whispers && state.currentActivity.whispers.length) {
-          setCompanionWhisperText(pickRandom(state.currentActivity.whispers));
-        }
-        showToast(getLocationLabelForActivity(state.currentActivity));
+        setCompanionWhisperText(pickYanYuWhisperForCurrentState());
+        showToast(getUnifiedYanYuSnapshot().label);
       };
       document.querySelectorAll('.mood-btn').forEach(b => b.onclick = () => handleCompanionMood(b.dataset.mood));
 
