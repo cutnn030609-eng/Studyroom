@@ -114,15 +114,15 @@
     }
   ];
 
-  const OFFLINE_EARRING_REMARKS = [
-    '「這副線條很乾淨，襯妳那頭銀灰色長髮應該會特別顯白，這週就戴它出門吧。」',
-    '「大小剛剛好，不會太張揚，偏頭的時候在耳側閃一下很有精神。」',
-    '「挑這副挺穩妥的，日常上課或出門走走都順眼，戴起來也輕巧。」',
-    '「這副的質感很耐看，搭在妳原本的耳骨小飾旁邊不會搶戲，反而很協調。」',
-    '「輪到這副了呀，確實有陣子沒見妳戴它，這週讓它出來透透氣吧。」',
-    '「這副帶著一點柔和的光澤，配妳平時安靜的氣質剛剛好。」',
-    '「就決定這副了。出門前對鏡子扣緊耳扣，別走太急又忘了檢查。」'
-  ];
+  function resolveVideoStudyLines(act) {
+    if (window.YANYU_DATA && typeof window.YANYU_DATA.getVideoStudyLines === 'function') {
+      return window.YANYU_DATA.getVideoStudyLines(act.id);
+    }
+    return {
+      startWhisper: act.startWhisper,
+      endWhisper: act.endWhisper
+    };
+  }
 
   function getTodayIsoDate() {
     const d = new Date();
@@ -204,6 +204,7 @@
     chatIsTyping: false,
     chatUnread: readStoredUnreadFlag(),
     chatClearConfirm: false,
+    chatDelMsgId: null,
     events: [],
     presence: { mode: 'home', note: '', date: getTodayIsoDate() },
     calMonth: getCurrentMonthKey(),
@@ -236,11 +237,10 @@
     accLoadingRemark: false,
     wallpaper: { type: 'preset', value: 'wp-blush' },
 
-    // 視訊陪讀狀態
     yanyuCamPool: [],
     currentYanyuCamId: null,
     jichuCamSelf: '',
-    vidModalStep: 'closed', // 'closed' | 'activity' | 'duration' | 'album'
+    vidModalStep: 'closed',
     vidSelectedAct: VIDEO_ACTIVITIES[0],
     vidSelectedMin: 25,
     vidRemainingSec: 25 * 60,
@@ -253,7 +253,7 @@
   };
 
   /* =========================================================================
-     0. 視訊環境音引擎（支援背景／鎖屏續播；按下暫停或關閉視訊畫面即停止）
+     0. 視訊環境音引擎
      ========================================================================= */
   const vidAmbientEngine = {
     players: {},
@@ -382,7 +382,7 @@
   };
 
   /* =========================================================================
-     1. UNREAD BADGE SYNC ACROSS ALL 3 SCENES (LIVING ROOM, BEDROOM, OUTSIDE)
+     1. UNREAD BADGE SYNC ACROSS ALL 3 SCENES
      ========================================================================= */
   function syncUnreadIndicatorsAcrossScenes() {
     const unread = Boolean(phoneState.chatUnread);
@@ -393,34 +393,11 @@
     const deskBubble = document.getElementById('deskPhoneMsgBubble');
     if (deskBubble) deskBubble.classList.toggle('hidden', !unread);
 
-    const bdPhoneBtn = document.getElementById('hsBedroomPhone');
-    if (bdPhoneBtn) {
-      let bdBubble = document.getElementById('bedroomPhoneMsgBubble');
-      if (!bdBubble) {
-        bdBubble = document.createElement('span');
-        bdBubble.id = 'bedroomPhoneMsgBubble';
-        bdBubble.className = 'hidden absolute -top-6 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[11px] whitespace-nowrap bg-[#362028]/92 border border-[#f2a3b8]/75 text-[#ffe6ee] shadow-lg animate-bounce pointer-events-none z-20';
-        bdBubble.textContent = '💬 新訊息';
-        bdPhoneBtn.appendChild(bdBubble);
-      }
-      bdBubble.classList.toggle('hidden', !unread);
-    }
+    const bdBubble = document.getElementById('bdPhoneMsgBubble');
+    if (bdBubble) bdBubble.classList.toggle('hidden', !unread);
 
-    const outPhoneBtn = document.getElementById('btnOutsidePhone');
-    if (outPhoneBtn) {
-      if (getComputedStyle(outPhoneBtn).position === 'static') {
-        outPhoneBtn.style.position = 'relative';
-      }
-      let outBadge = document.getElementById('outsidePhoneMsgBadge');
-      if (!outBadge) {
-        outBadge = document.createElement('span');
-        outBadge.id = 'outsidePhoneMsgBadge';
-        outBadge.className = 'hidden absolute -top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap bg-[#d95374] border border-[#ffd6e0] text-white shadow-md animate-bounce pointer-events-none z-20';
-        outBadge.textContent = '💬 新訊息';
-        outPhoneBtn.appendChild(outBadge);
-      }
-      outBadge.classList.toggle('hidden', !unread);
-    }
+    const outDot = document.getElementById('outsidePhoneUnreadDot');
+    if (outDot) outDot.classList.toggle('hidden', !unread);
 
     window.dispatchEvent(new CustomEvent('cabin:phone-unread', {
       detail: { unread }
@@ -591,7 +568,6 @@
       phoneState.events = savedEvents;
     }
     syncCalendarSummaryToSharedHub();
-
     syncPresenceFromSharedHub();
 
     const savedChat = await phoneDB.get(KEY_CHAT);
@@ -820,28 +796,24 @@
   }
 
   /* =========================================================================
-     5. YAN YU AI ENGINE
+     5. YAN YU AI ENGINE（全部思考與人格均從 yanyu.js 讀取）
      ========================================================================= */
   function getSavedApiConfig() {
     try {
       const raw = JSON.parse(localStorage.getItem(API_CFG_KEY) || '{}');
       return {
         apiKey: typeof raw.apiKey === 'string' ? raw.apiKey.trim() : '',
-        model: typeof raw.model === 'string' && raw.model.trim() ? raw.model.trim() : 'gemini-3.5-flash-lite',
-        privatePersona: typeof raw.privatePersona === 'string' ? raw.privatePersona : ''
+        model: typeof raw.model === 'string' && raw.model.trim() ? raw.model.trim() : 'gemini-2.5-flash'
       };
     } catch (e) {
-      return { apiKey: '', model: 'gemini-3.5-flash-lite', privatePersona: '' };
+      return { apiKey: '', model: 'gemini-2.5-flash' };
     }
   }
 
   function getYanYuBasePrompt() {
-    const base = (window.YANYU_DATA && window.YANYU_DATA.persona && window.YANYU_DATA.persona.systemPrompt)
+    return (window.YANYU_DATA && window.YANYU_DATA.persona && window.YANYU_DATA.persona.systemPrompt)
       ? window.YANYU_DATA.persona.systemPrompt
       : '你是晏聿，35歲，是霽初的年上伴侶。性格理性沉穩、溫和引導、重觀察，語氣自然有溫度，不說教、不用 Markdown 符號。';
-    const cfg = getSavedApiConfig();
-    const extra = cfg.privatePersona.trim() ? `\n【私密補充】\n${cfg.privatePersona.trim()}` : '';
-    return `${base}${extra}`;
   }
 
   function buildOfflineChatFallback(userText, hasImage) {
@@ -851,10 +823,18 @@
     if (hasImage && !txt) {
       return '照片收到了，剛忙完手邊的事就點開來看——這會兒在外面晃晃，還是已經準備回窩裡了？';
     }
+
+    // 1. 最優先依照 yanyu.js 的七項陪伴守則與情緒關鍵字判斷
+    if (window.YANYU_DATA && typeof window.YANYU_DATA.matchRuleReply === 'function') {
+      const ruleHit = window.YANYU_DATA.matchRuleReply(txt);
+      if (ruleHit) return ruleHit.replace(/^「|」$/g, '');
+    }
+
+    // 2. 再結合手機端的月曆與日常作息上下文
     if (/累|困|睏|想睡|好累|疲/.test(txt)) {
       return ctx.tomorrowEvents.length > 0
         ? `今天也辛苦了，明天還有「${ctx.tomorrowEvents[0].title}」，今晚別再硬撐著滑手機，早點洗漱躺下。`
-        : '累了就先靠著歇一會兒，反正今天也沒有非趕不可的事，不用勉強自己撐著。';
+        : '累了就先靠著歇一會兒，反正今天也沒有非趕不可的事，不用嘴硬硬撐著。';
     }
     if (/吃|餓|晚餐|午餐|早餐|宵夜|咖啡|奶茶|湯/.test(txt)) {
       if (ctx.activeNow.length > 0) {
@@ -866,7 +846,7 @@
       return '剛好看見妳問吃的——想吃點熱呼呼的，還是隨便買些順口的小點心？別餓過頭了。';
     }
     if (/下班|下課|回家|到家|回來/.test(txt)) {
-      return '到家就好，先把包放下換身舒服的衣服，喝口溫水喘口氣。';
+      return '到家就好，先把包放下換身寬鬆舒服的衣服，喝口溫水喘口氣。';
     }
     if (/出門|去上課|上班|打工/.test(txt)) {
       return '路上慢慢走別急，出門前檢查一下耳扣跟鑰匙都帶齊了沒。';
@@ -881,7 +861,7 @@
       return `距離「${ctx.upcomingToday[0].title}」還有一點時間，先在窩裡安心待著，等時間快到我再提醒妳。`;
     }
     if (window.YANYU_DATA && typeof window.YANYU_DATA.pickOfflineReply === 'function') {
-      return window.YANYU_DATA.pickOfflineReply(txt);
+      return window.YANYU_DATA.pickOfflineReply(txt).replace(/^「|」$/g, '');
     }
     return `訊息看見了，我現在${ctx.yanyuHub.label}，妳那邊這會兒在忙什麼？`;
   }
@@ -889,6 +869,10 @@
   async function generateYanYuChatReply(userMsgObj) {
     const cfg = getSavedApiConfig();
     const ctx = getJichuLiveContext();
+
+    if (window.YANYU_DATA && typeof window.YANYU_DATA.touchInteractionTime === 'function') {
+      window.YANYU_DATA.touchInteractionTime(true);
+    }
 
     if (!cfg.apiKey || cfg.apiKey.length <= 10) {
       return buildOfflineChatFallback(userMsgObj.text, Boolean(userMsgObj.imageData));
@@ -997,6 +981,9 @@ ${ctx.promptBlock}`;
       text: finalText,
       ts: Date.now()
     });
+    if (window.YANYU_DATA && typeof window.YANYU_DATA.touchInteractionTime === 'function') {
+      window.YANYU_DATA.touchInteractionTime(true);
+    }
     await saveChatMessages();
     if (!(phoneState.isOpen && phoneState.screen === 'messages')) {
       setPhoneUnread(true);
@@ -1005,12 +992,10 @@ ${ctx.promptBlock}`;
   }
 
   function pickOfflineRemark(earring) {
-    const pool = [...OFFLINE_EARRING_REMARKS];
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    if (earring && earring.note) {
-      return `「『${earring.note}』這副確實耐看，襯妳的銀灰長髮很顯氣質，這週就戴它吧。」`;
+    if (window.YANYU_DATA && typeof window.YANYU_DATA.pickEarringRemark === 'function') {
+      return window.YANYU_DATA.pickEarringRemark(earring);
     }
-    return pick;
+    return '「這副線條很乾淨，襯妳那頭銀灰色長髮應該會特別顯白，這週就戴它出門吧。」';
   }
 
   async function generateYanYuEarringRemark(earring) {
@@ -1055,9 +1040,9 @@ ${ctx.promptBlock}`;
   }
 
   async function generateYanYuLedgerRemark(summaryObj) {
-    const fallback = summaryObj.total === 0
-      ? '「這個月帳本還乾乾淨淨的，有花費再隨手記進來就好，不用刻意湊數字。」'
-      : `「這月一共記了 ${summaryObj.count} 筆、合計 $${summaryObj.total.toLocaleString('zh-TW')}，自己心裡有數就很穩當了。」`;
+    const fallback = (window.YANYU_DATA && typeof window.YANYU_DATA.pickLedgerRemark === 'function')
+      ? window.YANYU_DATA.pickLedgerRemark(summaryObj)
+      : '「這個月帳本記得很清楚，自己心裡有數就很穩當了。」';
 
     const cfg = getSavedApiConfig();
     if (!cfg.apiKey || cfg.apiKey.length <= 10 || summaryObj.total === 0) {
@@ -1410,6 +1395,16 @@ ${ctx.promptBlock}`;
   }
 
   function enterVideoStudyScreen() {
+    const hub = getYanYuHubState();
+    if (hub.location === 'date') {
+      notifyToast('晏聿就在妳身邊約會呢，不用特地撥視訊電話囉');
+      return;
+    }
+    if (hub.sleep && hub.sleep.isSleeping) {
+      notifyToast('他在臥室調暗燈光陪妳睡覺呢，先好好歇著吧');
+      return;
+    }
+
     phoneState.screen = 'video';
     pickRandomYanyuCamPhoto(true);
     phoneState.vidDelConfirmId = null;
@@ -1443,6 +1438,7 @@ ${ctx.promptBlock}`;
     phoneState.accDelMonthConfirm = false;
     phoneState.calDelConfirmId = null;
     phoneState.chatClearConfirm = false;
+    phoneState.chatDelMsgId = null;
     renderPhoneScreen();
     const m = document.getElementById('jichuPhoneModal');
     m.classList.remove('hidden');
@@ -1674,7 +1670,7 @@ ${ctx.promptBlock}`;
                 這裡會直接讀取妳在「月曆」寫下的作息、頂部狀態牌與晏聿的動態，隨時傳句話或照片過來都行。
               </p>
             </div>
-         ` : phoneState.messages.map(m => {
+          ` : phoneState.messages.map(m => {
             const delBtnHtml = `
               <button type="button" data-del-msg="${escHtml(m.id)}" title="刪除這句訊息" class="del-single-msg-btn text-[10px] px-1.5 py-0.5 rounded transition ${
                 phoneState.chatDelMsgId === m.id
@@ -1782,6 +1778,7 @@ ${ctx.promptBlock}`;
       renderPhoneScreen();
       notifyToast('已清空聊天紀錄');
     };
+
     body.querySelectorAll('.del-single-msg-btn').forEach(btn => {
       btn.onclick = async () => {
         const msgId = btn.dataset.delMsg;
@@ -1861,7 +1858,7 @@ ${ctx.promptBlock}`;
   }
 
   /* =========================================================================
-     9.5 APP 1.5: VIDEO CALL STUDY / COMPANION (視訊陪讀 · 上下雙鏡頭 + 環境音)
+     9.5 APP 1.5: VIDEO CALL STUDY / COMPANION
      ========================================================================= */
   function stopVideoStudyTimer() {
     if (phoneState.vidTimerId) {
@@ -1879,9 +1876,11 @@ ${ctx.promptBlock}`;
     phoneState.vidElapsedSec = 0;
     phoneState.vidIsRunning = true;
 
+    const lines = resolveVideoStudyLines(phoneState.vidSelectedAct);
+
     emitVideoStudyChange();
     renderPhoneScreen();
-    notifyToast(phoneState.vidSelectedAct.startWhisper);
+    notifyToast(lines.startWhisper);
 
     if (vidAmbientEngine.hasAnySelected()) {
       vidAmbientEngine.resumeSelected();
@@ -1902,7 +1901,8 @@ ${ctx.promptBlock}`;
           stopVideoStudyTimer();
           emitVideoStudyChange();
           playGentleVideoChime(phoneState.vidSelectedAct.chimeType);
-          notifyToast(phoneState.vidSelectedAct.endWhisper);
+          const endLines = resolveVideoStudyLines(phoneState.vidSelectedAct);
+          notifyToast(endLines.endWhisper);
           if (phoneState.isOpen && phoneState.screen === 'video') {
             renderPhoneScreen();
           }
@@ -1934,13 +1934,11 @@ ${ctx.promptBlock}`;
 
     body.innerHTML = `
       <div class="relative flex-1 flex flex-col bg-[#140e11] text-[#f8eaee] overflow-hidden rounded-t-3xl">
-        <!-- 頂部懸浮視訊狀態列 -->
         <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-1.5 pointer-events-none">
           <button id="btnBackHomeFromVideo" type="button" class="pointer-events-auto px-2.5 py-1.5 rounded-full bg-black/52 hover:bg-black/70 backdrop-blur-md border border-white/15 text-xs text-white flex items-center gap-0.5 transition shrink-0">
             <span>‹</span><span>桌面</span>
           </button>
 
-          <!-- 中上方活動與倒數計時膠囊 -->
           <div class="pointer-events-auto px-3 py-1.5 rounded-full bg-black/58 backdrop-blur-md border border-[#f2a3b8]/45 flex items-center gap-1.5 shadow-lg min-w-0">
             <span class="text-xs shrink-0">${act.icon}</span>
             <span class="font-serif text-[11px] text-[#f7dce3] truncate">${escHtml(act.label)}</span>
@@ -1962,7 +1960,6 @@ ${ctx.promptBlock}`;
           </div>
         </div>
 
-        <!-- 上半部：晏聿的鏡頭畫面（隨機抽取） -->
         <div class="relative flex-1 min-h-0 border-b border-white/15 bg-[#1c1317] flex items-center justify-center overflow-hidden">
           ${currentYanyuCam ? `
             <img src="${currentYanyuCam.imageData}" alt="晏聿的視訊畫面" class="w-full h-full object-cover object-center" />
@@ -1994,7 +1991,6 @@ ${ctx.promptBlock}`;
           </div>
         </div>
 
-        <!-- 下半部：霽初自己的鏡頭畫面 -->
         <div class="relative flex-1 min-h-0 bg-[#171013] flex items-center justify-center overflow-hidden">
           ${phoneState.jichuCamSelf ? `
             <img src="${phoneState.jichuCamSelf}" alt="霽初的視訊畫面" class="w-full h-full object-cover object-center" />
@@ -2028,7 +2024,6 @@ ${ctx.promptBlock}`;
           </div>
         </div>
 
-        <!-- 視訊環境音小面板（連到 fire.mp3 / rain.mp3 / birds.mp3 / pages.mp3） -->
         ${phoneState.vidAudioPanelOpen ? `
           <div id="vidAudioPopover" class="absolute top-14 right-3 z-30 w-60 rounded-2xl ${modalCardCls} p-3.5 shadow-2xl space-y-2.5">
             <div class="flex items-center justify-between border-b border-current/10 pb-2">
@@ -2056,7 +2051,6 @@ ${ctx.promptBlock}`;
           </div>
         ` : ''}
 
-        <!-- 彈窗層：活動選擇 / 時間選擇 / 晏聿相簿管理 -->
         ${phoneState.vidModalStep !== 'closed' ? `
           <div id="vidOverlayModalBackdrop" class="absolute inset-0 z-30 bg-black/72 backdrop-blur-sm flex items-center justify-center p-4">
             <div class="${modalCardCls} rounded-2xl w-full max-w-sm max-h-[82%] flex flex-col overflow-hidden shadow-2xl">
@@ -3203,7 +3197,7 @@ ${ctx.promptBlock}`;
               </div>
               <p class="font-serif text-xs leading-relaxed ${subTone}">
                 ${phoneState.accLoadingRemark
-                  ? '（晏聿正拿著細框眼鏡看妳這個月的數字...）'
+                  ? '（晏聿正拿著大黑框眼鏡看妳這個月的數字...）'
                   : escHtml(phoneState.accYanYuNote || '平時只替妳安靜加總；想聽我說兩句的時候再按右上角按鈕就好。')}
               </p>
             </div>
@@ -3542,6 +3536,7 @@ ${ctx.promptBlock}`;
         notifyToast('已恢復預設柔霧櫻粉桌布');
       };
     }
+
     const exportPackBtn = document.getElementById('btnExportPhonePack');
     if (exportPackBtn) {
       exportPackBtn.onclick = () => {
