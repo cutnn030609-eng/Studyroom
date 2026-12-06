@@ -1765,16 +1765,8 @@
     async function callGeminiAPI(taskPrompt, maxTokens = 220) {
       if (!isApiEnabled()) return null;
       const brain = getBrain();
-      const basePersona = (brain.persona && brain.persona.systemPrompt) ? brain.persona.systemPrompt : FALLBACK_BRAIN.persona.systemPrompt;
-      const extraPersona = state.apiConfig.privatePersona.trim()
-        ? `
-
-【霽初補充的私密相處備註】
-${state.apiConfig.privatePersona.trim()}`
-        : '';
-      const systemText = `${basePersona}${extraPersona}
-
-嚴格要求：只輸出純繁體中文自然口語內容，不要加任何前言、解說、標題或 Markdown 符號。`;
+          const basePersona = (brain.persona && brain.persona.systemPrompt) ? brain.persona.systemPrompt : FALLBACK_BRAIN.persona.systemPrompt;
+    const systemText = `${basePersona}\n\n嚴格要求：只輸出純繁體中文自然口語內容，不要加任何前言、解說、標題或 Markdown 符號。`;
 
       const model = state.apiConfig.model || 'gemini-2.5-flash';
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.apiConfig.apiKey)}`;
