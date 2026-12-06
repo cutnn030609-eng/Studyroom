@@ -14,7 +14,9 @@
       id: 'read',
       icon: '📖',
       label: '一起看書',
+      soloLabel: '窩在沙發看書',
       desc: '各拿一本書窩在沙發兩端，偶爾交換一個眼神',
+      soloDesc: '拉過針織毯窩在沙發裡，伴著壁爐火光慢慢翻頁',
       startWhisper: '「好，那我把旁邊的暖黃立燈再調柔一點，妳挑好頁數就開始吧。」',
       endWhisper: '「這段時間到了，書先夾上書籤歇會兒，別把眼睛盯酸了。」',
       chimeType: 'chime'
@@ -23,7 +25,9 @@
       id: 'anime',
       icon: '🎬',
       label: '一起看動漫',
+      soloLabel: '裹著毯子看動漫',
       desc: '蓋同一條針織毯，抱著抱枕看幾集喜歡的番',
+      soloDesc: '抱著軟抱枕窩進沙發角落，悠哉看幾集喜歡的番',
       startWhisper: '「毯子分妳一半，點心我也放矮桌上了，按下播放鍵吧。」',
       endWhisper: '「看完這一段剛好休息一下，要不要喝口溫焙茶潤潤喉？」',
       chimeType: 'bright'
@@ -32,7 +36,9 @@
       id: 'nap',
       icon: '💤',
       label: '靠著小睡一下',
+      soloLabel: '裹著毛毯打個盹',
       desc: '把環境音調輕，靠在他肩頭安心閉眼打個盹',
+      soloDesc: '把立燈調柔、拉好他留下的毛毯，安心閉眼補個眠',
       startWhisper: '「困了就靠過來閉眼睡會兒，時間到了我輕聲叫妳，不會睡過頭的。」',
       endWhisper: '「時間差不多囉，慢慢睜眼伸個懶腰，不急著馬上起身。」',
       chimeType: 'soft'
@@ -41,7 +47,9 @@
       id: 'chill',
       icon: '☕',
       label: '什麼都不做發呆',
+      soloLabel: '一個人安靜發呆',
       desc: '聽著壁爐柴火聲，光明正大放空偷懶',
+      soloDesc: '聽著窗外林風與壁爐柴火聲，光明正大放空偷懶',
       startWhisper: '「什麼都不做最舒服了，就這樣安安靜靜靠著待一會兒吧。」',
       endWhisper: '「發呆時間結束啦，有沒有覺得肩膀鬆下來一點？」',
       chimeType: 'chime'
@@ -55,6 +63,29 @@
     { min: 60, label: '60 分鐘', sub: '完整一小時' },
     { min: 0,  label: '不限時',  sub: '自由窩著' }
   ];
+
+  function isYanYuPresentNow() {
+    if (window.YANYU_DATA && typeof window.YANYU_DATA.getPresenceState === 'function') {
+      const pres = window.YANYU_DATA.getPresenceState();
+      return Boolean(pres && pres.present);
+    }
+    return true;
+  }
+
+  function resolveSessionLines(act) {
+    if (window.YANYU_DATA && typeof window.YANYU_DATA.getSofaSessionLines === 'function') {
+      return window.YANYU_DATA.getSofaSessionLines(act.id);
+    }
+    return {
+      isSolo: false,
+      startWhisper: act.startWhisper,
+      endWhisper: act.endWhisper
+    };
+  }
+
+  function getDisplayActLabel(act) {
+    return isYanYuPresentNow() ? act.label : (act.soloLabel || act.label);
+  }
 
   function loadInitialLampState() {
     try {
@@ -83,7 +114,7 @@
       isOpen: Boolean(state.isOpen),
       isRunning: Boolean(state.isRunning),
       activityId: act ? act.id : 'read',
-      activityLabel: act ? act.label : '一起看書',
+      activityLabel: act ? getDisplayActLabel(act) : '一起看書',
       activityIcon: act ? act.icon : '📖',
       durationMin: Number(state.selectedMin || 0),
       remainingSec: Number(state.remainingSec || 0),
@@ -489,7 +520,7 @@
     }
   }
 
-      function syncAtmosphereFromLivingRoom() {
+  function syncAtmosphereFromLivingRoom() {
     const { timeOfDay, weather } = getLivingRoomState();
     const img = document.getElementById('sofaBgImg');
     const grade = document.getElementById('sofaGrade');
@@ -503,7 +534,6 @@
     if (glow) glow.style.opacity = '0';
 
     if (lampOn) {
-      // 開燈狀態：對齊客廳「黃昏」的溫潤低眩光暖調，不過亮也不死黑
       const isNightLike = timeOfDay === 'night' || timeOfDay === 'dusk';
       img.style.filter = isNightLike
         ? 'brightness(0.86) contrast(1.04) saturate(1.06)'
@@ -515,7 +545,6 @@
         ? 'rgba(235, 152, 78, 0.11)'
         : 'rgba(235, 165, 92, 0.06)';
     } else {
-      // 關燈狀態：跟隨窗外真實天色暗下來
       if (timeOfDay === 'morning') {
         img.style.filter = 'brightness(1.02) contrast(0.98) saturate(0.98)';
         grade.style.background = 'linear-gradient(180deg, rgba(185, 212, 222, 0.18), rgba(235, 224, 208, 0.05))';
@@ -548,10 +577,15 @@
     const stepDur = document.getElementById('sofaStepDuration');
     const titleEl = document.getElementById('sofaModalTitle');
     const subEl = document.getElementById('sofaModalSub');
+    const presentNow = isYanYuPresentNow();
 
     if (step === 'activity') {
-      titleEl.textContent = '窩在沙發上，想一起做什麼？';
-      subEl.textContent = '挑一件此刻最想做的事就好';
+      titleEl.textContent = presentNow
+        ? '窩在沙發上，想一起做什麼？'
+        : '晏聿暫時出門了，想在沙發上做什麼？';
+      subEl.textContent = presentNow
+        ? '挑一件此刻最想做的事就好'
+        : '他出門前已經先把毛毯搭在扶手上了';
       stepAct.classList.remove('hidden');
       stepDur.classList.add('hidden');
 
@@ -559,8 +593,8 @@
         <button type="button" data-act-id="${act.id}" class="sofa-act-choice w-full text-left p-3 rounded-xl bg-black/28 hover:bg-brass/20 border border-white/12 hover:border-brass/60 transition flex items-center gap-3">
           <span class="text-xl shrink-0">${act.icon}</span>
           <div class="min-w-0">
-            <div class="font-serif text-sm font-semibold text-parchment">${act.label}</div>
-            <div class="text-[11px] text-cedar truncate mt-0.5">${act.desc}</div>
+            <div class="font-serif text-sm font-semibold text-parchment">${presentNow ? act.label : act.soloLabel}</div>
+            <div class="text-[11px] text-cedar truncate mt-0.5">${presentNow ? act.desc : act.soloDesc}</div>
           </div>
         </button>
       `).join('');
@@ -574,7 +608,7 @@
         };
       });
     } else {
-      titleEl.textContent = `${state.selectedAct.icon} ${state.selectedAct.label} · 要進行多久？`;
+      titleEl.textContent = `${state.selectedAct.icon} ${getDisplayActLabel(state.selectedAct)} · 要進行多久？`;
       subEl.textContent = '選好時間後，上方會顯示時間、下方可控制重選與暫停';
       stepAct.classList.add('hidden');
       stepDur.classList.remove('hidden');
@@ -623,7 +657,7 @@
     if (bottomBar) bottomBar.classList.toggle('hidden', !state.isOpen);
 
     document.getElementById('sofaTopIcon').textContent = state.selectedAct.icon;
-    document.getElementById('sofaTopActLabel').textContent = state.selectedAct.label;
+    document.getElementById('sofaTopActLabel').textContent = getDisplayActLabel(state.selectedAct);
     document.getElementById('sofaTopCountdown').textContent = state.selectedMin === 0
       ? formatMMSS(state.elapsedSec)
       : formatMMSS(state.remainingSec);
@@ -647,9 +681,11 @@
     state.elapsedSec = 0;
     state.isRunning = true;
 
+    const lines = resolveSessionLines(state.selectedAct);
+
     updateTopTimerBarUI();
     emitReadingChange();
-    notify(state.selectedAct.startWhisper);
+    notify(lines.startWhisper);
 
     state.timerId = setInterval(() => {
       if (!state.isRunning) return;
@@ -666,7 +702,8 @@
           updateTopTimerBarUI();
           emitReadingChange();
           playCompletionSound(state.selectedAct.chimeType);
-          notify(state.selectedAct.endWhisper);
+          const endLines = resolveSessionLines(state.selectedAct);
+          notify(endLines.endWhisper);
         }
       }
     }, 1000);
@@ -745,6 +782,10 @@
       openSofa._bound = true;
       bindEvents();
       initSofaImage();
+    }
+
+    if (window.YANYU_DATA && typeof window.YANYU_DATA.touchInteractionTime === 'function') {
+      window.YANYU_DATA.touchInteractionTime(false);
     }
 
     const overlay = document.getElementById('sofaOverlay');
