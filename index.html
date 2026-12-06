@@ -3972,6 +3972,9 @@ ${taskPrompt}` }] }],
       document.getElementById('btnSaveReplyNote').onclick = async () => {
         const inp = document.getElementById('inputReplyNote');
         const txt = inp.value.trim();
+              if (window.YANYU_DATA && typeof window.YANYU_DATA.touchInteractionTime === 'function') {
+        window.YANYU_DATA.touchInteractionTime(true);
+      }
         if (!txt) return;
 
         const btn = document.getElementById('btnSaveReplyNote');
