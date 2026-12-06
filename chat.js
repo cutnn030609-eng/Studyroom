@@ -118,18 +118,6 @@
     }
   }
 
-  function scrollChatToBottom() {
-    const vp = document.getElementById('faceChatViewport');
-    if (!vp) return;
-    vp.scrollTop = vp.scrollHeight;
-    requestAnimationFrame(() => {
-      vp.scrollTop = vp.scrollHeight;
-    });
-    setTimeout(() => {
-      if (vp) vp.scrollTop = vp.scrollHeight;
-    }, 60);
-  }
-
   function compressChatImageFile(file, maxSide = 560, quality = 0.84) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -169,37 +157,24 @@
     const isDate = scene === 'date';
     const datePlace = (hub && hub.userOut && hub.userOut.note) ? hub.userOut.note : '';
 
-    if (hub && hub.present === false && !isDate) {
-      return '屋裡這會兒暫時沒有他的身影，書桌角留著他出門前剛壓好的紙條與一點餘溫。\n\n（他這會兒出門走動去了，等回來看到妳說的話，一定會順手接一句。）';
-    }
-
-    // 1. 最優先依照 yanyu.js 的七項陪伴守則與情緒關鍵字判斷
-    if (txt && window.YANYU_DATA && typeof window.YANYU_DATA.matchRuleReply === 'function') {
-      const ruleHit = window.YANYU_DATA.matchRuleReply(txt);
-      if (ruleHit) {
-        const actionLead = isDate
-          ? '他聞言便停下腳步側過身看向妳，韓系大黑框眼鏡後那雙霧藍眼瞳收起了隨性的笑意，神情專注而溫和。'
-          : isBedroom
-            ? '他靠在床頭借著床頭小燈的微光看過來，伸手自然地輕撫過妳的銀灰色長髮，語氣放得很穩。'
-            : '他放下手裡的書往妳這邊靠了半步，霧藍色的眼瞳安靜地落在妳身上，自然把妳往懷裡帶了些。';
-        return `${actionLead}\n\n${ruleHit}`;
-      }
-    }
-
     if (isDate) {
       if (hasImage) {
-        return '他順著妳遞過來的手機螢幕看了一眼，唇角微微揚起，跟著放慢了腳步。\n\n「挺好看的.....既然難得出來走走，喜歡就多停一會兒看看，我不趕時間。」';
+        return '他順著妳遞過來的手機螢幕或視線看了一眼，唇角微微揚起，跟著放慢了腳步。\n\n「挺好看的.....既然難得出來走走，喜歡就多停一會兒看看，我不趕時間。」';
       }
       if (/冷|風|涼|外套/.test(txt)) {
-        return '他側過身替妳擋住迎面吹來的一陣風，伸手替妳把衣領往裡攏了攏，指尖帶著一點暖意。\n\n「外頭風確實涼了些，靠我這邊走一點，要是吹夠了我們就進旁邊的店裡坐會兒。」';
+        return '他側過身替妳擋住迎面吹來的一陣風，伸手替妳把圍巾或衣領往裡攏了攏，指尖帶著一點暖意。\n\n「外頭風確實涼了些，靠我這邊走一點，要是吹夠了我們就進旁邊的店裡坐會兒。」';
       }
       if (/吃|餓|喝|咖啡|湯|宵夜|章魚燒|點心/.test(txt)) {
-        return '他順著妳目光看過去的方向掃了一眼，韓系大黑框眼鏡後的霧藍眼瞳帶著一點縱容的笑意，自然地往那邊轉了半步。\n\n「想吃就去買一份吧，難得出來約會，不用特意忍著，慢慢挑妳喜歡的。」';
+        return '他順著妳目光看過去的方向掃了一眼，細框眼鏡後的眼瞳帶著一點縱容的笑意，自然地往那邊轉了半步。\n\n「想吃就去買一份吧，難得出來約會，不用特意忍著，慢慢挑妳喜歡的。」';
       }
       if (/累|腳酸|走不動|休息|坐/.test(txt)) {
         return '他聞言便停下腳步環顧了一下四周，很快找到一處安靜不吵鬧的長椅或角落，伸手輕輕扶了妳一把。\n\n「走這半天也該歇會兒了.....先坐下來喘口氣，我去買兩杯熱飲過來。」';
       }
       return `外頭的微風與街燈落在他肩頭，他始終配合著妳的步幅走在身側，聽見妳說話便微側過頭看過來，神情溫和而專注。\n\n「${datePlace ? `在${datePlace}這邊` : '在外面'}就照妳最舒服的步調逛就好.....想去哪邊，我陪妳過去。」`;
+    }
+
+    if (hub && hub.present === false) {
+      return '屋裡這會兒暫時沒有他的身影，桌上留著一點他剛才離開前的痕跡。\n\n（他這會兒出門走動去了，等回來看到妳說的話，應該會順手接一句吧。）';
     }
 
     try {
@@ -212,8 +187,8 @@
 
     if (hasImage) {
       return isBedroom
-        ? '他靠在床頭借著暖黃小燈的微光仔細看了看妳遞過來的畫面，霧藍色的眼瞳裡帶著幾分溫和的笑意。\n\n「挺有意思的.....妳平時總能留意到這些細碎的小地方。」'
-        : '他放下手裡的書，接過來看了一眼，韓系大黑框眼鏡的鏡片上映出一點微光，唇角微微彎起。\n\n「原來妳剛才在看這個.....拍得挺好看的，要不要再跟我說說當時的事？」';
+        ? '他靠在床頭借著暖黃小燈的微光仔細看了看妳遞過來的畫面，灰色的眼瞳裡帶著幾分溫和的笑意。\n\n「挺有意思的.....妳平時總能留意到這些細碎的小地方。」'
+        : '他放下手裡的書，接過來看了一眼，細框眼鏡的鏡片上映出一點微光，唇角微微彎起。\n\n「原來妳剛才在看這個.....拍得挺好看的，要不要再跟我說說當時的事？」';
     }
 
     if (/水母|豐年蝦|餵/.test(txt)) {
@@ -231,7 +206,7 @@
     if (/冷|涼|火|壁爐|茶/.test(txt)) {
       return isBedroom
         ? '他走過去把臥室窗戶的縫隙再扣緊些，回身拿起搭在椅背上的厚毛毯披到妳肩上，動作不疾不徐。\n\n「山裡入夜後確實涼得快，先把毯子裹好，我去客廳端杯剛溫好的焙茶進來給妳暖手。」'
-        : '壁爐裡的松木剛好發出一聲輕微的噼啪聲，暖橙色的火光映在他大黑框眼鏡的鏡片上。他替妳把桌邊那杯微熱的焙茶往妳面前推近了些。\n\n「手還是涼的？先把這杯熱茶捧著喝兩口，我再去往壁爐裡添一塊乾柴。」';
+        : '壁爐裡的松木剛好發出一聲輕微的噼啪聲，暖橙色的火光映在他細框眼鏡的鏡片上。他替妳把桌邊那杯微熱的焙茶往妳面前推近了些。\n\n「手還是涼的？先把這杯熱茶捧著喝兩口，我再去往壁爐裡添一塊乾柴。」';
     }
 
     if (/抱|靠|過來|陪/.test(txt)) {
@@ -241,10 +216,10 @@
     }
 
     if (isBedroom) {
-      return '臥室裡只留著床頭一圈柔和的暖光，窗台上的水母缸映出淡淡的微藍光暈。他安靜地聽妳說完，霧藍色眼瞳裡帶著幾分溫和的笑意，伸手替妳把滑落的被角往上拉了拉。\n\n「在房間裡就別想外頭那些瑣事了.....妳剛才說的那件事，等明天精神好了我們再慢慢理，現在先讓自己鬆口氣。」';
+      return '臥室裡只留著床頭一圈柔和的暖光，窗台上的水母缸映出淡淡的微藍光暈。他安靜地聽妳說完，灰色眼瞳裡帶著幾分溫和的笑意，伸手替妳把滑落的被角往上拉了拉。\n\n「在房間裡就別想外頭那些瑣事了.....妳剛才說的那件事，等明天精神好了我們再慢慢理，現在先讓自己鬆口氣。」';
     }
 
-    return '壁爐的火光在木地板上投出搖曳的暖影，他放下手邊的書抬眼看向妳，韓系大黑框眼鏡後的目光沉穩而專注，安靜地接住了妳的每一句話。\n\n「我聽著呢.....待在木屋裡的時候不用急著趕進度，妳想怎麼說、想怎麼待著都行。」';
+    return '壁爐的火光在木地板上投出搖曳的暖影，他放下手邊的書抬眼看向妳，細框眼鏡後的目光沉穩而專注，安靜地接住了妳的每一句話。\n\n「我聽著呢.....待在木屋裡的時候不用急著趕進度，妳想怎麼說、想怎麼待著都行。」';
   }
 
   function getSavedApiConfig() {
@@ -252,17 +227,12 @@
       const raw = JSON.parse(localStorage.getItem(STORAGE.apiCfg) || '{}');
       return {
         apiKey: typeof raw.apiKey === 'string' ? raw.apiKey.trim() : '',
-        model: typeof raw.model === 'string' && raw.model.trim() ? raw.model.trim() : 'gemini-2.5-flash'
+        model: typeof raw.model === 'string' && raw.model.trim() ? raw.model.trim() : 'gemini-2.5-flash',
+        privatePersona: typeof raw.privatePersona === 'string' ? raw.privatePersona : ''
       };
     } catch (e) {
-      return { apiKey: '', model: 'gemini-2.5-flash' };
+      return { apiKey: '', model: 'gemini-2.5-flash', privatePersona: '' };
     }
-  }
-
-  function getYanYuUnifiedSystemPrompt() {
-    return (window.YANYU_DATA && window.YANYU_DATA.persona && window.YANYU_DATA.persona.systemPrompt)
-      ? window.YANYU_DATA.persona.systemPrompt
-      : '你是晏聿，35歲，是霽初的年上伴侶。性格理性沉穩、溫和引導、重觀察，語氣自然有溫度，不說教、不用 Markdown 符號。';
   }
 
   async function generateSceneReply(userMsgObj, scene) {
@@ -270,16 +240,16 @@
     const hub = getYanYuHubPresence();
     const hasImage = Boolean(userMsgObj.imageData);
 
-    if (window.YANYU_DATA && typeof window.YANYU_DATA.touchInteractionTime === 'function') {
-      window.YANYU_DATA.touchInteractionTime(true);
-    }
-
     if (!cfg.apiKey || cfg.apiKey.length <= 10) {
       return buildOfflineSceneReply(userMsgObj.text, scene, hasImage);
     }
 
     try {
-      const basePersona = getYanYuUnifiedSystemPrompt();
+      const basePersona = (window.YANYU_DATA && window.YANYU_DATA.persona && window.YANYU_DATA.persona.systemPrompt)
+        ? window.YANYU_DATA.persona.systemPrompt
+        : '你是晏聿，35歲，是霽初的年上伴侶。性格理性沉穩、溫和引導、重觀察，語氣自然有溫度，不說教、不用 Markdown 符號。';
+      const extraPersona = cfg.privatePersona.trim() ? `\n【私密補充】\n${cfg.privatePersona.trim()}` : '';
+
       const placeName = getSceneLabelZh(scene);
       const envHint = scene === 'date'
         ? `你們兩個人現在一起在外面約會（${placeName}），請描寫街燈、微風、並肩走路或眼前景物的互動細節`
@@ -287,7 +257,7 @@
           ? '你們在木屋臥室裡，請結合床頭暖光燈、深藍被窩、窗台發光水母缸等細節'
           : '你們在木屋客廳裡，請結合壁爐柴火、暖黃立燈、熱焙茶、針織毛毯等細節';
 
-      const sysText = `${basePersona}
+      const sysText = `${basePersona}${extraPersona}
 
 【面對面／約會劇情對話規則】
 1. 當前場景：【${placeName}】（晏聿狀態：${hub.label} · ${hub.statusText}）。${envHint}。
@@ -354,7 +324,7 @@
 
     let offlineText = '';
     if (scene === 'date') {
-      offlineText = '他配合著妳的腳步慢悠悠走在身側，留意到路邊燈影映在妳銀灰色髮梢上，順手替妳理了一下被風吹亂的碎髮。\n\n「難得一起出來走走，前面那邊看起來挺安靜的，要不要過去看看？」';
+      offlineText = '他配合著妳的腳步慢悠悠走在身側，留意到路邊燈影映在妳髮梢上，順手替妳理了一下被風吹亂的碎髮。\n\n「難得一起出來走走，前面那邊看起來挺安靜的，要不要過去看看？」';
     } else if (hub.jelly && hub.jelly.isHungry) {
       offlineText = '他剛從臥室窗台那邊看了一眼回來，順手把桌上那小瓶濾好的豐年蝦往顯眼處挪了挪。\n\n「那幾隻小水母剛才貼在缸壁邊慢悠悠轉圈，看樣子是又該開飯了。」';
     } else if (hour >= 22 || hour < 5) {
@@ -364,31 +334,16 @@
     } else if (scene === 'bedroom') {
       offlineText = '臥室窗台的水母缸透著一圈淡淡的微光，他替妳把滑落到床沿的針織毯重新折好搭在手邊。\n\n「待在房間裡要是覺得安靜過頭，隨時喊我一聲就行，我就在外頭書桌那邊。」';
     } else {
-      offlineText = '壁爐裡的松木輕輕爆出一聲細響，他合上手裡剛翻過一章的書，透過大黑框眼鏡溫和地看了妳一眼。\n\n「屋裡這會兒挺暖和的，妳那邊在忙什麼呢？累了就靠過來歇會兒。」';
+      offlineText = '壁爐裡的松木輕輕爆出一聲細響，他合上手裡剛翻過一章的書，透過細框眼鏡溫和地看了妳一眼。\n\n「屋裡這會兒挺暖和的，妳那邊在忙什麼呢？累了就靠過來歇會兒。」';
     }
 
     let finalText = offlineText;
-    const cfg = getSavedApiConfig();
-    if (cfg.apiKey && cfg.apiKey.length > 10) {
+    if (window.CabinRooms && typeof window.CabinRooms.isApiEnabled === 'function' && window.CabinRooms.isApiEnabled()) {
       try {
-        const sysText = `${getYanYuUnifiedSystemPrompt()}\n\n規則：只輸出純繁體中文自然口語內容，不使用任何 Markdown 符號。`;
-        const userPrompt = `現在你們兩個人在一起（場景：【${sceneName}】，晏聿【${hub.label}：${hub.statusText}】），距離上次開口已經過了一段時間。請你（晏聿）主動開口跟霽初搭一句自然的話（80～150字，分成 2 個短段落，包含他當下的微動作與環境細節，對話用「」標示）。`;
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: sysText }] },
-            contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-            generationConfig: { temperature: 0.88, maxOutputTokens: 300 }
-          })
-        });
-        if (res.ok) {
-          const data = await res.json();
-          const raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-          const clean = raw.replace(/[*#_`>]/g, '').trim();
-          if (clean) finalText = clean;
-        }
+        const prompt = `現在你們兩個人在一起（場景：【${sceneName}】，晏聿【${hub.label}：${hub.statusText}】），距離上次開口已經過了一段時間。
+請你（晏聿）主動開口跟霽初搭一句自然的話（80～150字，分成 2 個短段落，包含他當下的微動作與環境細節，對話用「」標示，不使用任何 Markdown 符號）。`;
+        const aiText = await window.CabinRooms.callGeminiAPI(prompt, 300);
+        if (aiText) finalText = aiText;
       } catch (_) {}
     }
 
@@ -399,9 +354,6 @@
       text: finalText,
       ts: Date.now()
     });
-    if (window.YANYU_DATA && typeof window.YANYU_DATA.touchInteractionTime === 'function') {
-      window.YANYU_DATA.touchInteractionTime(true);
-    }
     saveHistory();
 
     if (state.isOpen) {
@@ -506,6 +458,7 @@
 
         <div id="faceChatViewport" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-5 space-y-4"></div>
 
+        <!-- 待傳送照片預覽條 -->
         <div id="faceChatDraftImgBar" class="hidden px-4 py-2 border-t border-brass/20 bg-espresso/90 items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-2.5">
             <img id="faceChatDraftImgThumb" src="" alt="待傳照片" class="w-11 h-11 rounded-lg object-cover border border-brass/50" />
@@ -610,8 +563,7 @@
       renderMessages();
 
       const replyText = await generateSceneReply(userMsg, scene);
-      const hubNow = getYanYuHubPresence();
-      if (/一起睡|去睡覺|陪我睡|晚安/.test(txt) && scene !== 'date' && hubNow.present !== false) {
+             if (/一起睡|去睡覺|陪我睡|晚安/.test(txt) && scene !== 'date') {
         try {
           localStorage.setItem('jichu_cabin_sleep_state', JSON.stringify({
             isSleeping: true,
@@ -710,7 +662,7 @@
                 ${isConfirmingDel ? '確認刪除' : '✕'}
               </button>
             </div>
-            ${m.imageData ? `<img src="${m.imageData}" alt="給晏聿看的照片" class="face-chat-img rounded-xl max-h-56 w-auto object-cover border border-brass/30" />` : ''}
+            ${m.imageData ? `<img src="${m.imageData}" alt="給晏聿看的照片" class="rounded-xl max-h-56 w-auto object-cover border border-brass/30" />` : ''}
             ${m.text ? `<div class="font-serif text-[13.5px] sm:text-sm text-parchment leading-[1.8] whitespace-pre-wrap">${escHtml(m.text)}</div>` : ''}
           </div>
         `;
@@ -738,13 +690,7 @@
       };
     });
 
-    vp.querySelectorAll('.face-chat-img').forEach(img => {
-      if (!img.complete) {
-        img.addEventListener('load', scrollChatToBottom, { once: true });
-      }
-    });
-
-    scrollChatToBottom();
+    vp.scrollTop = vp.scrollHeight;
   }
 
   function openFaceChat() {
@@ -757,7 +703,6 @@
     renderDraftImageBar();
     renderMessages();
     document.getElementById('faceChatModal').classList.add('open');
-    scrollChatToBottom();
   }
 
   function closeFaceChat() {
